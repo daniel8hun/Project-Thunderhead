@@ -305,12 +305,14 @@ def base_for(text, st, n, own):
 
 
 def ask3lad_loadout(text, veh):
-    """What Ask3lad's app picked: {station: option}, from the preset file his 'default' preset points at."""
-    m = re.search(r'(?ms)^weapon_presets \{\n\tpreset \{\n\t\tname:t = "[^"]*"\n\t\tblk:t = "([^"]+)"', strip(text))
-    stem = m.group(1).rsplit("/", 1)[-1][:-4].lower() if m else ""
-    for p in veh.get("presets", []):
-        if p["id"].lower() == stem:
-            return {int(k): v for k, v in p.get("slots", {}).items()}, p.get("label", stem)
+    """What Ask3lad's app picked: {station: option}, from the first preset of the aircraft file. His database names
+    a preset by its NAME; the file it points at can be called something else (F7F-3: preset "f7f3_early_default",
+    file f7f3_default.blk - that showed as "?" until 11 Dec), so the name is tried first, then the file's name."""
+    m = re.search(r'(?ms)^weapon_presets \{\n\tpreset \{\n\t\tname:t = "([^"]*)"\n\t\tblk:t = "([^"]+)"', strip(text))
+    for want in ((m.group(1).lower(), m.group(2).rsplit("/", 1)[-1][:-4].lower()) if m else ()):
+        for p in veh.get("presets", []):
+            if p["id"].lower() == want:
+                return {int(k): v for k, v in (p.get("slots") or {}).items()}, p.get("label", want)
     return {}, "?"
 
 
