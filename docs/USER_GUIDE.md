@@ -1,0 +1,174 @@
+# User guide
+
+Every page works the same way: set up your vehicle in Ask3lad Test Drive and press **Apply** there
+first, then use this tool. Missions appear in War Thunder under *Single missions > User missions*.
+
+- [Map Writer](#map-writer)
+- [Ground Battle](#ground-battle)
+- [Air Battle](#air-battle)
+- [Customization](#customization)
+- [Support Aircraft and Support Tuning](#support-aircraft-and-support-tuning)
+- [Loadout Fixer](#loadout-fixer)
+- [Damage](#damage)
+- [Good to know](#good-to-know)
+
+## Map Writer
+
+Puts your Ground, Air or Naval test drive on another map.
+
+1. Pick the mission type and a map. The map's in-game minimap appears with the battle areas, capture
+   points and spawns drawn on it.
+2. Left-click where you want to spawn. The whole layout (targets, ships, aircraft) follows you.
+3. Press **Create mission**.
+
+**Controls on the map**
+
+| Action | How |
+|---|---|
+| Place your spawn | Left-click on empty map |
+| Move one unit | Drag it. The ring is green where it can go, red where it can't |
+| Rotate the layout | `Q` / `E` (15 degrees), `Ctrl` + wheel (5 degrees), or **Best rotation here** |
+| Find a good spot | **Auto** |
+| Zoom and pan | Mouse wheel, right-drag |
+
+- Units you dragged stay where you put them when you move your own spawn. **Reset units I dragged**
+  puts them back.
+- Ships are checked with their real size and draft, so a carrier is never placed in a pond.
+- The Air mission's airfield can be dragged. It is raised above the terrain under it instead of
+  reshaping the ground.
+- **Time** and **Weather** can be set per mission.
+- **Respawns**: the game allows four tries in a single mission. The tool adds a respawn trigger so you
+  can have 10, 25, 50 or unlimited.
+- **Load a mission I made...** puts an earlier mission back in the editor exactly as you left it.
+- Missions rebuild themselves when you change your vehicle or loadout in Ask3lad Test Drive.
+
+**Maps**: Ground works on all 166 maps, Air on 150, Naval on the 77 with real open sea. The list only
+shows maps that suit the mission unless you tick the box to show the rest.
+
+## Ground Battle
+
+You and AI tanks against an AI tank team, 1 to 24 vehicles per side.
+
+1. Apply the Ground mission in Ask3lad Test Drive once.
+2. Pick a Ground map on the Map Writer page.
+3. On the Ground Battle page choose a preset or **Match my tank**, the nations, team sizes, tank
+   destroyers, SPAA, aircraft, the distance between the teams and the game mode.
+4. Drag the two bases on the preview if you like, then press **Create ground battle**.
+
+**Game modes**
+
+- **Team deathmatch**: until one side has no vehicles left. The teams take up positions on their own
+  half first, then push forward in steps, so nobody drives straight into the enemy spawn.
+- **Point capture**: 1 to 5 points and tickets per side. A held point drains the other side's tickets,
+  and repairs and rearms your side's tanks once per visit. AI tanks capture points too.
+
+**What the AI does**
+
+- Each AI player has a lineup of up to five vehicles and comes back in the next one, like the live game.
+- Tanks follow the map's roads, spread over several routes and set off staggered.
+- They react to what happens to them: hit by something they can't see, they take cover or fall back;
+  left alone in contact, they fall back to their team; when a teammate dies nearby, they pick a move;
+  some pop smoke.
+- **Fair match** gives every enemy vehicle a counterpart on your team with the same role and a close
+  battle rating.
+- Close air support uses bombs and rockets only. The game's AI cannot use guided air-to-ground weapons.
+
+**Extras**
+
+- **Repair key**: a full repair on a key you choose, with a cooldown.
+- **Battle recorder**: saves the game's own read-only telemetry once a second while you play, so you
+  can see afterwards what happened.
+
+## Air Battle
+
+You and AI allies against an AI enemy team, 1 to 32 aircraft per side.
+
+1. Apply the Air mission in Ask3lad Test Drive.
+2. Pick a map on the Map Writer page.
+3. On the Air Battle page leave **Match my aircraft automatically** on, or pick an era preset (Battle of
+   Britain, Eastern Front, Pacific, Korea, Vietnam, Cold War, Modern and more) and the nations.
+4. Optionally add attackers and bombers, ground targets, and choose AI skill, weapons, respawns and
+   whether the battle runs until one side is wiped out or for a set time with reinforcements.
+5. Press **Create air battle**.
+
+Each Create picks a new random mix of real aircraft for the era.
+
+## Customization
+
+Extras for the vehicle you use in these missions. Pick, then press **Apply**.
+
+Pressing Apply in Ask3lad Test Drive is a clean reset: it rewrites your vehicle from scratch, and the
+picks for that vehicle are cleared here. Pick them again and press Apply.
+
+- **Camo**: one of the game's own camos on your Ground, Air or Naval vehicle. It is applied to the
+  missions you already built as well. Ground vehicles can also borrow any other tank's camo pattern.
+  Camos that the game downloads on demand cannot show on the vehicle you drive yourself and are not
+  listed. That affects nearly all aircraft camos; for your own aircraft, use a user skin in Ask3lad
+  Test Drive instead.
+- **Support aircraft camo**: any game camo on the aircraft you call in from your tank, including the
+  ones the game downloads on demand. The first time you use a camo the game has never loaded on this PC,
+  it can show "Skin texture ... not found" once; press Apply again after that battle.
+- **Radar**: any ground radar set on your ground vehicle, even one that has none, with tuning options
+  and extra sensors (radar warning, missile approach warning, laser warning, IRST, optical trackers).
+- **Weapons**: other weapons on your ground vehicle, slot by slot.
+- **Ammo**: the test drive loads four ammo slots. Select a slot, then put in one of your tank's own
+  shells or any real shell from another gun; the tabs sort them into same calibre, tank and artillery
+  guns, autocannons and machine guns, and ship guns. A shell keeps its own power and fuzes, and the gun
+  is made to hold what you load. Rest the mouse on any shell for its card: the game's own penetration
+  clip, and its penetration by distance, muzzle velocity, explosive, fuze, ricochet angles and guidance.
+- **Shell icons**: an optional overlay that draws the shell pictures over the empty ammo boxes of the
+  test drive tank, with the armour plate and blast marks the game draws behind each shell. It needs the
+  tool left open and the game in fullscreen-window mode. **Place it** puts yellow boxes on screen to
+  drag onto the game's ammo boxes. **Fine tuning** sets the spacing between boxes, the picture's size
+  and its position inside the box, and can stack the boxes in a column; **Standard look** undoes it.
+- **Reset to stock...**: removes everything on this page from your ground vehicle and its support
+  aircraft in one go and clears those picks.
+
+## Support Aircraft and Support Tuning
+
+For the aircraft you call in as ground support from your tank.
+
+- **Support Aircraft**: a station-by-station loadout editor. Each station can take one of the
+  aircraft's own options or, with Weapon Override, any weapon of any aircraft. The list has a search
+  box and filters that all combine:
+
+  | Filter | Choices |
+  |---|---|
+  | Type | missiles by role, bombs, guided bombs, rockets, torpedoes, gun pods, fuel tanks, pods, boosters |
+  | Nation | the nation that carries the weapon |
+  | Guidance | infrared, TV, laser, crosshair-guided, active radar, semi-active radar, anti-radiation, GPS, unguided |
+  | Features | fire and forget, all-aspect, IRCCM, datalink, inertial midcourse, proximity fuse |
+  | Mass | classes from under 100 kg to over 2,000 kg |
+  | Launch range | classes from under 5 km to over 100 km |
+
+  Sorting goes by name, mass, nation, type, guidance, launch range, lock range, speed, max G, guidance
+  time, TNT equivalent or calibre. Hover a weapon for its details; click it for how to use it.
+  Not checked: weapon mass and pylon limits. Guided weapons that need a camera, a laser or a datalink
+  only work if the aircraft has that gear.
+- **Support Tuning**: flight and equipment options such as engine thrust, launch speed, radar, missile
+  warning, extra sensors, helmet sight, gun ammunition and countermeasures.
+
+## Loadout Fixer
+
+Gives your test drive aircraft the equipment its weapons need: targeting camera, laser designator,
+working targeting pods, datalink, and the camera views TV and IR weapons ask for. It also shows real
+weapon names on the HUD. **Remove my changes** puts the file back exactly as Ask3lad Test Drive wrote it.
+
+## Damage
+
+Damage your own aircraft or helicopter with a key press, to practise flying it damaged.
+
+1. In the game's Controls, bind "Radio message 1" to "Radio message 8" to free keys. Those controls do
+   nothing in single-player.
+2. On the Damage page, pick a part and an effect for each key (light damage, heavy damage, destroyed,
+   on fire, exploding, or repair everything) and press **Save and update my missions**.
+
+The part list comes from your aircraft's own damage model.
+
+## Good to know
+
+- One mission per mission type and map. Creating it again replaces the previous one.
+- **Delete my Map Writer missions** removes only files this tool made.
+- Units that would land in water or on a cliff are moved to the nearest good spot.
+- Big air maps only have coarse terrain data, so tanks there start slightly high and drop onto the
+  ground.

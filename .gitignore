@@ -1,0 +1,23 @@
+# personal / local files
+mapwriter_settings.json
+loadout_fixer_settings.json
+Battle logs/
+backups/
+Handoff*.txt
+START HERE*.txt
+data/local_extras.py
+__pycache__/
+*.pyc
+build_tmp/
+*.exe
+*.zip
+crash log.txt
+# not for the repository: data made from the game's files, and the maintenance tools
+data/*.pack
+data/*.json
+data/*.ico
+data/shell_anims/
+data/shell_icons/
+data/flags/
+No camera mount - aircraft.txt
+dev/

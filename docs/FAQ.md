@@ -1,0 +1,70 @@
+# FAQ and troubleshooting
+
+**Windows says "Windows protected your PC" when I start the EXE.**
+That is SmartScreen reacting to an EXE that has no code-signing certificate. It is expected for a small
+unsigned tool. Click *More info > Run anyway*. Some antivirus programs also take a moment to scan it on
+the first start.
+
+**Nothing happens when I start the EXE, or it closes at once.**
+An antivirus program is the usual cause: some (Avast, for example) stop or sandbox an unsigned EXE they
+have not seen before, without a clear message. Check the antivirus's history or quarantine, and add an
+exception for the `Project Thunderhead` folder. If the program itself fails, it writes the reason to
+`crash log.txt` next to the EXE; attach that file to a bug report.
+
+**The tool says it can't find the vehicle database.**
+Its folder must sit next to the `Ask3lad Test Drive 3.0` folder, not inside it and not somewhere else.
+
+**It can't find War Thunder.**
+Browse to the folder that contains `UserMissions`. For Steam that is usually
+`steamapps\common\War Thunder`.
+
+**My mission isn't in the game's list.**
+Look under *Single missions > User missions*. Missions are named "Map Writer - ...". If the list was
+open while you created the mission, leave the menu and open it again.
+
+**I changed my vehicle and my Customization picks are gone.**
+That is intended. Pressing Apply in Ask3lad Test Drive rewrites your vehicle from scratch, so the tool
+clears the picks for it. Pick them again and press Apply.
+
+**A camo I want isn't in the list.**
+Camos that the game downloads on demand cannot show on the vehicle you drive or fly yourself, so they
+are left out. This affects nearly all aircraft camos. The support aircraft row can use them.
+
+**"Skin texture ... not found" appears when a mission loads.**
+The support aircraft has a camo picked, and one of two things happened:
+
+- This mission was not prepared for it. Open **Customization** and press **Apply**; that updates all
+  your missions.
+- The game had never loaded that camo on this PC. It downloads it during that first battle, so press
+  **Apply** once more afterwards and it shows from then on. The Apply message tells you when a camo is
+  new to this PC.
+
+To get rid of it entirely, set the support aircraft camo to "no override" and press Apply.
+
+**The shell card on the Ammo page shows numbers but no clip.**
+The clips are in `data\shell_anims`. If that folder is missing, copy it from the release zip. A few
+shells have no entry in the test drive app's database; their card says so.
+
+**The shell icons don't show.**
+The overlay needs the tool left open and the game in fullscreen-window mode. Press **Place it** once to
+line the boxes up with the game's ammo boxes. If they don't line up at your resolution or HUD scale, use
+**Fine tuning** (spacing, picture size, picture position) on the same page.
+
+**AI tanks get stuck or take odd routes.**
+War Thunder's ground AI has limits. The tool gives tanks road routes and frees ones that stay stuck,
+but it cannot make them drive like players.
+
+**The tool warns that its data is older than my game.**
+A game update added or changed vehicles. Existing missions keep working; wait for a new release for the
+new vehicles.
+
+**How do I undo everything?**
+See [Uninstalling](INSTALL.md#uninstalling).
+
+**Can I use this in online battles?**
+No. It only makes single-player user missions.
+
+**Will this get me banned?**
+See [SAFETY.md](SAFETY.md). In short: it only uses the folders the game provides for player-made
+missions and units, and its missions have been played with the anti-cheat on without any problem. If you
+want to be extra careful, you can switch the anti-cheat off in the launcher while you use it.

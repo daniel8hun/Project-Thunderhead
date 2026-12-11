@@ -1,0 +1,64 @@
+PROJECT THUNDERHEAD (NDX Map Writer) - v0.1.0-alpha, for War Thunder 2.61
+=========================================================================
+Solo / offline War Thunder only (user missions). Never use any of this in online battles.
+
+
+WHAT YOU NEED
+- Windows 10 or 11 and War Thunder (Steam or Gaijin launcher).
+- Ask3lad Test Drive 3.0, installed and run at least once (Project Thunderhead builds on the test drive
+  missions it puts in War Thunder\UserMissions\Ask3lad). Download: https://github.com/ask3lad/wt-testdrive3
+- No Python needed: "Project Thunderhead.exe" is ready to run.
+
+
+INSTALL
+1. Unzip the whole folder into the same folder that holds your "Ask3lad Test Drive 3.0" folder, so the two
+   sit side by side (for example both on your Desktop). Project Thunderhead reads Ask3lad's vehicle database
+   from there - anywhere else and it says it can't find it.
+   Not inside Program Files, and keep the "data" folder next to the EXE.
+2. Double-click "Project Thunderhead.exe".
+   Windows SmartScreen may say "Windows protected your PC" (the EXE isn't signed):
+   click "More info" > "Run anyway".
+   If nothing happens at all, your antivirus (Avast, for example) has probably stopped the EXE because it
+   has not seen it before: add an exception for this folder in the antivirus. If the program itself fails,
+   it writes the reason to "crash log.txt" next to the EXE.
+3. At the top, check the War Thunder folder. It's found by itself for the usual Steam and Gaijin installs;
+   if not, browse to your War Thunder folder (the one that has the "UserMissions" folder in it).
+
+
+FIRST TEST DRIVE
+1. In Ask3lad Test Drive, pick a vehicle and press Apply for Ground, Air or Naval.
+2. In Project Thunderhead, open the Map Writer page, pick a map, click where you want to spawn,
+   press "Create mission".
+3. In War Thunder: Single missions > User missions > "Map Writer - ...".
+The other pages (Ground Battle, Air Battle, Loadout Fixer, Damage, Skins...) are explained in README.txt.
+
+
+STAYING ON THE SAFE SIDE
+- Project Thunderhead only writes files: user missions (War Thunder\UserMissions) and custom unit files
+  (War Thunder\content\pkg_local). It never touches the running game or its memory.
+- Everything it makes is for single-player user missions. It does nothing in online battles.
+- If you want to be extra careful, turn the anti-cheat off while you play these missions: War Thunder
+  launcher, settings (gear icon) > untick BattlEye. Turn it back on before you play online again -
+  online battles won't start without it.
+
+
+UPDATING TO A NEWER VERSION
+Unzip the new release over the old folder and say Yes to replacing files. Your settings
+(mapwriter_settings.json, loadout_fixer_settings.json) and your missions are kept.
+
+
+UNINSTALL
+Delete the folder. Missions it made are in War Thunder\UserMissions\Ask3lad_MapWriter - delete that folder
+too if you want them gone. Ask3lad's own files are never changed.
+
+
+KNOWN ISSUES
+- After a War Thunder update, some data tables can be out of date until a new release is out
+  (the Loadout Fixer warns you when that happens).
+- AI helicopters in Ground Battle aren't supported (the game's AI can't fly them properly).
+- The looping plane-crash sound is a War Thunder bug, not something this tool causes.
+
+
+REPORTING BUGS
+Open an issue on the project's GitHub page with: what you did, what you expected, what happened, plus a screenshot.
+For a Ground Battle, also attach the newest file in "Battle logs" (made next to the EXE).
