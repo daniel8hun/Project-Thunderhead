@@ -79,11 +79,10 @@ written and what we do not know, are in [docs/SAFETY.md](docs/SAFETY.md).
 |---|---|
 | `map_writer.py` | The main program: window, map page, mission writer |
 | `data/*.py` | One module per page or feature (ground battle, air battle, customization, support aircraft...) |
+| `data/*.json`, `data/shell_icons/`, `data/flags/` | Lookup tables and small pictures the pages use |
+| `data/*.pack`, `data/shell_anims/` | The map data, shell data and penetration clips |
+| `dev/` | Tools for maintaining the project: data generators, the after-update guide, the EXE patcher, tests |
 | `docs/` | The documentation |
-
-The program's data files (map data, lookup tables, pictures and clips) are not in this repository. They
-are made from the game's own files and are kept out on purpose. Without them the code does not run on
-its own.
 
 ## Bugs and ideas
 

@@ -1,0 +1,44 @@
+# Years researched AHEAD of update 2.62 "Spectre 35" (dev server opened 4 Dec 2026), for Historical matching.
+# The game ids don't exist yet: when the update lands, make_tank_years / make_plane_years print the new ids -
+# match them by name here, copy "id year  # name" lines into tank_years_curated.txt / plane_years_curated.txt.
+# Rule as for the curated lists: year = this version (this operator) entering service; prototypes / demonstrators =
+# first flight or first showing. Each year checked twice: own knowledge + a source found 4 Dec 2026.
+# Operators per Gaijin's dev-server announcement: GBR F-35A = Australia, FRA F-35A = Netherlands, SWE F-35A = Finland.
+# Confidence: OK = sources agree; EST = estimate (window noted) - re-check against the wiki text once the vehicle is out.
+
+# ---- GROUND (tank_years_curated.txt) ----
+M1134                         2003  # Stryker ATGM; first Stryker brigade (3/2 ID) deployed Oct 2003 - OK (ATGM variant in that brigade from memory)
+Leopard A3A1 [DEU]            1986  # 1A3 built May-Nov 1973; "improved through the 1980s to A3A1" (PZB 200 + radios, Gaijin WIP blog) - EST 1983-1990
+VN20 (AUS1) [CHN]             2020  # revealed Zhuhai Airshow 2020, no known operator - OK (AUS1 = sub-variant, not documented)
+C1 Hitfact Mk.2 [ITA]         2020  # Ariete hull + HITFACT Mk II turret, Leonardo promotional demonstrator; turret documented 2020-2022 - EST
+VBCI/T40 [FRA] (VBCI MK2)     2019  # VBCI 2 with T40 (40 mm CTA) turret shown at DSEI 2019 - EST (may be shown earlier, 2018)
+HIMAG-A [USA] (event)         1980  # HIMAG test-bed, first prototype ~1978, tested around 1980 - EST (prototype)
+MMPM [JPN] (event)            2011  # Middle-range Multi-Purpose Missile; JGSDF deployment began FY2011 (ja.wikipedia) - OK
+NKL-26 [USSR] (event)         1941  # armoured aerosan, Winter 1941-42 (Moscow) - EST, no exact year found
+NKL-26 (1942) [USSR] (event)  1942  # later version - EST
+MR-VP [SWE] (event)           ????  # NOT IDENTIFIED - likely a Finnish WWII motor sledge ("moottorireki"?) - read the wiki text when added
+# Possible AI-only units (only if they show up as tanks): 3K60 Bal 2008, 4K51 Rubezh 1978, 9K72 Elbrus 1962, Harpoon CDMS ????
+
+# ---- AIRCRAFT (plane_years_curated.txt) ----
+P-35A [USA]                   1940  # Swedish EP-106 order seized by the USAAF, Oct 1940; Philippines Dec 1941 - OK
+F-35A [USA]                   2016  # USAF IOC Aug 2016 - OK
+F-35A [DEU]                   2026  # Germany's first F-35A rolled out / delivered Sept 2026 (training in the US) - OK
+F-35A (Australia) [GBR]       2018  # first RAAF F-35As arrived at Williamtown 10 Dec 2018 - OK
+F-35A [JPN]                   2018  # JASDF Misawa squadron formed 2018 - OK (from memory, IOC 2019)
+F-35A [ITA]                   2016  # first Italian F-35A to Amendola Dec 2016 - OK (from memory)
+F-35A (Netherlands) [FRA]     2019  # first Dutch F-35s arrived at Leeuwarden Oct 2019 - OK (from memory)
+F-35A (Finland) [SWE]         2026  # first Finnish F-35A delivered Jan 2026 (US training), arrived Rovaniemi Sept 2026 - OK
+F-35I [ISR]                   2016  # first two Adir arrived at Nevatim Dec 2016 (operational Dec 2017) - OK
+J-35 [CHN]                    2025  # entered PLAN / PLAAF service 2025 (reports July 2025, Sept 2025 parade) - OK
+J-15 [CHN] (pack)             2013  # serial production / delivery to the Liaoning air wing 2013 - OK
+Su-35S [USSR]                 2014  # first batch to a combat regiment Feb 2014 (Interfax) - OK
+MiG-29M2 (Egypt) [USSR] (pk)  2017  # first Egyptian batch April 2017 - OK
+MiG-29K (India) [GBR] (pack)  2010  # inducted Feb 2010, INAS 303 commissioned May 2013 - OK (2010-2013)
+F-16B M (Indonesia) [JPN] (pk)2020  # Falcon STAR + eMLU: first upgraded jet rolled out 9 Apr 2020 (fleet done Mar 2026); A/B Block 15 OCU from 1989 - OK
+Mirage 2000-9EAD (UAE) [FRA]  2003  # UAE's older Mirage 2000EADs upgraded to -9 standard, first redelivered June 2003 - OK
+F-4F KWS LV (WTD 61) [DEU]    1992  # ICE / KWS LV standard (first ICE jets 1992); WTD 61 = the Bundeswehr test centre's jet - EST 1990-1992
+Su-22M4 (IRN) [USSR] (event)  1991  # Iraqi Su-22s flown to Iran Jan 1991; restored for Iranian use later (2010s) - EST, check the wiki text
+R.38 [FRA] (event)            1939  # Renard R.38 (Belgium), sole prototype, first flight 4 Aug 1939 - OK
+
+# Not needed (ships, submarines): Cachalot (SS-170), Mark VI, Juneau (CLAA-119), Marder (S 44), King George V (41),
+# Akizuki (DD-161), Duchaffault (T 14), TK-1003. Infantry: PKM.

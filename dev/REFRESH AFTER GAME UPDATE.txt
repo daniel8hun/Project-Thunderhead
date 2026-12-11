@@ -1,0 +1,92 @@
+NDX MAP WRITER - DEV PACK (for Claude in a fresh chat)
+=====================================================
+Everything needed to rebuild the Map Writer's game-data files after a War Thunder update, without this
+chat. Read "Handoff - NDX notes.txt" (one folder up) first for how the tools work.
+
+WHAT'S HERE
+- tools\wt-unpack          Linux binary (runs in Claude's cloud workspace, not on Windows): unpacks
+                           .vromfs.bin archives and reads 3D model nodes from .grp packs.
+- generators\*.py          Rebuild the files in ..\data\ from unpacked game files.
+- tests\skins_test.py      Checks for the Additional Vehicle Customization tab.
+- tests\reclog.py          Reads Ground Battle recordings (Battle logs) and prints a VERDICT line.
+
+STEP 0 - QUICK CHECK FIRST (30 Nov 2026; costs 1 staged file + 1 folder listing):
+   a) Stage aces.vromfs.bin only; version = bytes 20-24 reversed. Same as the last entry in the handoff's
+      "UPDATE CHECK LOG"? -> also list the game folder: if every archive's size + date matches the log, NOTHING
+      changed - log the check and stop. (The launcher downloads updates only when it runs: a "new update"
+      that isn't on disk yet means start the launcher / Steam first.)
+   b) Changed -> rerun only what depends on the changed archives:
+        aces.vromfs.bin   -> every generator except make_skins / make_skin_names; hard-coded path check
+        char.vromfs.bin   -> make_battle (wpcost/unittags), make_ground, make_skins, make_shell_icons (mods)
+        lang.vromfs.bin   -> make_battle, make_ground, make_skin_names, make_camo_pool, make_ground_weapons
+        gui.vromfs.bin    -> re-read scripts/weaponry/bulletsvisual.nut + bulletsinfo.nut (shell icon rules)
+        ui\atlases.vromfs -> make_shell_icons (pictures)
+        regional.vromfs.bin -> make_air_camos (support aircraft camos). Take the newest copy: the game hot-updates
+                              into cache\binary.<version>\ (10 Dec 2026: that folder was newer than the game folder)
+        levels\*.bin      -> compare map names with map_writer.MAPS
+        new tanks          -> make_tank_years prints them: add years to tank_years_curated.txt
+        new aircraft       -> make_plane_years prints them: add years to plane_years_curated.txt
+      Then log the result (version, what changed, what was rebuilt) in the handoff's UPDATE CHECK LOG.
+
+STEPS (Claude: stage this folder + the game archives into the workspace, run there, copy results back)
+1. Unpack (game folder D:\SteamLibrary\steamapps\common\War Thunder):
+     chmod +x wt-unpack
+     wt-unpack extract -o ax  --filter gamedata/weapons      aces.vromfs.bin
+     wt-unpack extract -o ax  --filter gamedata/flightmodels aces.vromfs.bin
+     wt-unpack extract -o ax  --filter gamedata/sensors      aces.vromfs.bin   (radars etc.)
+     wt-unpack extract -o ax  --filter gamedata/units        aces.vromfs.bin   (tank models)
+     wt-unpack extract -o chr char.vromfs.bin                                  (config: wpcost, unittags, skins)
+     wt-unpack extract -o lng lang.vromfs.bin                                  (lang csv files)
+   Game version: the Fixer log line "Game version x.y.z.w", or Map Writer's title/version check.
+2. Rebuild (G = ax/gamedata, C = chr/config, L = lng/lang, V = version, D = a COPY of the Map Writer data
+   folder - build there, compare, then deploy). Order matters: make_battle starts battle.json fresh, the next
+   six add to it. (26 Nov 2026: corrected - make_battle takes L/units.csv, not the lang folder; four
+   generators were missing from this list.)
+     make_battle.py      G C L/units.csv V D/battle.json        aircraft list - FIRST
+     make_ground.py      G/units/tankmodels C L/units.csv D/battle.json   tanks
+     make_radars.py      G D/battle.json                        ground radar sets
+     make_nukes.py       G L D/battle.json
+     make_skins.py       C/skins.blk D/battle.json
+     make_skin_names.py  L D/battle.json
+     make_air_camos.py   R/dldata/downloadable_skins.blk D/battle.json D/air_camos.json   AFTER make_skins
+                         (R = wt-unpack extract -o R regional.vromfs.bin; texture files of each aircraft camo)
+     make_camo_pool.py   G L D/battle.json                      LAST of the battle.json ones
+     make_views.py       G V D/views.json                       Loadout Fixer: TV/IR weapon camera views
+     make_points.py      G V D/battle.json D/points.json        Fixer: free weapon points, older aircraft
+     make_designation.py G V D/designation.json                 Support tab: can a plane aim a guided weapon
+     make_belts.py       G V D/belts.json                       Fixer: gun belt names per gun file
+     make_fm_tuning.py   G V D/fm_tuning.json                   Support Tuning: flight models
+     make_sensor_tuning.py G V D/sensor_tuning.json             Support Tuning: radars
+     make_weapon_tuning.py G V D/weapon_tuning.json             Support Tuning: missiles / bombs
+     make_ground_weapons.py G V "<Ask3lad>\database\ground.json" D/ground_weapons.json L/units_weaponry.csv
+                                                                Customization > Weapons
+     make_shell_icons.py G gui.txt mods.txt atl V D/shell_icons.json D/shell_icons
+                                                                Customization > Shell icons (27 Nov 2026). Needs:
+                                                                wt-unpack cat aces.vromfs.bin:config/gui.blk > gui.txt
+                                                                wt-unpack cat char.vromfs.bin:config/modifications.blk > mods.txt
+                                                                wt-unpack extract -o atl --filter gameuiskin/ ui\atlases.vromfs.bin
+                                                                Deploy the shell_icons folder too (PNG pictures).
+     make_tank_years.py  tank_years_curated.txt wiki_years.json D/battle.json D/tank_years.json
+                                                                Ground Battle "Historical" matching (27 Nov 2026).
+                                                                AFTER make_ground. New tanks get their wiki year (if
+                                                                the pulled wiki_years.json has one) and are printed:
+                                                                check them and add a line to tank_years_curated.txt.
+                                                                New tanks' wiki years: re-run the pull script in a
+                                                                wiki.warthunder.com tab (Claude in Chrome, see handoff).
+     make_plane_years.py plane_years_curated.txt plane_wiki_years.json D/battle.json D/plane_years.json
+                                                                Same for the AI aircraft (30 Nov 2026), after make_ground
+                                                                / make_air. New aircraft: check and add to the curated list.
+     make_nocam_list.py  G V D "No camera mount - aircraft.txt" (LAST - uses the new points.json; the copy in
+                                                                the main folder has 2 hand-written notes - merge)
+   Game version: read bytes 20-24 of aces.vromfs.bin, reversed (map_writer.game_version), e.g. 2.61.0.44.
+   Maps: compare the game's levels\*.bin names with map_writer.MAPS (map data packs aren't rebuilt here).
+   On Linux, loadout_fixer imports tkinter: stub it (empty tkinter package on PYTHONPATH) if missing.
+   Hard-coded game files: every "gameData/...blk" in ..\data\*.py must still be in aces.vromfs.bin (wt-unpack list) -
+   27 Nov 2026: counterMeasures/us_dircm.blk vanished in 2.61 (Support Tuning's IR jammer -> circm_b_kit.blk).
+   The ones not in the game are ours / Ask3lad's (ndx_support_custom, ask3lad_light_d+).
+3. Compare old vs new (counts, removed ids) before deploying; copy to ..\data\ and the list to ..\
+   Device copies can land stale: commit, then check the size in a folder listing.
+4. To check a camera point in a 3D model:
+     wt-unpack grp "content\base\res\aircrafts\<pack>.grp" --model <model>   (model:t in the aircraft's blk)
+   Prints every node with position, rigid count (0 = invisible) and axes. Tilted (rolled) points make the
+   camera drift; mirrored axes are fine.

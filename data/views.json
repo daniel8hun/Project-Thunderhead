@@ -1,0 +1,1568 @@
+{
+"donor": {
+"AGM130": "f_111f",
+"AGM62": "a_4e_early",
+"AGM65A": "a_4n",
+"AGM65B": "a_10a_early",
+"AGM65D": "a_10a_late",
+"AGM65F": "av_8b_na",
+"AGM65G": "av_8b_plus_italy",
+"AGM65H": "saab_jas39c_hungary",
+"AGM84H": "f_15ex",
+"DELILAH": "f_16i_sufa",
+"DELILAH_IR": "f-4e_kurnass_2000",
+"GBU15V2": "f_111c_raaf",
+"GBU53": "f_15c_golden_eagle",
+"GBU8": "a_10a_early",
+"GROM_B": "j_22m1a",
+"HAMMER": "mirage_2000d_rmv",
+"HOSBO": "ef_2000_aesa",
+"KAB500KR_1500KR": "mig-21_bison",
+"KD-88 IR": "j_10c",
+"KD-88 TV": "j_10c",
+"KH-29T": "j_11b",
+"KH-38T": "mig_35",
+"KH-59": "su_24m",
+"KOSAVA_3": "j_22m1a",
+"LS6_IR": "j_10a",
+"PGM500_2000": "mirage_2000_5eg_mk2_greece",
+"PGM500_2000_IR": "mirage_2000d_rmv",
+"RB75": "saab_aj37",
+"RB75T": "saab_aj37",
+"SPICE": "ef_2000_aesa",
+"VRVZ_240": "j_22m1a"
+},
+"game_version": "2.61.0.64",
+"needs": {
+"gamedata/weapons/bombguns/br_lizard_2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/br_lizard_3.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/cn_lgb_gb250_mod_laser.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/cn_ls_1000j.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/cn_ls_500j.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/cn_ls_6_250.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/cn_ls_6_250_ir.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/cn_ls_6_500.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/cn_ls_6_500_ir.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/cn_ts_250.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/de_hosbo_glide_bomb.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/fr_125kg_gbu_58_paveway_2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/fr_250kg_aasm_250_hammer_gps.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/fr_250kg_aasm_250_hammer_ir.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/fr_250kg_aasm_250_hammer_laser.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/fr_500kg_aasm_500_hammer_gps.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/fr_500kg_aasm_500_hammer_ir.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/fr_500kg_aasm_500_hammer_laser.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/fr_bgl_1000.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/fr_bgl_400.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/fr_mk13.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/fr_mk18.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/il_spice_1000.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/il_spice_2000.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/il_spice_250.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/kr_kggb.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/rs_fab_250_pgb.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_grom_2.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_grom_e2.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_kab_1500kr.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_kab_1500l.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/su_kab_1500lg.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/su_kab_1500lg_e.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/su_kab_250lg.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/su_kab_250lg_e.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/su_kab_500kr.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_kab_500kr_e.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_kab_500kr_m.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_kab_500l.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/su_kab_500lg.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/su_kab_500lg_e.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/su_kab_500s.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_kab_50l.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/su_kab_50s.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_kab_50tv.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_umpk_3000.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_umpk_500m62.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_upab_1500b.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_upab_1500b_e.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_upab_500b.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_upab_500b_e.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/uk_1000lb_enhanced_paveway2_mk13.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/uk_paveway_iv.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/uk_pgm_2000.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/uk_pgm_2000_iir.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/uk_pgm_2000_iir_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/uk_pgm_2000_laser.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/uk_pgm_2000_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/uk_pgm_500.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/uk_pgm_500_iir.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/uk_pgm_500_iir_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/uk_pgm_500_laser.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/uk_pgm_500_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_1000lb_gbu32_navy.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_1000lb_gbu32_usaf.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_2000lb_agm_130a.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_2000lb_agm_130a_12.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_2000lb_egbu_24_paveway_3.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_2000lb_gbu31_usaf.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_2000lb_gbu31_usnavy.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_2000lb_gbu_15v1.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_2000lb_gbu_15v2.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_2000lb_gbu_15v21.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_2000lb_gbu_15v22.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_2000lb_gbu_24.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_2000lb_gbu_27.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_2000lb_gbu_64_jdam_er.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_2000lb_gbu_8_hobos.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_500lb_gbu38_usaf.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_500lb_gbu38_usnavy.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_500lb_gbu_54b.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_500lb_gbu_54b_navy.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_500lb_gbu_62_jdam_er.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_500lb_gbu_62_ljdam_er.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_agm_154a1_jsow.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_agm_62a.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_agm_62a_2_erdl.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_agm_62a_er.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_gbu_10_paveway_2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_gbu_12_paveway_2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_gbu_16_paveway_2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_gbu_22_paveway_3.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_gbu_39.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_gbu_48_paveway_2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_gbu_49_paveway_2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_gbu_50_paveway_2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/bombguns/us_gbu_53.blk": [
+"camera"
+],
+"gamedata/weapons/containers/9m114_x2_ataka_laser.blk": [
+"camera"
+],
+"gamedata/weapons/containers/9m120_x4_left_ataka_laser.blk": [
+"camera"
+],
+"gamedata/weapons/containers/9m120_x4_right_ataka_laser.blk": [
+"camera"
+],
+"gamedata/weapons/containers/9m120_x6_ataka_laser.blk": [
+"camera"
+],
+"gamedata/weapons/containers/9m120_x8_ataka_laser.blk": [
+"camera"
+],
+"gamedata/weapons/containers/9m123_4x_chrizantema.blk": [
+"camera"
+],
+"gamedata/weapons/containers/akd_10_x4.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/akd_9_x4.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/akd_9_x4_default.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/at_730_aasm_250_sbu_38_x3.blk": [
+"camera"
+],
+"gamedata/weapons/containers/at_730_aasm_250_sbu_54_x3.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/at_730_aasm_250_sbu_64_x3.blk": [
+"camera"
+],
+"gamedata/weapons/containers/at_730_gbu_12_x3.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/at_730_gbu_22_x3.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/at_730_gbu_49_x3.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/auf_1_tri_us_gbu_12_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ba_11_x4.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ba_9_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ba_9_x4.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/br_tcs_br_lizard_2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/brimstone_dm_x3.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/bru_55_agm_154a1_jsow.blk": [
+"camera"
+],
+"gamedata/weapons/containers/bru_55_gbu_38.blk": [
+"camera"
+],
+"gamedata/weapons/containers/bru_55_gbu_54.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/bru_55_gbu_62.blk": [
+"camera"
+],
+"gamedata/weapons/containers/bru_55_gbu_62_laser.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/bru_57_agm_154a1_jsow.blk": [
+"camera"
+],
+"gamedata/weapons/containers/bru_57_gbu_12.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/bru_57_gbu_38.blk": [
+"camera"
+],
+"gamedata/weapons/containers/bru_57_gbu_49.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/bru_57_gbu_62.blk": [
+"camera"
+],
+"gamedata/weapons/containers/bru_57_kggb.blk": [
+"camera"
+],
+"gamedata/weapons/containers/bru_61_bomb_pylon_gbu_39_x4.blk": [
+"camera"
+],
+"gamedata/weapons/containers/bru_61_bomb_pylon_gbu_53_x4.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ch_cm502kg_2_left.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ch_cm502kg_2_right.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ch_cm502kg_4.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ch_cm502kg_4_left.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ch_cm502kg_4_left_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ch_cm502kg_4_right.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ch_cm502kg_4_right_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ch_hf26w_snake_70a.blk": [
+"camera"
+],
+"gamedata/weapons/containers/cn_90a_fire_snake_pod.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/fr_auf2_gbu_12_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/fr_auf2_gbu_22_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/fr_auf2_gbu_49_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/fr_auf2_sbu_38_x2.blk": [
+"camera"
+],
+"gamedata/weapons/containers/fr_auf2_sbu_54_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/fr_auf2_sbu_64_x2.blk": [
+"camera"
+],
+"gamedata/weapons/containers/fz231_x12_275lgr.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/fz275_lgr_x19.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/is_pylon_kfir_central_3000lb.blk": [
+"camera"
+],
+"gamedata/weapons/containers/is_spice_250_sqr_rack.blk": [
+"camera"
+],
+"gamedata/weapons/containers/is_spike_nlos_launcher_2.blk": [
+"camera"
+],
+"gamedata/weapons/containers/is_spike_nlos_launcher_2_default.blk": [
+"camera"
+],
+"gamedata/weapons/containers/is_spike_nlos_launcher_2_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/containers/is_spike_nlos_launcher_4.blk": [
+"camera"
+],
+"gamedata/weapons/containers/is_spike_nlos_launcher_4_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/containers/is_ver_2_gbu_12_paveway_2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/it_tcs_gbu_12.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/lau_131aa_heli_desert_il_gatr.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/lau_131aa_olive_us_apkws_m151.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/lau_131aa_olive_us_apkws_m282.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/lau_131aa_us_apkws_m151.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/lau_131aa_us_apkws_m282.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/lau_88a_agm_65a_x_3.blk": [
+"camera"
+],
+"gamedata/weapons/containers/lau_88a_agm_65b_x_3.blk": [
+"camera"
+],
+"gamedata/weapons/containers/lau_88a_agm_65d_x_3.blk": [
+"camera"
+],
+"gamedata/weapons/containers/lau_88a_agm_65g_x_3.blk": [
+"camera"
+],
+"gamedata/weapons/containers/lgg_300_kosava_3_tm.blk": [
+"camera"
+],
+"gamedata/weapons/containers/lmur.blk": [
+"camera"
+],
+"gamedata/weapons/containers/lmur_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/containers/lmur_x2.blk": [
+"camera"
+],
+"gamedata/weapons/containers/lmur_x2_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/containers/m272_agm_179_ir_x4.blk": [
+"camera"
+],
+"gamedata/weapons/containers/m272_agm_179_x4.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/m272_hellfire_b_x4.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/m272_hellfire_x4.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/m279_hellfire_b_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/m279_hellfire_b_x2_default.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/m279_hellfire_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/m279_hellfire_x2_default.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/mbd3_u6_kab250lg_x3.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/mer_us_gbu_12_paveway_2_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/mer_us_gbu_12_paveway_2_x2_left.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/mer_us_gbu_12_paveway_2_x2_right.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/mi_8_9m120m_ataka_x2.blk": [
+"camera"
+],
+"gamedata/weapons/containers/mi_8_9m120m_ataka_x4.blk": [
+"camera"
+],
+"gamedata/weapons/containers/mi_8_9m120m_ataka_x4_default.blk": [
+"camera"
+],
+"gamedata/weapons/containers/mokopa_x4.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/mq_1_hellfire_x1_default.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/pylon_kfir_central_gbu_12.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/pylon_kfir_central_gbu_49.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/rs_apu_68um2_e_24_a1.blk": [
+"camera"
+],
+"gamedata/weapons/containers/rs_apu_68um2_vrvz_240.blk": [
+"camera"
+],
+"gamedata/weapons/containers/rs_l_128_04l_16d.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/rs_lau_117_agm_65b.blk": [
+"camera"
+],
+"gamedata/weapons/containers/rs_lau_117_grom.blk": [
+"camera"
+],
+"gamedata/weapons/containers/rs_lau_117_grom_b.blk": [
+"camera"
+],
+"gamedata/weapons/containers/spike_x2.blk": [
+"camera"
+],
+"gamedata/weapons/containers/spike_x2_default.blk": [
+"camera"
+],
+"gamedata/weapons/containers/spike_x2_without_wire.blk": [
+"camera"
+],
+"gamedata/weapons/containers/spike_x2_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/containers/spike_x4.blk": [
+"camera"
+],
+"gamedata/weapons/containers/spike_x4_default.blk": [
+"camera"
+],
+"gamedata/weapons/containers/spike_x4_without_wire.blk": [
+"camera"
+],
+"gamedata/weapons/containers/spike_x4_without_wire_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/containers/spike_x4_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/containers/sws_flz_lwf_lb_82_x1.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ter_lau_131aa_olive_us_apkws_m151.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ter_lau_131aa_olive_us_apkws_m282.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ter_us_gbu_12_paveway_2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ter_us_gbu_12_paveway_2_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ter_us_gbu_12_paveway_2_x2_left_wing.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ter_us_gbu_12_paveway_2_x2_right_wing.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ter_us_gbu_12_paveway_2_x3.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ter_us_gbu_16_paveway_2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ter_us_gbu_32_navy_x2_left_wing.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ter_us_gbu_32_navy_x2_right_wing.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ter_us_gbu_38_jdam_usnavy_x2.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ter_us_gbu_38_jdam_usnavy_x3.blk": [
+"camera"
+],
+"gamedata/weapons/containers/ter_us_gbu_49_paveway_2_x2_left_wing.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ter_us_gbu_49_paveway_2_x2_right_wing.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ter_us_gbu_49_paveway_2_x3.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/ter_us_gbu_54b_jdam_navy_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/tr_cirit_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/tr_cirit_x4.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/tr_umtas_x4.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/trigat_lr_atwg_3lr.blk": [
+"camera"
+],
+"gamedata/weapons/containers/trigat_lr_atwg_3lr_x2.blk": [
+"camera"
+],
+"gamedata/weapons/containers/trigat_lr_x4.blk": [
+"camera"
+],
+"gamedata/weapons/containers/uk_martlet_lmm_laucher.blk": [
+"camera"
+],
+"gamedata/weapons/containers/uk_martlet_lmm_laucher_default.blk": [
+"camera"
+],
+"gamedata/weapons/containers/uk_spear_paveway_iv_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/us_500lb_gbu_12_x3_ter9a_1.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/us_bru_33aa_apkws_m151_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/us_bru_33aa_apkws_m282_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/us_bru_33aa_gbu_12_x2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/us_bru_55a_gbu_32_navy_x2.blk": [
+"camera"
+],
+"gamedata/weapons/containers/us_bru_55a_gbu_38_navy_x2.blk": [
+"camera"
+],
+"gamedata/weapons/containers/us_bru_55a_gbu_53_x2.blk": [
+"camera"
+],
+"gamedata/weapons/containers/us_bru_55a_gbu_54b.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/us_bru_55a_gbu_62.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/vyihr_apu8.blk": [
+"camera"
+],
+"gamedata/weapons/containers/wing_loong_akd_10.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/wing_loong_akd_9_default.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/groundmodels_weapons/100mm_atomic_hedgie_rocket_launcher.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/110mm_mells_rocket_launchr_user_cannon.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/110mm_spike_freccia_rocket_launchr_user_cannon.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/110mm_spike_kf_41_rocket_launchr_user_cannon.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/140mm_akeron_mp_rocket_launchr_user_cannon.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/151mm_qn502cdd_rocket_launcher.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/500mm_9k720_k_rocket_launcher.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/557mm_mgm_52_rocket_launcher.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/610mm_atacms_rocket_launcher.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/650mm_9k79_rocket_launcher.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/920mm_9k720_m_rocket_launcher.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/combat_track_missile_launcher.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/ch_kd_88_missile_ir.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/ch_kd_88_missile_tv.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/cn_akd_10.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/cn_akd_9.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/cn_akd_9_default.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/cn_ba_11.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/cn_ba_7.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/cn_ba_9.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/cn_cm_502kg_he.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/cn_cm_502kg_he_rail.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/cn_cm_502kg_he_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/cn_fire_snake_70a.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/cn_fire_snake_90a_brm1.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/dragonfly_atgm.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/euro_atgw3.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/euro_trigat_lr.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/fr_aj_168.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/fr_as30l.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/fr_fz275_lgr.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/il_gatr.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/is_delilah.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/is_delilah_ir.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/rs_e_24_a1.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/rs_grom.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/rs_grom_b.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/rs_kosava_3_tm.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/rs_salgr_m_16d.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/rs_vrvz_240.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/spike_er.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/spike_er_default.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/spike_er_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/spike_nlos.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/spike_nlos_default.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/spike_nlos_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_9m120m_laser_guided.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_9m120m_laser_guided_default.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_9m123.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_9m127.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_9m127_1.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_grom_1.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_kh_25.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/su_kh_25_haslaserchannel.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/su_kh_25ml.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/su_kh_29l.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/su_kh_29l_notlaserchannel.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/su_kh_29t.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_kh_29td.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_kh_29te.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_kh_38ml.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/su_kh_38mle.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/su_kh_38mt.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_kh_38mte.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_kh_59.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_kh_59m.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_kh_59me.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_lmur.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_lmur_wo_mitl.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_s_25l_rocket.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/su_s_25ld.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/swd_rb75.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/swd_rb75t.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/sws_flz_lwf_lb_82.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/tr_cirit_mpw_missile.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/tr_l_umtas_missile.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/tr_umtas_missile.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/uk_brimstone_dm.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/uk_martlet.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/uk_martlet_default.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_agm_119a_penguin.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_agm_119a_penguin_wo_radar_designation.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_agm_123.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_agm_179_mr_ir.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_agm_179_mr_sal.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_agm_65a.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_agm_65b.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_agm_65d.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_agm_65e.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_agm_65e2.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_agm_65f.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_agm_65g.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_agm_65h.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_agm_65k.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_agm_65l.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_agm_84h_slam_er.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_agm_84k_slam_er.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/us_apkws_m151.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_apkws_m282.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_hellfire_agm_114_a.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_hellfire_agm_114_b.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_hellfire_agm_114_b_default.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_hellfire_agm_114_c.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_hellfire_agm_114_f.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_hellfire_agm_114_k.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_hellfire_agm_114_k_default.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/us_hellfire_agm_114_k_ucav_default.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/zt_6_mokopa.blk": [
+"camera",
+"laser"
+]
+},
+"views": {
+"AGM130": [
+"pos:p3 = 1.5, 0.0, 0.0",
+"head:t = \"optic2_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -30.0, 30.0, -30.0, 30.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0",
+"nvIndex:i = 1"
+],
+"AGM62": [
+"pos:p3 = 0.3, -0.2, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -30.0, 30.0, -30.0, 30.0",
+"opticType:t = \"tv\""
+],
+"AGM65A": [
+"pos:p3 = 0.3, -0.2, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -30.0, 30.0, -30.0, 30.0",
+"opticType:t = \"tv\""
+],
+"AGM65B": [
+"pos:p3 = 0.3, -0.2, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -20.0, 20.0, -20.0, 20.0",
+"opticType:t = \"tv\""
+],
+"AGM65D": [
+"pos:p3 = 0.3, -0.2, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -42.0, 42.0, -54.0, 30.0",
+"opticType:t = \"tv\""
+],
+"AGM65F": [
+"pos:p3 = 0.8, -0.2, 0.0",
+"head:t = \"optic2_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -42.0, 42.0, -54.0, 30.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0",
+"nvIndex:i = 1"
+],
+"AGM65G": [
+"pos:p3 = 0.8, -0.2, 0.0",
+"head:t = \"optic2_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -42.0, 42.0, -54.0, 30.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0",
+"nvIndex:i = 1"
+],
+"AGM65H": [
+"pos:p3 = 2.6, -0.15, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -30.0, 30.0, -30.0, 30.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0"
+],
+"AGM84H": [
+"pos:p3 = 3.8, -0.25, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -42.0, 42.0, -54.0, 30.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0",
+"nvIndex:i = 1"
+],
+"DELILAH": [
+"pos:p3 = 2.6, -0.15, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -29.0, 29.0, -29.0, 29.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 1"
+],
+"DELILAH_IR": [
+"pos:p3 = 0.8, -0.2, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -29.0, 29.0, -29.0, 29.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0",
+"nvIndex:i = 2"
+],
+"GBU15V2": [
+"pos:p3 = 12.0, 0.7, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -29.0, 29.0, -29.0, 29.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0",
+"nvIndex:i = 1"
+],
+"GBU53": [
+"pos:p3 = 3.8, -0.25, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -40.0, 40.0, -40.0, 40.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0",
+"nvIndex:i = 1"
+],
+"GBU8": [
+"pos:p3 = 0.3, -0.2, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -29.0, 29.0, -29.0, 29.0",
+"opticType:t = \"tv\""
+],
+"GROM_B": [
+"pos:p3 = 0.8, 0.3, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -15.0, 15.0, -15.0, 15.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0"
+],
+"HAMMER": [
+"pos:p3 = 4.0, 2.0, -1.0",
+"head:t = \"optic2_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -30.0, 30.0, -30.0, 30.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 1"
+],
+"HOSBO": [
+"pos:p3 = 0.8, -0.2, 0.0",
+"head:t = \"optic2_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -40.0, 40.0, -40.0, 40.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0",
+"nvIndex:i = 2"
+],
+"KAB500KR_1500KR": [
+"pos:p3 = 2.9, -0.9, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -40.0, 40.0, -57.0, 35.0",
+"opticType:t = \"tv\""
+],
+"KD-88 IR": [
+"pos:p3 = 2.6, -0.15, 0.0",
+"head:t = \"optic2_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -30.0, 30.0, -30.0, 30.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0",
+"nvIndex:i = 2"
+],
+"KD-88 TV": [
+"pos:p3 = 2.6, -0.15, 0.0",
+"head:t = \"optic2_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -30.0, 30.0, -30.0, 30.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0"
+],
+"KH-29T": [
+"pos:p3 = 4.2, -0.9, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -30.0, 30.0, -30.0, 30.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0"
+],
+"KH-38T": [
+"pos:p3 = 3.9, 0.9, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -60.0, 60.0, -60.0, 60.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 1",
+"nvIndex:i = 2"
+],
+"KH-59": [
+"pos:p3 = 8.3, -0.2, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -35.0, 35.0, -60.0, 20.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 1"
+],
+"KOSAVA_3": [
+"pos:p3 = 0.8, 0.3, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -30.0, 30.0, -30.0, 30.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0"
+],
+"LS6_IR": [
+"pos:p3 = 2.6, -0.15, 0.0",
+"head:t = \"optic2_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -40.0, 40.0, -15.0, 15.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0",
+"nvIndex:i = 2"
+],
+"PGM500_2000": [
+"pos:p3 = 4.0, 2.0, -1.0",
+"head:t = \"optic2_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -40.0, 40.0, -40.0, 40.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 1"
+],
+"PGM500_2000_IR": [
+"pos:p3 = 4.0, 2.0, -1.0",
+"head:t = \"optic2_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -40.0, 40.0, -40.0, 40.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 1",
+"nvIndex:i = 2"
+],
+"RB75": [
+"pos:p3 = 1.5, 0.0, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -30.0, 30.0, -30.0, 30.0",
+"opticType:t = \"tv\""
+],
+"RB75T": [
+"pos:p3 = 1.5, 0.0, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -42.0, 42.0, -54.0, 30.0",
+"opticType:t = \"tv\""
+],
+"SPICE": [
+"pos:p3 = 0.5, 1.5, 0.0",
+"head:t = \"cockpit\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -40.0, 40.0, -40.0, 40.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0",
+"nvIndex:i = 2"
+],
+"VRVZ_240": [
+"pos:p3 = 0.8, 0.3, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -50.0, 50.0, -80.0, 80.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0"
+]
+},
+"weapons": {
+"gamedata/weapons/bombguns/cn_ls_6_250_ir.blk": "LS6_IR",
+"gamedata/weapons/bombguns/cn_ls_6_500_ir.blk": "LS6_IR",
+"gamedata/weapons/bombguns/de_hosbo_glide_bomb.blk": "HOSBO",
+"gamedata/weapons/bombguns/fr_250kg_aasm_250_hammer_ir.blk": "HAMMER",
+"gamedata/weapons/bombguns/fr_500kg_aasm_500_hammer_ir.blk": "HAMMER",
+"gamedata/weapons/bombguns/il_spice_1000.blk": "SPICE",
+"gamedata/weapons/bombguns/il_spice_2000.blk": "SPICE",
+"gamedata/weapons/bombguns/il_spice_250.blk": "SPICE",
+"gamedata/weapons/bombguns/su_kab_1500kr.blk": "KAB500KR_1500KR",
+"gamedata/weapons/bombguns/su_kab_500kr.blk": "KAB500KR_1500KR",
+"gamedata/weapons/bombguns/su_kab_500kr_e.blk": "KAB500KR_1500KR",
+"gamedata/weapons/bombguns/su_kab_500kr_m.blk": "KAB500KR_1500KR",
+"gamedata/weapons/bombguns/uk_pgm_2000.blk": "PGM500_2000",
+"gamedata/weapons/bombguns/uk_pgm_2000_iir.blk": "PGM500_2000_IR",
+"gamedata/weapons/bombguns/uk_pgm_2000_iir_wo_mitl.blk": "PGM500_2000_IR",
+"gamedata/weapons/bombguns/uk_pgm_2000_wo_mitl.blk": "PGM500_2000",
+"gamedata/weapons/bombguns/uk_pgm_500.blk": "PGM500_2000",
+"gamedata/weapons/bombguns/uk_pgm_500_iir.blk": "PGM500_2000_IR",
+"gamedata/weapons/bombguns/uk_pgm_500_iir_wo_mitl.blk": "PGM500_2000_IR",
+"gamedata/weapons/bombguns/uk_pgm_500_wo_mitl.blk": "PGM500_2000",
+"gamedata/weapons/bombguns/us_2000lb_agm_130a.blk": "AGM130",
+"gamedata/weapons/bombguns/us_2000lb_agm_130a_12.blk": "AGM130",
+"gamedata/weapons/bombguns/us_2000lb_gbu_15v1.blk": "GBU8",
+"gamedata/weapons/bombguns/us_2000lb_gbu_15v2.blk": "GBU15V2",
+"gamedata/weapons/bombguns/us_2000lb_gbu_15v21.blk": "GBU8",
+"gamedata/weapons/bombguns/us_2000lb_gbu_15v22.blk": "GBU15V2",
+"gamedata/weapons/bombguns/us_2000lb_gbu_8_hobos.blk": "GBU8",
+"gamedata/weapons/bombguns/us_agm_62a.blk": "AGM62",
+"gamedata/weapons/bombguns/us_agm_62a_2_erdl.blk": "AGM62",
+"gamedata/weapons/bombguns/us_agm_62a_er.blk": "AGM62",
+"gamedata/weapons/bombguns/us_gbu_53.blk": "GBU53",
+"gamedata/weapons/containers/at_730_aasm_250_sbu_64_x3.blk": "HAMMER",
+"gamedata/weapons/containers/bru_61_bomb_pylon_gbu_53_x4.blk": "GBU53",
+"gamedata/weapons/containers/fr_auf2_sbu_64_x2.blk": "HAMMER",
+"gamedata/weapons/containers/is_pylon_kfir_central_3000lb.blk": "SPICE",
+"gamedata/weapons/containers/is_spice_250_sqr_rack.blk": "SPICE",
+"gamedata/weapons/containers/lau_88a_agm_65a_x_3.blk": "AGM65A",
+"gamedata/weapons/containers/lau_88a_agm_65b_x_3.blk": "AGM65B",
+"gamedata/weapons/containers/lau_88a_agm_65d_x_3.blk": "AGM65D",
+"gamedata/weapons/containers/lau_88a_agm_65g_x_3.blk": "AGM65G",
+"gamedata/weapons/containers/lgg_300_kosava_3_tm.blk": "KOSAVA_3",
+"gamedata/weapons/containers/rs_apu_68um2_vrvz_240.blk": "VRVZ_240",
+"gamedata/weapons/containers/rs_lau_117_agm_65b.blk": "AGM65B",
+"gamedata/weapons/containers/rs_lau_117_grom_b.blk": "GROM_B",
+"gamedata/weapons/containers/sws_flz_lwf_lb_82_x1.blk": "LWF_LB_82",
+"gamedata/weapons/containers/us_bru_55a_gbu_53_x2.blk": "GBU53",
+"gamedata/weapons/rocketguns/ch_kd_88_missile_ir.blk": "KD-88 IR",
+"gamedata/weapons/rocketguns/ch_kd_88_missile_tv.blk": "KD-88 TV",
+"gamedata/weapons/rocketguns/is_delilah.blk": "DELILAH",
+"gamedata/weapons/rocketguns/is_delilah_ir.blk": "DELILAH_IR",
+"gamedata/weapons/rocketguns/rs_grom_b.blk": "GROM_B",
+"gamedata/weapons/rocketguns/rs_kosava_3_tm.blk": "KOSAVA_3",
+"gamedata/weapons/rocketguns/rs_vrvz_240.blk": "VRVZ_240",
+"gamedata/weapons/rocketguns/su_kh_29t.blk": "KH-29T",
+"gamedata/weapons/rocketguns/su_kh_29td.blk": "KH-29T",
+"gamedata/weapons/rocketguns/su_kh_29te.blk": "KH-29T",
+"gamedata/weapons/rocketguns/su_kh_38mt.blk": "KH-38T",
+"gamedata/weapons/rocketguns/su_kh_38mte.blk": "KH-38T",
+"gamedata/weapons/rocketguns/su_kh_59.blk": "KH-59",
+"gamedata/weapons/rocketguns/su_kh_59m.blk": "KH-59",
+"gamedata/weapons/rocketguns/su_kh_59me.blk": "KH-59",
+"gamedata/weapons/rocketguns/swd_rb75.blk": "RB75",
+"gamedata/weapons/rocketguns/swd_rb75t.blk": "RB75T",
+"gamedata/weapons/rocketguns/sws_flz_lwf_lb_82.blk": "LWF_LB_82",
+"gamedata/weapons/rocketguns/us_agm_65a.blk": "AGM65A",
+"gamedata/weapons/rocketguns/us_agm_65b.blk": "AGM65B",
+"gamedata/weapons/rocketguns/us_agm_65d.blk": "AGM65D",
+"gamedata/weapons/rocketguns/us_agm_65f.blk": "AGM65F",
+"gamedata/weapons/rocketguns/us_agm_65g.blk": "AGM65G",
+"gamedata/weapons/rocketguns/us_agm_65h.blk": "AGM65H",
+"gamedata/weapons/rocketguns/us_agm_65k.blk": "AGM65K",
+"gamedata/weapons/rocketguns/us_agm_84h_slam_er.blk": "AGM84H",
+"gamedata/weapons/rocketguns/us_agm_84k_slam_er.blk": "AGM84H"
+}
+}

@@ -1,0 +1,5466 @@
+{
+"cn_al_khalid_1": {
+"kind": "d",
+"proto": false,
+"year": 2001,
+"first": 2001
+},
+"cn_antelope_tc_1l_ads": {
+"kind": "d",
+"proto": false,
+"year": 1969,
+"first": 1969
+},
+"cn_bt_5": null,
+"cn_cm11": null,
+"cn_cm_25": null,
+"cn_cm_34": {
+"kind": "d",
+"proto": true,
+"year": 2014,
+"first": 2002
+},
+"cn_fk_2000": {
+"kind": "d",
+"proto": false,
+"year": 2000,
+"first": 2000
+},
+"cn_gmc_cckw_353_m45_quad": {
+"kind": "f",
+"proto": false,
+"year": 1961,
+"first": 1961
+},
+"cn_hj_9": {
+"kind": "f",
+"proto": false,
+"year": 1988,
+"first": 1988
+},
+"cn_hq_11": {
+"kind": "f",
+"proto": true,
+"year": 2014,
+"first": 2014
+},
+"cn_hq_17": {
+"kind": "d",
+"proto": false,
+"year": 2015,
+"first": 2015
+},
+"cn_is_2_1943": null,
+"cn_is_2_1943_no402": {
+"kind": "f",
+"proto": false,
+"year": 1951,
+"first": 1951
+},
+"cn_is_2_1944": null,
+"cn_isu_122": {
+"kind": "f",
+"proto": false,
+"year": 1950,
+"first": 1950
+},
+"cn_isu_152": {
+"kind": "f",
+"proto": false,
+"year": 1955,
+"first": 1955
+},
+"cn_lvt_4_zis_2": {
+"kind": "f",
+"proto": false,
+"year": 1949,
+"first": 1949
+},
+"cn_m10": {
+"kind": "d",
+"proto": true,
+"year": 1948,
+"first": 1948
+},
+"cn_m113a1_tow": {
+"kind": "d",
+"proto": false,
+"year": 1979,
+"first": 1977
+},
+"cn_m18_hellcat": {
+"kind": "f",
+"proto": false,
+"year": 1952,
+"first": 1952
+},
+"cn_m1a2t": {
+"kind": "d",
+"proto": false,
+"year": 2018,
+"first": 2018
+},
+"cn_m24_chaffee": {
+"kind": "f",
+"proto": false,
+"year": 1950,
+"first": 1950
+},
+"cn_m36": null,
+"cn_m3a3_stuart": null,
+"cn_m3a3_stuart_1st_ptg": null,
+"cn_m41_a3_walker_bulldog": {
+"kind": "f",
+"proto": false,
+"year": 1958,
+"first": 1958
+},
+"cn_m42_duster": {
+"kind": "f",
+"proto": false,
+"year": 1958,
+"first": 1958
+},
+"cn_m48a1_patton_III": {
+"kind": "f",
+"proto": true,
+"year": 1973,
+"first": 1973
+},
+"cn_m4a1_76w_sherman": {
+"kind": "s",
+"proto": false,
+"year": 1949,
+"first": 1949
+},
+"cn_m4a4_sherman": null,
+"cn_m4a4_sherman_1st_ptg": {
+"kind": "f",
+"proto": false,
+"year": 2021,
+"first": 2021
+},
+"cn_m55": {
+"kind": "f",
+"proto": false,
+"year": 1958,
+"first": 1958
+},
+"cn_m5a1_stuart": {
+"kind": "f",
+"proto": false,
+"year": 1948,
+"first": 1948
+},
+"cn_m60a3_tts": {
+"kind": "s",
+"proto": false,
+"year": 1994,
+"first": 1994
+},
+"cn_m8_greyhound": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"cn_m8_scott": null,
+"cn_m_41d": null,
+"cn_mbt2000": {
+"kind": "d",
+"proto": true,
+"year": 2000,
+"first": 1990
+},
+"cn_mbt2000_sm": {
+"kind": "s",
+"proto": true,
+"year": 2000,
+"first": 1990
+},
+"cn_object_122tm": null,
+"cn_object_211": {
+"kind": "f",
+"proto": true,
+"year": 1957,
+"first": 1957
+},
+"cn_oplot_t": {
+"kind": "s",
+"proto": false,
+"year": 2009,
+"first": 1995
+},
+"cn_pgz_04a": null,
+"cn_pgz_09": {
+"kind": "s",
+"proto": true,
+"year": 1990,
+"first": 1990
+},
+"cn_pgz_625_fb10": null,
+"cn_pgz_88": {
+"kind": "d",
+"proto": true,
+"year": 1983,
+"first": 1983
+},
+"cn_plz_05": null,
+"cn_plz_45": {
+"kind": "s",
+"proto": true,
+"year": 1997,
+"first": 1986
+},
+"cn_plz_83": {
+"kind": "d",
+"proto": true,
+"year": 1978,
+"first": 1978
+},
+"cn_plz_83_130": {
+"kind": "f",
+"proto": false,
+"year": 1987,
+"first": 1987
+},
+"cn_pt_76": {
+"kind": "f",
+"proto": true,
+"year": 1957,
+"first": 1957
+},
+"cn_ptl_02": null,
+"cn_ptz_89": {
+"kind": "s",
+"proto": true,
+"year": 1989,
+"first": 1989
+},
+"cn_qn506": {
+"kind": "f",
+"proto": false,
+"year": 2018,
+"first": 2018
+},
+"cn_sdkfz_222_early": {
+"kind": "d",
+"proto": false,
+"year": 1935,
+"first": 1933
+},
+"cn_su_100_1945": {
+"kind": "f",
+"proto": false,
+"year": 1950,
+"first": 1950
+},
+"cn_su_76m_1943": {
+"kind": "f",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"cn_t_26_1940": null,
+"cn_t_26_no531": {
+"kind": "f",
+"proto": false,
+"year": 1937,
+"first": 1937
+},
+"cn_t_34_1942": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"cn_t_34_85_d_5t": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"cn_t_34_85_zis_53_no215": {
+"kind": "f",
+"proto": false,
+"year": 1953,
+"first": 1953
+},
+"cn_t_62": {
+"kind": "f",
+"proto": false,
+"year": 1969,
+"first": 1969
+},
+"cn_t_80ud_478be": {
+"kind": "s",
+"proto": true,
+"year": 1985,
+"first": 1985
+},
+"cn_tor_m1": null,
+"cn_type_58": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"cn_type_59": {
+"kind": "d",
+"proto": true,
+"year": 1958,
+"first": 1951
+},
+"cn_type_59d": {
+"kind": "f",
+"proto": true,
+"year": 1995,
+"first": 1995
+},
+"cn_type_62": {
+"kind": "s",
+"proto": false,
+"year": 1958,
+"first": 1958
+},
+"cn_type_63_I": {
+"kind": "s",
+"proto": true,
+"year": 1959,
+"first": 1950
+},
+"cn_type_64": null,
+"cn_type_65_aa": null,
+"cn_type_69": {
+"kind": "f",
+"proto": false,
+"year": 1963,
+"first": 1963
+},
+"cn_type_69_2a": {
+"kind": "d",
+"proto": false,
+"year": 2022,
+"first": 2022
+},
+"cn_type_69_2g": {
+"kind": "d",
+"proto": false,
+"year": 2007,
+"first": 2007
+},
+"cn_type_86": {
+"kind": "s",
+"proto": true,
+"year": 1986,
+"first": 1980
+},
+"cn_type_95_ha_go": null,
+"cn_type_97_chi_ha": {
+"kind": "f",
+"proto": false,
+"year": 1945,
+"first": 1945
+},
+"cn_type_97_kai": {
+"kind": "f",
+"proto": false,
+"year": 1945,
+"first": 1945
+},
+"cn_vt_4": {
+"kind": "d",
+"proto": false,
+"year": 2000,
+"first": 2000
+},
+"cn_vt_4b": {
+"kind": "d",
+"proto": true,
+"year": 2022,
+"first": 2001
+},
+"cn_vt_5": {
+"kind": "f",
+"proto": false,
+"year": 1962,
+"first": 1962
+},
+"cn_wma_301": null,
+"cn_wz_1001": null,
+"cn_wz_141": {
+"kind": "s",
+"proto": true,
+"year": 1985,
+"first": 1969
+},
+"cn_wz_305": null,
+"cn_zbd_04": null,
+"cn_zbd_04a": {
+"kind": "d",
+"proto": false,
+"year": 1997,
+"first": 1997
+},
+"cn_zsd63_pg87": {
+"kind": "s",
+"proto": true,
+"year": 1958,
+"first": 1958
+},
+"cn_zsl_92": {
+"kind": "f",
+"proto": false,
+"year": 1970,
+"first": 1970
+},
+"cn_ztl_11": {
+"kind": "s",
+"proto": true,
+"year": 1990,
+"first": 1990
+},
+"cn_zts_63_1980": {
+"kind": "d",
+"proto": false,
+"year": 1963,
+"first": 1963
+},
+"cn_ztz_59a": null,
+"cn_ztz_88a": null,
+"cn_ztz_88b": null,
+"cn_ztz_96": null,
+"cn_ztz_96a": {
+"kind": "s",
+"proto": true,
+"year": 2005,
+"first": 1999
+},
+"cn_ztz_96a_prot": null,
+"cn_ztz_96a_race": null,
+"cn_ztz_96b": {
+"kind": "d",
+"proto": false,
+"year": 2016,
+"first": 2016
+},
+"cn_ztz_99": {
+"kind": "f",
+"proto": true,
+"year": 1984,
+"first": 1984
+},
+"cn_ztz_99_w": {
+"kind": "f",
+"proto": true,
+"year": 2004,
+"first": 2004
+},
+"cn_ztz_99a": {
+"kind": "f",
+"proto": true,
+"year": 2015,
+"first": 2015
+},
+"fr_amc_34": {
+"kind": "f",
+"proto": false,
+"year": 1933,
+"first": 1933
+},
+"fr_amc_35": {
+"kind": "d",
+"proto": false,
+"year": 1936,
+"first": 1935
+},
+"fr_amd_35": {
+"kind": "d",
+"proto": false,
+"year": 1935,
+"first": 1935
+},
+"fr_amd_35_kwk39": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"fr_amd_35_sa35": {
+"kind": "f",
+"proto": true,
+"year": 1939,
+"first": 1939
+},
+"fr_aml_90": null,
+"fr_amr_35_zt3": {
+"kind": "s",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"fr_amx_10m_acra": null,
+"fr_amx_10p": {
+"kind": "d",
+"proto": true,
+"year": 1968,
+"first": 1968
+},
+"fr_amx_10rc": {
+"kind": "s",
+"proto": false,
+"year": 1981,
+"first": 1981
+},
+"fr_amx_13_75": {
+"kind": "s",
+"proto": true,
+"year": 1948,
+"first": 1946
+},
+"fr_amx_13_75_ss11": {
+"kind": "s",
+"proto": false,
+"year": 1956,
+"first": 1956
+},
+"fr_amx_13_90": {
+"kind": "f",
+"proto": false,
+"year": 1951,
+"first": 1951
+},
+"fr_amx_13_chaffee": {
+"kind": "d",
+"proto": true,
+"year": 1956,
+"first": 1956
+},
+"fr_amx_13_dca_40": null,
+"fr_amx_13_fl_11": {
+"kind": "d",
+"proto": false,
+"year": 1951,
+"first": 1951
+},
+"fr_amx_13_hot": null,
+"fr_amx_30": {
+"kind": "d",
+"proto": false,
+"year": 1966,
+"first": 1965
+},
+"fr_amx_30_1972": {
+"kind": "f",
+"proto": false,
+"year": 1972,
+"first": 1972
+},
+"fr_amx_30_ACRA": {
+"kind": "s",
+"proto": false,
+"year": 1974,
+"first": 1961
+},
+"fr_amx_30_auf_1": {
+"kind": "d",
+"proto": true,
+"year": 1969,
+"first": 1969
+},
+"fr_amx_30_b2": {
+"kind": "s",
+"proto": false,
+"year": 1982,
+"first": 1979
+},
+"fr_amx_30_b2_brenus": null,
+"fr_amx_30_dca": {
+"kind": "f",
+"proto": false,
+"year": 1972,
+"first": 1972
+},
+"fr_amx_30_roland": null,
+"fr_amx_30_super": {
+"kind": "d",
+"proto": true,
+"year": 1972,
+"first": 1972
+},
+"fr_amx_32": null,
+"fr_amx_32_105": {
+"kind": "d",
+"proto": true,
+"year": 1979,
+"first": 1979
+},
+"fr_amx_40": {
+"kind": "d",
+"proto": true,
+"year": 1983,
+"first": 1980
+},
+"fr_amx_50": {
+"kind": "s",
+"proto": true,
+"year": 1949,
+"first": 1945
+},
+"fr_amx_50_1950": {
+"kind": "d",
+"proto": true,
+"year": 1950,
+"first": 1945
+},
+"fr_amx_50_foch": null,
+"fr_amx_50_surbaisse": {
+"kind": "f",
+"proto": true,
+"year": 1952,
+"first": 1952
+},
+"fr_amx_50_surblinde": {
+"kind": "f",
+"proto": true,
+"year": 1955,
+"first": 1955
+},
+"fr_amx_elc_901": {
+"kind": "d",
+"proto": true,
+"year": 1956,
+"first": 1956
+},
+"fr_amx_elc_bis": {
+"kind": "d",
+"proto": true,
+"year": 1955,
+"first": 1955
+},
+"fr_amx_m4": null,
+"fr_amx_vtt_dca": {
+"kind": "d",
+"proto": true,
+"year": 1955,
+"first": 1955
+},
+"fr_arl_44": {
+"kind": "s",
+"proto": true,
+"year": 1953,
+"first": 1949
+},
+"fr_arl_44_acl1": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"fr_arl_44_mod": {
+"kind": "s",
+"proto": true,
+"year": 1953,
+"first": 1939
+},
+"fr_b1_bis": {
+"kind": "d",
+"proto": false,
+"year": 1929,
+"first": 1929
+},
+"fr_b1_ter": {
+"kind": "d",
+"proto": true,
+"year": 1929,
+"first": 1929
+},
+"fr_bat_chat_25t": {
+"kind": "d",
+"proto": true,
+"year": 1954,
+"first": 1954
+},
+"fr_cckw_353_bofors": null,
+"fr_char_2c": null,
+"fr_char_2c_bis": {
+"kind": "f",
+"proto": false,
+"year": 1922,
+"first": 1922
+},
+"fr_citroen_kegresse_p4t": {
+"kind": "f",
+"proto": false,
+"year": 1930,
+"first": 1930
+},
+"fr_crotale_ng": {
+"kind": "s",
+"proto": true,
+"year": 1993,
+"first": 1986
+},
+"fr_crusader_mk_2": null,
+"fr_cv_9035_nl": {
+"kind": "s",
+"proto": false,
+"year": 2008,
+"first": 1996
+},
+"fr_embt": {
+"kind": "d",
+"proto": true,
+"year": 2017,
+"first": 2017
+},
+"fr_fcm_36": {
+"kind": "s",
+"proto": false,
+"year": 1940,
+"first": 1933
+},
+"fr_hotchkiss_h35": {
+"kind": "f",
+"proto": false,
+"year": 1933,
+"first": 1933
+},
+"fr_hotchkiss_h39": {
+"kind": "d",
+"proto": true,
+"year": 1935,
+"first": 1935
+},
+"fr_hotchkiss_h39_cambronne": {
+"kind": "f",
+"proto": false,
+"year": 1935,
+"first": 1935
+},
+"fr_jaguar_ebrc": {
+"kind": "s",
+"proto": false,
+"year": 2021,
+"first": 2014
+},
+"fr_leclerc_azur": null,
+"fr_leclerc_s1": {
+"kind": "f",
+"proto": false,
+"year": 1992,
+"first": 1992
+},
+"fr_leclerc_s2": {
+"kind": "d",
+"proto": false,
+"year": 1997,
+"first": 1997
+},
+"fr_leclerc_sxxi": null,
+"fr_leopard_1a5be": {
+"kind": "s",
+"proto": true,
+"year": 2014,
+"first": 1968
+},
+"fr_leopard_2a4nl": {
+"kind": "s",
+"proto": true,
+"year": 1985,
+"first": 1979
+},
+"fr_leopard_2a4nl_les": {
+"kind": "d",
+"proto": false,
+"year": 1979,
+"first": 1969
+},
+"fr_leopard_2a5nl": {
+"kind": "s",
+"proto": false,
+"year": 1997,
+"first": 1993
+},
+"fr_leopard_2a6nl": {
+"kind": "f",
+"proto": false,
+"year": 2011,
+"first": 2011
+},
+"fr_lorraine_100": {
+"kind": "d",
+"proto": true,
+"year": 1950,
+"first": 1950
+},
+"fr_lorraine_155": {
+"kind": "d",
+"proto": true,
+"year": 1950,
+"first": 1950
+},
+"fr_lorraine_37l": null,
+"fr_lorraine_40t": null,
+"fr_lvt_bofors": null,
+"fr_m10": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"fr_m26_pershing": {
+"kind": "f",
+"proto": false,
+"year": 1945,
+"first": 1945
+},
+"fr_m36b2_cefeo": null,
+"fr_m3a3_stuart": null,
+"fr_m44": {
+"kind": "f",
+"proto": false,
+"year": 1954,
+"first": 1954
+},
+"fr_m46_patton": {
+"kind": "f",
+"proto": false,
+"year": 1950,
+"first": 1950
+},
+"fr_m4a1_sherman": {
+"kind": "s",
+"proto": false,
+"year": 1945,
+"first": 1944
+},
+"fr_m4a1_sherman_fl_10": {
+"kind": "f",
+"proto": true,
+"year": 2021,
+"first": 2021
+},
+"fr_m4a3_105_sherman": null,
+"fr_m4a3e2_sherman_jumbo": null,
+"fr_m4a4_cn_75_50": {
+"kind": "f",
+"proto": true,
+"year": 1953,
+"first": 1953
+},
+"fr_m4a4_sherman": {
+"kind": "s",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"fr_m55": null,
+"fr_marder_clovis": {
+"kind": "d",
+"proto": true,
+"year": 1984,
+"first": 1984
+},
+"fr_marder_df_105": null,
+"fr_mars_15": {
+"kind": "d",
+"proto": true,
+"year": 1992,
+"first": 1953
+},
+"fr_msc": {
+"kind": "d",
+"proto": true,
+"year": 1986,
+"first": 1978
+},
+"fr_panhard_ebr_1951": {
+"kind": "d",
+"proto": true,
+"year": 1951,
+"first": 1951
+},
+"fr_panhard_ebr_1954": {
+"kind": "d",
+"proto": false,
+"year": 1954,
+"first": 1954
+},
+"fr_panhard_ebr_1963": {
+"kind": "d",
+"proto": false,
+"year": 1951,
+"first": 1951
+},
+"fr_prtl": {
+"kind": "s",
+"proto": true,
+"year": 1977,
+"first": 1967
+},
+"fr_pzkpfw_V_panther_dauphine": null,
+"fr_renault_d2": null,
+"fr_renault_r39": null,
+"fr_saint_chamond": {
+"kind": "s",
+"proto": false,
+"year": 1917,
+"first": 1917
+},
+"fr_samp_t_fcs": {
+"kind": "f",
+"proto": false,
+"year": 2013,
+"first": 2013
+},
+"fr_samp_t_launcher": {
+"kind": "f",
+"proto": false,
+"year": 2013,
+"first": 2013
+},
+"fr_sk105_a2": null,
+"fr_somua_s35": {
+"kind": "f",
+"proto": false,
+"year": 1935,
+"first": 1935
+},
+"fr_somua_sau40": {
+"kind": "d",
+"proto": true,
+"year": 1935,
+"first": 1935
+},
+"fr_somua_sm": {
+"kind": "s",
+"proto": true,
+"year": 1946,
+"first": 1946
+},
+"fr_tpk_641_vpc": {
+"kind": "d",
+"proto": true,
+"year": 1965,
+"first": 1965
+},
+"fr_vab_santal": {
+"kind": "f",
+"proto": false,
+"year": 1987,
+"first": 1987
+},
+"fr_vbci": {
+"kind": "s",
+"proto": true,
+"year": 2003,
+"first": 1996
+},
+"fr_vbci2_mct30": {
+"kind": "d",
+"proto": false,
+"year": 2008,
+"first": 2008
+},
+"fr_vcac_mephisto": {
+"kind": "s",
+"proto": true,
+"year": 1978,
+"first": 1978
+},
+"fr_vextra_105": {
+"kind": "d",
+"proto": true,
+"year": 1994,
+"first": 1994
+},
+"germ_9a33bm3": {
+"kind": "s",
+"proto": false,
+"year": 1973,
+"first": 1973
+},
+"germ_9a35_m": null,
+"germ_a7v": {
+"kind": "f",
+"proto": true,
+"year": 1916,
+"first": 1916
+},
+"germ_amd_35_kwk": {
+"kind": "d",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"germ_amd_35_kwk39": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"germ_begleitpanzer_57": null,
+"germ_beutepanzer_mk_iv": {
+"kind": "s",
+"proto": false,
+"year": 1917,
+"first": 1917
+},
+"germ_bmp_1_ddr": {
+"kind": "f",
+"proto": true,
+"year": 1991,
+"first": 1991
+},
+"germ_boxer_3105": {
+"kind": "f",
+"proto": true,
+"year": 1993,
+"first": 1993
+},
+"germ_boxer_swatrinf": {
+"kind": "s",
+"proto": false,
+"year": 2025,
+"first": 2024
+},
+"germ_embt": {
+"kind": "d",
+"proto": true,
+"year": 2017,
+"first": 2017
+},
+"germ_erprobungstrager_3_achs_turm": {
+"kind": "d",
+"proto": true,
+"year": 1966,
+"first": 1966
+},
+"germ_flakpanzer_38t_Gepard": null,
+"germ_flakpanzer_IV_Kugelblitz": null,
+"germ_flakpanzer_IV_Ostwind": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"germ_flakpanzer_IV_Ostwind_2": null,
+"germ_flakpanzer_IV_Ostwind_2_net": null,
+"germ_flakpanzer_IV_Wirbelwind": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"germ_flakpanzer_I_ausf_A": {
+"kind": "d",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"germ_flakpanzer_V_Coelian": {
+"kind": "d",
+"proto": true,
+"year": 1944,
+"first": 1943
+},
+"germ_flakpanzer_zerstorer_45": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"germ_flakpz_1a2_Gepard": null,
+"germ_flakpz_I_Gepard": null,
+"germ_flarakpz_1": {
+"kind": "s",
+"proto": true,
+"year": 1963,
+"first": 1963
+},
+"germ_flarakrad": {
+"kind": "d",
+"proto": false,
+"year": 2003,
+"first": 2003
+},
+"germ_garford_putilov": {
+"kind": "f",
+"proto": false,
+"year": 1917,
+"first": 1917
+},
+"germ_hummel": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1942
+},
+"germ_infanterie_kampfpanzer_churchill": {
+"kind": "f",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"germ_iris_slm_fcs": {
+"kind": "s",
+"proto": false,
+"year": 2005,
+"first": 2005
+},
+"germ_iris_slm_launcher": {
+"kind": "s",
+"proto": false,
+"year": 2005,
+"first": 2005
+},
+"germ_jaguar_2": {
+"kind": "d",
+"proto": false,
+"year": 1983,
+"first": 1983
+},
+"germ_jgdpz_38t": null,
+"germ_jgdpz_IV_L48": null,
+"germ_kanonenjagdpanzer": {
+"kind": "s",
+"proto": true,
+"year": 1963,
+"first": 1963
+},
+"germ_kpz_70": {
+"kind": "f",
+"proto": false,
+"year": 1963,
+"first": 1963
+},
+"germ_kpz_t72m1": {
+"kind": "d",
+"proto": false,
+"year": 1983,
+"first": 1983
+},
+"germ_kv_1B_finland": {
+"kind": "s",
+"proto": false,
+"year": 1942,
+"first": 1940
+},
+"germ_kv_1_kwk_40": {
+"kind": "f",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"germ_kv_2_754r": {
+"kind": "s",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"germ_le_kpz_m41": {
+"kind": "s",
+"proto": false,
+"year": 1955,
+"first": 1955
+},
+"germ_leopard_1a5": {
+"kind": "d",
+"proto": false,
+"year": 1983,
+"first": 1980
+},
+"germ_leopard_2_pt14": {
+"kind": "s",
+"proto": true,
+"year": 2021,
+"first": 1973
+},
+"germ_leopard_2a4": {
+"kind": "d",
+"proto": true,
+"year": 1985,
+"first": 1985
+},
+"germ_leopard_2a4_pzbtl_123": {
+"kind": "s",
+"proto": false,
+"year": 1985,
+"first": 1985
+},
+"germ_leopard_2a4m_can": {
+"kind": "d",
+"proto": true,
+"year": 2007,
+"first": 2007
+},
+"germ_leopard_2a4m_can_sm": {
+"kind": "s",
+"proto": true,
+"year": 2010,
+"first": 2007
+},
+"germ_leopard_2a5": {
+"kind": "s",
+"proto": false,
+"year": 1998,
+"first": 1998
+},
+"germ_leopard_2a5_pso": {
+"kind": "f",
+"proto": true,
+"year": 2006,
+"first": 2006
+},
+"germ_leopard_2a5_yt_cup_2019": {
+"kind": "s",
+"proto": false,
+"year": 1995,
+"first": 1995
+},
+"germ_leopard_2a6": null,
+"germ_leopard_2a7v": {
+"kind": "s",
+"proto": false,
+"year": 2019,
+"first": 2019
+},
+"germ_leopard_2a8": null,
+"germ_leopard_2av": {
+"kind": "s",
+"proto": true,
+"year": 2022,
+"first": 1977
+},
+"germ_leopard_2k": {
+"kind": "d",
+"proto": true,
+"year": 1967,
+"first": 1967
+},
+"germ_leopard_2pl": {
+"kind": "d",
+"proto": false,
+"year": 2002,
+"first": 2002
+},
+"germ_leopard_I": {
+"kind": "s",
+"proto": true,
+"year": 1965,
+"first": 1956
+},
+"germ_leopard_I_a1": {
+"kind": "d",
+"proto": false,
+"year": 1974,
+"first": 1974
+},
+"germ_leopard_a1a1_120": {
+"kind": "f",
+"proto": false,
+"year": 1985,
+"first": 1985
+},
+"germ_leopard_c2_mexas": {
+"kind": "s",
+"proto": false,
+"year": 2015,
+"first": 2000
+},
+"germ_m109g": {
+"kind": "s",
+"proto": false,
+"year": 1990,
+"first": 1964
+},
+"germ_m44": null,
+"germ_m55": null,
+"germ_marder_1a1": {
+"kind": "d",
+"proto": false,
+"year": 1979,
+"first": 1979
+},
+"germ_marder_1a3": {
+"kind": "d",
+"proto": true,
+"year": 1988,
+"first": 1988
+},
+"germ_marder_clovis": {
+"kind": "d",
+"proto": true,
+"year": 1984,
+"first": 1984
+},
+"germ_marder_df_105": null,
+"germ_mkpz_m47": {
+"kind": "s",
+"proto": false,
+"year": 2019,
+"first": 2019
+},
+"germ_mkpz_m48a2c": null,
+"germ_mkpz_m48a2ga2": null,
+"germ_mkpz_super_m48": null,
+"germ_nbfz_VI": {
+"kind": "f",
+"proto": true,
+"year": 1933,
+"first": 1933
+},
+"germ_panther_II": null,
+"germ_panzerbefelhswagen_IV_ausf_J": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"germ_panzerbefelhswagen_VI_P": {
+"kind": "f",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"germ_panzerbefelhswagen_jagdpanther": null,
+"germ_panzerjager_1": {
+"kind": "d",
+"proto": false,
+"year": 1937,
+"first": 1937
+},
+"germ_panzerjager_nashorn": {
+"kind": "d",
+"proto": true,
+"year": 1942,
+"first": 1942
+},
+"germ_panzerjager_panther": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"germ_panzerjager_panther_g2": null,
+"germ_panzerjager_tiger": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"germ_panzerjager_tiger_P_elefant": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"germ_panzerjager_tiger_P_ferdinand": null,
+"germ_panzerwerfer_42": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1942
+},
+"germ_pz_IV_L70": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"germ_pz_IV_L70_A": {
+"kind": "s",
+"proto": false,
+"year": 2018,
+"first": 1944
+},
+"germ_pzh_2000": {
+"kind": "s",
+"proto": true,
+"year": 1996,
+"first": 1987
+},
+"germ_pzkpfw_35t": {
+"kind": "s",
+"proto": false,
+"year": 1939,
+"first": 1935
+},
+"germ_pzkpfw_35t_romania_mare": null,
+"germ_pzkpfw_38t_Aufklarungspanzer": null,
+"germ_pzkpfw_38t_Marder_III": null,
+"germ_pzkpfw_38t_Marder_III_ausf_H": null,
+"germ_pzkpfw_38t_ausf_A": {
+"kind": "d",
+"proto": true,
+"year": 1939,
+"first": 1939
+},
+"germ_pzkpfw_38t_ausf_F": {
+"kind": "d",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"germ_pzkpfw_38t_na": {
+"kind": "d",
+"proto": true,
+"year": 1942,
+"first": 1939
+},
+"germ_pzkpfw_III_ausf_B": null,
+"germ_pzkpfw_III_ausf_E": null,
+"germ_pzkpfw_III_ausf_F": {
+"kind": "d",
+"proto": false,
+"year": 1939,
+"first": 1939
+},
+"germ_pzkpfw_III_ausf_J": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"germ_pzkpfw_III_ausf_J_L42": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"germ_pzkpfw_III_ausf_J_td": null,
+"germ_pzkpfw_III_ausf_L": null,
+"germ_pzkpfw_III_ausf_M": {
+"kind": "f",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"germ_pzkpfw_III_ausf_N": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"germ_pzkpfw_II_ausf_C": {
+"kind": "d",
+"proto": false,
+"year": 1934,
+"first": 1934
+},
+"germ_pzkpfw_II_ausf_C_DAK": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"germ_pzkpfw_II_ausf_C_td": null,
+"germ_pzkpfw_II_ausf_F": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1941
+},
+"germ_pzkpfw_II_ausf_H": {
+"kind": "f",
+"proto": false,
+"year": 2021,
+"first": 2021
+},
+"germ_pzkpfw_IV_ausf_C": null,
+"germ_pzkpfw_IV_ausf_E": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"germ_pzkpfw_IV_ausf_F": {
+"kind": "d",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"germ_pzkpfw_IV_ausf_F2": {
+"kind": "f",
+"proto": true,
+"year": 1942,
+"first": 1942
+},
+"germ_pzkpfw_IV_ausf_G": null,
+"germ_pzkpfw_IV_ausf_H": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1942
+},
+"germ_pzkpfw_IV_ausf_J": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"germ_pzkpfw_Maus": {
+"kind": "d",
+"proto": true,
+"year": 1945,
+"first": 1941
+},
+"germ_pzkpfw_VI_ausf_b_tiger_IIh": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"germ_pzkpfw_VI_ausf_b_tiger_IIh_kwk46": null,
+"germ_pzkpfw_VI_ausf_b_tiger_IIh_sla": null,
+"germ_pzkpfw_VI_ausf_b_tiger_IIp": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"germ_pzkpfw_VI_ausf_e_tiger": {
+"kind": "d",
+"proto": false,
+"year": 1937,
+"first": 1937
+},
+"germ_pzkpfw_VI_ausf_h1_tiger": {
+"kind": "d",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"germ_pzkpfw_VI_ausf_h1_tiger_animal_version": {
+"kind": "f",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"germ_pzkpfw_VI_ausf_h1_tiger_east": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"germ_pzkpfw_VI_ausf_h1_tiger_west": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"germ_pzkpfw_VI_tiger_P": {
+"kind": "s",
+"proto": true,
+"year": 2015,
+"first": 1941
+},
+"germ_pzkpfw_V_ausf_a_panther": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"germ_pzkpfw_V_ausf_d_panther": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"germ_pzkpfw_V_ausf_f_panther": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"germ_pzkpfw_V_ausf_g_panther": {
+"kind": "s",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"germ_pzkpfw_V_ersatz_m10": null,
+"germ_pzkpfw_e_100": {
+"kind": "f",
+"proto": false,
+"year": 2016,
+"first": 2016
+},
+"germ_pzsfl_IVa_dickermax": {
+"kind": "d",
+"proto": true,
+"year": 1941,
+"first": 1939
+},
+"germ_pzsflk40_sturer_emil": null,
+"germ_radpanzer_90": {
+"kind": "d",
+"proto": true,
+"year": 1983,
+"first": 1983
+},
+"germ_raketenjagdpanzer_2": {
+"kind": "f",
+"proto": false,
+"year": 1959,
+"first": 1959
+},
+"germ_raketenjagdpanzer_2_hot": {
+"kind": "d",
+"proto": false,
+"year": 1993,
+"first": 1993
+},
+"germ_ru251": {
+"kind": "d",
+"proto": true,
+"year": 1963,
+"first": 1960
+},
+"germ_schutzenpanzer_puma": null,
+"germ_schutzenpanzer_puma_vjtf": {
+"kind": "s",
+"proto": false,
+"year": 2015,
+"first": 2015
+},
+"germ_schutzenpanzer_puma_vjtf_mod": {
+"kind": "d",
+"proto": false,
+"year": 2021,
+"first": 2021
+},
+"germ_sdkfz_221_s_pz_b_41": {
+"kind": "d",
+"proto": true,
+"year": 1935,
+"first": 1935
+},
+"germ_sdkfz_222": {
+"kind": "d",
+"proto": false,
+"year": 1935,
+"first": 1935
+},
+"germ_sdkfz_234_1": null,
+"germ_sdkfz_234_2": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"germ_sdkfz_234_2_mod": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"germ_sdkfz_234_2_td": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"germ_sdkfz_234_3": null,
+"germ_sdkfz_234_4": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"germ_sdkfz_251_10": {
+"kind": "d",
+"proto": false,
+"year": 1938,
+"first": 1938
+},
+"germ_sdkfz_251_21": null,
+"germ_sdkfz_251_22": {
+"kind": "s",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"germ_sdkfz_251_9": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"germ_sdkfz_6_2_flak36": {
+"kind": "d",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"germ_sdkfz_9_flak37": {
+"kind": "d",
+"proto": false,
+"year": 1938,
+"first": 1938
+},
+"germ_sk105_a2": {
+"kind": "s",
+"proto": false,
+"year": 2007,
+"first": 1995
+},
+"germ_sppz2_luchs_a2": {
+"kind": "d",
+"proto": false,
+"year": 1968,
+"first": 1968
+},
+"germ_spz_12_3": null,
+"germ_spz_oerlikon_raketenautomat": {
+"kind": "s",
+"proto": true,
+"year": 1959,
+"first": 1956
+},
+"germ_stug_III_ausf_A": null,
+"germ_stug_III_ausf_F": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"germ_stug_III_ausf_G": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"germ_stuh_III_ausf_G": null,
+"germ_sturmmorser_sturmtiger": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"germ_sturmpanzer_II": {
+"kind": "d",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"germ_sturmpanzer_IV_brummbar": null,
+"germ_t_34_747": {
+"kind": "s",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"germ_th_400": {
+"kind": "s",
+"proto": true,
+"year": 2025,
+"first": 1996
+},
+"germ_th_800_bismark": null,
+"germ_thyssen_henschel_tam": {
+"kind": "s",
+"proto": true,
+"year": 1976,
+"first": 1974
+},
+"germ_thyssen_henschel_tam_2c": {
+"kind": "s",
+"proto": false,
+"year": 2013,
+"first": 2010
+},
+"germ_thyssen_henschel_tam_2ip": null,
+"germ_vilkas": {
+"kind": "s",
+"proto": true,
+"year": 2009,
+"first": 1993
+},
+"germ_vk_3002m": {
+"kind": "d",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"germ_vsw_flak_41": {
+"kind": "d",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"germ_vt_1_2": null,
+"germ_waffentrager_krupp_steyr": {
+"kind": "d",
+"proto": true,
+"year": 1944,
+"first": 1942
+},
+"germ_wiesel_1_mk20": null,
+"germ_wiesel_1_tow": {
+"kind": "s",
+"proto": false,
+"year": 1990,
+"first": 1990
+},
+"germ_wiesel_2_adwc": null,
+"il_9a33bm3": {
+"kind": "s",
+"proto": false,
+"year": 1992,
+"first": 1991
+},
+"il_aml_90": null,
+"il_amx_13_75": {
+"kind": "f",
+"proto": false,
+"year": 1956,
+"first": 1956
+},
+"il_centurion_mk_5_shot": {
+"kind": "s",
+"proto": false,
+"year": 1958,
+"first": 1958
+},
+"il_centurion_shot_kal_alef": {
+"kind": "s",
+"proto": true,
+"year": 1970,
+"first": 1967
+},
+"il_centurion_shot_kal_d": {
+"kind": "f",
+"proto": false,
+"year": 1982,
+"first": 1982
+},
+"il_centurion_shot_kal_gimel": null,
+"il_eitan": {
+"kind": "d",
+"proto": true,
+"year": 2016,
+"first": 2014
+},
+"il_hunter_afv": {
+"kind": "s",
+"proto": true,
+"year": 2019,
+"first": 2006
+},
+"il_leopard_2a6_hel": {
+"kind": "f",
+"proto": false,
+"year": 1998,
+"first": 1998
+},
+"il_m109": {
+"kind": "f",
+"proto": false,
+"year": 1973,
+"first": 1973
+},
+"il_m109a1": {
+"kind": "f",
+"proto": false,
+"year": 1973,
+"first": 1973
+},
+"il_m113_hvms": {
+"kind": "s",
+"proto": false,
+"year": 1971,
+"first": 1971
+},
+"il_m113a1_tow": null,
+"il_m163_vulcan": {
+"kind": "s",
+"proto": false,
+"year": 1975,
+"first": 1975
+},
+"il_m48a1_patton_III": null,
+"il_m_51": {
+"kind": "f",
+"proto": false,
+"year": 1948,
+"first": 1948
+},
+"il_m_51_w": null,
+"il_machbet": {
+"kind": "s",
+"proto": true,
+"year": 1997,
+"first": 1997
+},
+"il_magach_2": null,
+"il_magach_3": null,
+"il_magach_3_idf": null,
+"il_magach_5": {
+"kind": "s",
+"proto": true,
+"year": 1973,
+"first": 1973
+},
+"il_magach_6": {
+"kind": "s",
+"proto": true,
+"year": 1971,
+"first": 1971
+},
+"il_magach_6_rocket": null,
+"il_magach_6a": {
+"kind": "f",
+"proto": false,
+"year": 1982,
+"first": 1982
+},
+"il_magach_6b": null,
+"il_magach_6b_gal": null,
+"il_magach_6b_gal_batash": null,
+"il_magach_6c": null,
+"il_magach_6m": null,
+"il_magach_6r": null,
+"il_magach_7c": null,
+"il_merkava_mk_1": {
+"kind": "s",
+"proto": true,
+"year": 1974,
+"first": 1974
+},
+"il_merkava_mk_1b": {
+"kind": "d",
+"proto": false,
+"year": 1983,
+"first": 1982
+},
+"il_merkava_mk_2b_early": {
+"kind": "d",
+"proto": false,
+"year": 1983,
+"first": 1983
+},
+"il_merkava_mk_2d": null,
+"il_merkava_mk_3_raam_segol": null,
+"il_merkava_mk_3b": {
+"kind": "d",
+"proto": false,
+"year": 1990,
+"first": 1990
+},
+"il_merkava_mk_3c": {
+"kind": "d",
+"proto": false,
+"year": 1995,
+"first": 1995
+},
+"il_merkava_mk_4_lic": null,
+"il_merkava_mk_4b": null,
+"il_merkava_mk_4m": {
+"kind": "d",
+"proto": true,
+"year": 2006,
+"first": 2005
+},
+"il_mim_72_chaparral": {
+"kind": "s",
+"proto": false,
+"year": 1973,
+"first": 1973
+},
+"il_namer_rcws_30": {
+"kind": "s",
+"proto": true,
+"year": 2008,
+"first": 2008
+},
+"il_namer_tsrikhon": {
+"kind": "f",
+"proto": false,
+"year": 2017,
+"first": 2017
+},
+"il_sabra_mk1": {
+"kind": "s",
+"proto": true,
+"year": 2005,
+"first": 2002
+},
+"il_sholef": null,
+"il_spyder_aio": {
+"kind": "f",
+"proto": false,
+"year": 2022,
+"first": 2022
+},
+"il_ss_11_halftrack": {
+"kind": "f",
+"proto": false,
+"year": 1948,
+"first": 1948
+},
+"il_tcm_20": {
+"kind": "s",
+"proto": false,
+"year": 1969,
+"first": 1969
+},
+"il_tiran_4": null,
+"il_tiran_4_sh": {
+"kind": "f",
+"proto": false,
+"year": 1967,
+"first": 1967
+},
+"il_tiran_6": null,
+"il_tor_m1": {
+"kind": "s",
+"proto": false,
+"year": 1992,
+"first": 1991
+},
+"il_zsu_23_4": null,
+"il_zsu_57_2": {
+"kind": "f",
+"proto": true,
+"year": 1967,
+"first": 1967
+},
+"it_2s1": {
+"kind": "f",
+"proto": false,
+"year": 2004,
+"first": 2004
+},
+"it_39m_csaba": {
+"kind": "d",
+"proto": false,
+"year": 1939,
+"first": 1939
+},
+"it_40_43m_zrinyi_2": null,
+"it_40m_turan_1": null,
+"it_41m_turan_2": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"it_43m_turan_3": null,
+"it_44m_zrinyi_1": null,
+"it_9a33bm3": {
+"kind": "s",
+"proto": false,
+"year": 1985,
+"first": 1985
+},
+"it_9a35_m": null,
+"it_ab_41": {
+"kind": "d",
+"proto": true,
+"year": 1940,
+"first": 1937
+},
+"it_ab_43": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"it_ariete_amv_pt1": {
+"kind": "d",
+"proto": true,
+"year": 2022,
+"first": 2022
+},
+"it_as_42_47": null,
+"it_as_42_metropolitana": {
+"kind": "s",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"it_aubl_74_60_70m": {
+"kind": "s",
+"proto": true,
+"year": 2019,
+"first": 1977
+},
+"it_b1_centauro": {
+"kind": "s",
+"proto": true,
+"year": 1986,
+"first": 1986
+},
+"it_b1_centauro_romor": null,
+"it_breda_52_autocannone": {
+"kind": "s",
+"proto": false,
+"year": 1943,
+"first": 1940
+},
+"it_btr_80a_hungary": {
+"kind": "d",
+"proto": false,
+"year": 1996,
+"first": 1996
+},
+"it_c13_t90": null,
+"it_c13_tua": {
+"kind": "d",
+"proto": true,
+"year": 1982,
+"first": 1982
+},
+"it_c1_ariete": null,
+"it_c1_ariete_certezza": {
+"kind": "f",
+"proto": false,
+"year": 2014,
+"first": 2014
+},
+"it_c1_ariete_preserie": null,
+"it_c1_ariete_pso": null,
+"it_centauro_2": {
+"kind": "d",
+"proto": true,
+"year": 2016,
+"first": 2011
+},
+"it_centauro_mgs_120": null,
+"it_centauro_rgo_120": {
+"kind": "d",
+"proto": false,
+"year": 2008,
+"first": 2008
+},
+"it_dardo_vcc": {
+"kind": "d",
+"proto": true,
+"year": 1982,
+"first": 1982
+},
+"it_fiat_6614_106sr": {
+"kind": "d",
+"proto": true,
+"year": 1972,
+"first": 1972
+},
+"it_fiat_6614_firos": null,
+"it_fiat_6616_cockerill": null,
+"it_fiat_6616_ub": {
+"kind": "d",
+"proto": false,
+"year": 1977,
+"first": 1977
+},
+"it_fiat_cm52": null,
+"it_freccia": null,
+"it_freccia_hitfist_ows": null,
+"it_kf_41": {
+"kind": "s",
+"proto": false,
+"year": 2024,
+"first": 2024
+},
+"it_l3_cc": {
+"kind": "d",
+"proto": false,
+"year": 1933,
+"first": 1933
+},
+"it_l6": null,
+"it_l6_leone": {
+"kind": "f",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"it_lancia3ro_100": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"it_lancia_flak38": {
+"kind": "d",
+"proto": false,
+"year": 1938,
+"first": 1938
+},
+"it_leopard_1a2": {
+"kind": "d",
+"proto": false,
+"year": 1971,
+"first": 1970
+},
+"it_leopard_1a5": {
+"kind": "s",
+"proto": false,
+"year": 1971,
+"first": 1971
+},
+"it_leopard_2a4": {
+"kind": "s",
+"proto": false,
+"year": 1985,
+"first": 1985
+},
+"it_leopard_2a7_hungary": {
+"kind": "f",
+"proto": false,
+"year": 2018,
+"first": 2018
+},
+"it_leopard_bofors": null,
+"it_m109g": {
+"kind": "d",
+"proto": false,
+"year": 1961,
+"first": 1961
+},
+"it_m113a1_tow": null,
+"it_m11_39": {
+"kind": "s",
+"proto": true,
+"year": 1942,
+"first": 1932
+},
+"it_m13_40_serie_1": {
+"kind": "s",
+"proto": true,
+"year": 1938,
+"first": 1938
+},
+"it_m13_40_serie_2": null,
+"it_m13_40_serie_3": null,
+"it_m14_41": {
+"kind": "d",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"it_m14_41_47_40": null,
+"it_m15_42": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"it_m15_42_contraereo": {
+"kind": "s",
+"proto": true,
+"year": 1943,
+"first": 1942
+},
+"it_m18_hellcat": {
+"kind": "s",
+"proto": false,
+"year": 1952,
+"first": 1952
+},
+"it_m24_chaffee": {
+"kind": "f",
+"proto": false,
+"year": 1970,
+"first": 1970
+},
+"it_m26_ariete": {
+"kind": "f",
+"proto": true,
+"year": 1939,
+"first": 1939
+},
+"it_m26a1_pershing": null,
+"it_m36b1": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"it_m3a3_stuart": null,
+"it_m44": {
+"kind": "s",
+"proto": false,
+"year": 1975,
+"first": 1957
+},
+"it_m47_105": {
+"kind": "s",
+"proto": true,
+"year": 1963,
+"first": 1952
+},
+"it_m4a4_sherman": {
+"kind": "s",
+"proto": false,
+"year": 1946,
+"first": 1946
+},
+"it_m55": {
+"kind": "f",
+"proto": false,
+"year": 1960,
+"first": 1960
+},
+"it_m60a1_ariete": {
+"kind": "d",
+"proto": false,
+"year": 1962,
+"first": 1939
+},
+"it_of_40_mk_1": null,
+"it_of_40_mk_2a": null,
+"it_of_40_mtca": null,
+"it_oto_r3_106sr": null,
+"it_oto_r3_t20_fa": null,
+"it_otobreda_sidam_25": null,
+"it_otobreda_sidam_25_mistral": null,
+"it_otomatic": null,
+"it_p_26_40": {
+"kind": "f",
+"proto": false,
+"year": 2021,
+"first": 2021
+},
+"it_p_40": {
+"kind": "f",
+"proto": true,
+"year": 1940,
+"first": 1940
+},
+"it_palmaria": {
+"kind": "d",
+"proto": true,
+"year": 1981,
+"first": 1977
+},
+"it_pzh_2000": {
+"kind": "s",
+"proto": false,
+"year": 2004,
+"first": 2002
+},
+"it_pzh_2000_hu": {
+"kind": "s",
+"proto": false,
+"year": 2000,
+"first": 2000
+},
+"it_pzkpfw_III_ausf_N": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"it_pzkpfw_IV_ausf_G": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"it_pzkpfw_VI_ausf_e_tiger": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"it_sahariano": {
+"kind": "f",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"it_samp_t_fcs": null,
+"it_samp_t_launcher": null,
+"it_semovente_breda_501": {
+"kind": "f",
+"proto": true,
+"year": 1942,
+"first": 1942
+},
+"it_semovente_l40": {
+"kind": "d",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"it_semovente_m41_75_18": {
+"kind": "s",
+"proto": true,
+"year": 1940,
+"first": 1934
+},
+"it_semovente_m41_75_32": {
+"kind": "d",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"it_semovente_m41m_90": null,
+"it_semovente_m42_75_34": {
+"kind": "s",
+"proto": true,
+"year": 1942,
+"first": 1941
+},
+"it_semovente_m43_105": {
+"kind": "s",
+"proto": true,
+"year": 1944,
+"first": 1942
+},
+"it_semovente_m43_105_leoncello": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1942
+},
+"it_semovente_m43_75_34": null,
+"it_semovente_m43_75_46": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"it_sherman_75_37": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"it_sherman_VII": {
+"kind": "f",
+"proto": false,
+"year": 1945,
+"first": 1945
+},
+"it_sherman_vc_firefly": {
+"kind": "f",
+"proto": false,
+"year": 1945,
+"first": 1945
+},
+"it_stug_III_ausf_G": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"it_t_72m1": {
+"kind": "s",
+"proto": false,
+"year": 1979,
+"first": 1979
+},
+"it_toldi_II_a": null,
+"it_v_4_straussler": {
+"kind": "d",
+"proto": true,
+"year": 1936,
+"first": 1931
+},
+"it_vbc_pt2": null,
+"it_vcc_80_hitfist_30": null,
+"it_vcc_80_hitfist_60": null,
+"it_vrcc_centauro": {
+"kind": "d",
+"proto": false,
+"year": 2002,
+"first": 2000
+},
+"it_zsu_23_4": {
+"kind": "d",
+"proto": false,
+"year": 1964,
+"first": 1964
+},
+"it_zsu_57_2": null,
+"jp_bmp_3f": null,
+"jp_btr_3e1": {
+"kind": "s",
+"proto": true,
+"year": 2007,
+"first": 2000
+},
+"jp_halftrack_m16": null,
+"jp_harimau": {
+"kind": "d",
+"proto": true,
+"year": 2016,
+"first": 2015
+},
+"jp_hiro_sha": null,
+"jp_icv_ifv_prototype": {
+"kind": "d",
+"proto": false,
+"year": 2023,
+"first": 2023
+},
+"jp_icv_prototype": null,
+"jp_leopard_2ri": {
+"kind": "s",
+"proto": true,
+"year": 2013,
+"first": 2007
+},
+"jp_m163_vulcan": {
+"kind": "d",
+"proto": false,
+"year": 1981,
+"first": 1980
+},
+"jp_m19": null,
+"jp_m24_chaffee": null,
+"jp_m36b2_jgsdf": null,
+"jp_m41_walker_bulldog": null,
+"jp_m42_duster": null,
+"jp_m44": {
+"kind": "d",
+"proto": false,
+"year": 1954,
+"first": 1954
+},
+"jp_m47_patton_II": null,
+"jp_m4a3e8_76w_sherman": null,
+"jp_m60a3_tts": {
+"kind": "f",
+"proto": false,
+"year": 1985,
+"first": 1985
+},
+"jp_navy_120mm_spg": null,
+"jp_oplot_t": {
+"kind": "s",
+"proto": false,
+"year": 2017,
+"first": 1995
+},
+"jp_pzkpfw_VI_ausf_e_tiger": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"jp_st_a1": null,
+"jp_st_a2": null,
+"jp_st_a3": null,
+"jp_st_b1": null,
+"jp_stingray": {
+"kind": "s",
+"proto": true,
+"year": 1985,
+"first": 1983
+},
+"jp_sub_i_ii_20mm": null,
+"jp_tkx_prot": {
+"kind": "s",
+"proto": true,
+"year": 2002,
+"first": 2002
+},
+"jp_type_03_chusam_fcs": {
+"kind": "d",
+"proto": false,
+"year": 1983,
+"first": 1983
+},
+"jp_type_03_chusam_launcher": {
+"kind": "d",
+"proto": false,
+"year": 1983,
+"first": 1983
+},
+"jp_type_10": {
+"kind": "s",
+"proto": true,
+"year": 2010,
+"first": 2010
+},
+"jp_type_10_prototype": null,
+"jp_type_16": null,
+"jp_type_16_mcv_prot": null,
+"jp_type_16_mod": null,
+"jp_type_1_chi_he": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"jp_type_1_chi_he_5th_regiment": {
+"kind": "s",
+"proto": true,
+"year": 1937,
+"first": 1937
+},
+"jp_type_2_ho_i": null,
+"jp_type_2_ho_ni_2": {
+"kind": "s",
+"proto": false,
+"year": 1943,
+"first": 1941
+},
+"jp_type_2_ka_mi": null,
+"jp_type_3_chi_nu": null,
+"jp_type_3_chi_nu_75cm_type_5": null,
+"jp_type_3_ho_ni_I": {
+"kind": "d",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"jp_type_3_ho_ni_III": {
+"kind": "d",
+"proto": true,
+"year": 1944,
+"first": 1944
+},
+"jp_type_3_ka_chi": {
+"kind": "f",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"jp_type_4_chi_to": null,
+"jp_type_4_chi_to_late": null,
+"jp_type_4_ho_ro": null,
+"jp_type_5_chi_ri": null,
+"jp_type_5_ho_ri_production": null,
+"jp_type_5_ho_ri_prototype": {
+"kind": "f",
+"proto": true,
+"year": 2020,
+"first": 2020
+},
+"jp_type_5_na_to": null,
+"jp_type_60_atm": null,
+"jp_type_60_sprg": null,
+"jp_type_61": {
+"kind": "s",
+"proto": true,
+"year": 1961,
+"first": 1961
+},
+"jp_type_61_mod": {
+"kind": "d",
+"proto": false,
+"year": 1966,
+"first": 1966
+},
+"jp_type_74": null,
+"jp_type_74_c": null,
+"jp_type_74_f": null,
+"jp_type_74_mod_g_kai": {
+"kind": "s",
+"proto": false,
+"year": 1993,
+"first": 1993
+},
+"jp_type_74_red_star": null,
+"jp_type_75": {
+"kind": "d",
+"proto": true,
+"year": 1969,
+"first": 1965
+},
+"jp_type_75_mlrs": null,
+"jp_type_81_tansam": {
+"kind": "d",
+"proto": false,
+"year": 1989,
+"first": 1989
+},
+"jp_type_81_tansam_fcs": {
+"kind": "s",
+"proto": false,
+"year": 1980,
+"first": 1966
+},
+"jp_type_81_tansam_launcher": {
+"kind": "s",
+"proto": false,
+"year": 1980,
+"first": 1966
+},
+"jp_type_87": null,
+"jp_type_87_rcv": {
+"kind": "s",
+"proto": false,
+"year": 1987,
+"first": 1987
+},
+"jp_type_87_rcv_prot": null,
+"jp_type_89": {
+"kind": "s",
+"proto": false,
+"year": 1989,
+"first": 1980
+},
+"jp_type_89b_i_go_otsu": {
+"kind": "s",
+"proto": true,
+"year": 1925,
+"first": 1925
+},
+"jp_type_90": {
+"kind": "s",
+"proto": true,
+"year": 1990,
+"first": 1990
+},
+"jp_type_90b": null,
+"jp_type_90b_camo": null,
+"jp_type_90b_sm": {
+"kind": "s",
+"proto": true,
+"year": 1990,
+"first": 1980
+},
+"jp_type_93": null,
+"jp_type_94": null,
+"jp_type_95_ha_go": {
+"kind": "f",
+"proto": false,
+"year": 1935,
+"first": 1935
+},
+"jp_type_95_ha_go_commander": null,
+"jp_type_95_heavy": null,
+"jp_type_95_so_ki": null,
+"jp_type_97_chi_ha": null,
+"jp_type_97_chi_ha_12cm": null,
+"jp_type_97_kai": {
+"kind": "d",
+"proto": false,
+"year": 1939,
+"first": 1939
+},
+"jp_type_97_kai_td": {
+"kind": "s",
+"proto": true,
+"year": 2021,
+"first": 1939
+},
+"jp_type_98_ke_ni": null,
+"jp_type_98_ta_se": null,
+"jp_type_99": {
+"kind": "s",
+"proto": false,
+"year": 1996,
+"first": 1985
+},
+"sw_a_34_comet": {
+"kind": "f",
+"proto": false,
+"year": 1958,
+"first": 1958
+},
+"sw_asrad_r": null,
+"sw_bkan_1c": {
+"kind": "s",
+"proto": true,
+"year": 1965,
+"first": 1960
+},
+"sw_bmp_2md": {
+"kind": "f",
+"proto": false,
+"year": 1988,
+"first": 1988
+},
+"sw_bt_42": null,
+"sw_charioteer_mk_7": {
+"kind": "f",
+"proto": false,
+"year": 1957,
+"first": 1957
+},
+"sw_crotale_ng": {
+"kind": "s",
+"proto": true,
+"year": 1993,
+"first": 1986
+},
+"sw_cv_90105": {
+"kind": "d",
+"proto": true,
+"year": 1993,
+"first": 1993
+},
+"sw_cv_90105_tml": {
+"kind": "f",
+"proto": false,
+"year": 2014,
+"first": 2014
+},
+"sw_cv_90120": null,
+"sw_cv_9030_fin": {
+"kind": "d",
+"proto": false,
+"year": 1998,
+"first": 1998
+},
+"sw_cv_9035_dk": {
+"kind": "s",
+"proto": true,
+"year": 2005,
+"first": 2003
+},
+"sw_cv_90_mk4": {
+"kind": "d",
+"proto": true,
+"year": 2016,
+"first": 2016
+},
+"sw_eldenhet_98": {
+"kind": "d",
+"proto": true,
+"year": 2016,
+"first": 2016
+},
+"sw_ikv_103": {
+"kind": "d",
+"proto": false,
+"year": 1956,
+"first": 1949
+},
+"sw_ikv_72": null,
+"sw_ikv_73": null,
+"sw_ikv_91": {
+"kind": "d",
+"proto": true,
+"year": 1969,
+"first": 1969
+},
+"sw_ikv_91_105": {
+"kind": "f",
+"proto": false,
+"year": 1982,
+"first": 1982
+},
+"sw_itpsv_90": null,
+"sw_k9_vidar": {
+"kind": "s",
+"proto": false,
+"year": 2019,
+"first": 2017
+},
+"sw_kungstiger": {
+"kind": "f",
+"proto": false,
+"year": 1946,
+"first": 1946
+},
+"sw_kv_1_1942_fin": {
+"kind": "f",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"sw_l_62_anti_II": {
+"kind": "s",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"sw_lago_1": null,
+"sw_landsverk_ush_204_gk": {
+"kind": "d",
+"proto": true,
+"year": 1956,
+"first": 1956
+},
+"sw_landsverk_ush_405": null,
+"sw_leopard_1a5no": {
+"kind": "s",
+"proto": false,
+"year": 1968,
+"first": 1968
+},
+"sw_leopard_2a4_fin": {
+"kind": "s",
+"proto": false,
+"year": 1985,
+"first": 1985
+},
+"sw_leopard_2a6nl": {
+"kind": "s",
+"proto": false,
+"year": 2015,
+"first": 2014
+},
+"sw_leopard_2a8no": null,
+"sw_lvkv_42": {
+"kind": "s",
+"proto": true,
+"year": 1953,
+"first": 1953
+},
+"sw_lvkv_90c": {
+"kind": "s",
+"proto": false,
+"year": 1997,
+"first": 1997
+},
+"sw_lvrbv_701": {
+"kind": "s",
+"proto": true,
+"year": 1980,
+"first": 1980
+},
+"sw_m24_chaffee_dk": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"sw_nasams_fcs": {
+"kind": "s",
+"proto": true,
+"year": 1998,
+"first": 1993
+},
+"sw_nasams_launcher": {
+"kind": "s",
+"proto": true,
+"year": 1998,
+"first": 1993
+},
+"sw_nomads": {
+"kind": "d",
+"proto": false,
+"year": 2024,
+"first": 2019
+},
+"sw_patria_amv_ctcv_105": null,
+"sw_patria_bmp_3": {
+"kind": "s",
+"proto": false,
+"year": 2026,
+"first": 2004
+},
+"sw_pbil_m40": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"sw_pbv_301": null,
+"sw_pbv_302_bill": {
+"kind": "s",
+"proto": true,
+"year": 1961,
+"first": 1961
+},
+"sw_pbv_501": null,
+"sw_pt_76b": {
+"kind": "d",
+"proto": false,
+"year": 1949,
+"first": 1949
+},
+"sw_pv_m39": {
+"kind": "s",
+"proto": false,
+"year": 1940,
+"first": 1936
+},
+"sw_pvkv_II": null,
+"sw_pvkv_III": null,
+"sw_pvkv_iv": null,
+"sw_pvkv_m43_1946": {
+"kind": "s",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"sw_pvkv_m43_1963": {
+"kind": "s",
+"proto": false,
+"year": 1948,
+"first": 1948
+},
+"sw_pvlvv_fm42": null,
+"sw_pvrbv_551": {
+"kind": "d",
+"proto": true,
+"year": 1984,
+"first": 1984
+},
+"sw_pzkpfw_IV_ausf_J": {
+"kind": "s",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"sw_sav_fm48": {
+"kind": "f",
+"proto": true,
+"year": 2022,
+"first": 2022
+},
+"sw_sav_m43_1944": {
+"kind": "s",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"sw_sav_m43_1946": {
+"kind": "s",
+"proto": false,
+"year": 1946,
+"first": 1943
+},
+"sw_sherman_3_4": null,
+"sw_stormpjas_fm43_44": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"sw_strf_9056": {
+"kind": "f",
+"proto": true,
+"year": 1998,
+"first": 1998
+},
+"sw_strf_90b": {
+"kind": "s",
+"proto": true,
+"year": 1993,
+"first": 1983
+},
+"sw_strf_90c": null,
+"sw_strv121b_christian2": {
+"kind": "d",
+"proto": true,
+"year": 2004,
+"first": 2004
+},
+"sw_strv_101": {
+"kind": "d",
+"proto": false,
+"year": 1964,
+"first": 1959
+},
+"sw_strv_103_0": {
+"kind": "d",
+"proto": true,
+"year": 1964,
+"first": 1964
+},
+"sw_strv_103a": {
+"kind": "s",
+"proto": true,
+"year": 1964,
+"first": 1964
+},
+"sw_strv_103c": {
+"kind": "f",
+"proto": false,
+"year": 1982,
+"first": 1982
+},
+"sw_strv_104": {
+"kind": "d",
+"proto": false,
+"year": 1983,
+"first": 1983
+},
+"sw_strv_105": null,
+"sw_strv_121": {
+"kind": "s",
+"proto": false,
+"year": 1994,
+"first": 1994
+},
+"sw_strv_122": {
+"kind": "f",
+"proto": false,
+"year": 1998,
+"first": 1998
+},
+"sw_strv_122b_plss": {
+"kind": "d",
+"proto": true,
+"year": 2006,
+"first": 2006
+},
+"sw_strv_122b_plus": {
+"kind": "d",
+"proto": true,
+"year": 2010,
+"first": 2010
+},
+"sw_strv_74": {
+"kind": "s",
+"proto": true,
+"year": 1958,
+"first": 1957
+},
+"sw_strv_81": {
+"kind": "f",
+"proto": false,
+"year": 1953,
+"first": 1953
+},
+"sw_strv_81_rb52": null,
+"sw_strv_m31": null,
+"sw_strv_m38": null,
+"sw_strv_m39": {
+"kind": "d",
+"proto": false,
+"year": 1939,
+"first": 1939
+},
+"sw_strv_m39_td": {
+"kind": "s",
+"proto": false,
+"year": 2020,
+"first": 1939
+},
+"sw_strv_m40l": null,
+"sw_strv_m41_s1": {
+"kind": "d",
+"proto": false,
+"year": 1939,
+"first": 1939
+},
+"sw_strv_m41_s2": {
+"kind": "d",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"sw_strv_m42_delat_torn": null,
+"sw_strv_m42_eh": null,
+"sw_t_28": null,
+"sw_t_34_1941": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"sw_t_34_85_zis_53": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"sw_t_50_fin": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"sw_t_54_1951": {
+"kind": "s",
+"proto": false,
+"year": 1959,
+"first": 1959
+},
+"sw_t_55m": {
+"kind": "d",
+"proto": false,
+"year": 1957,
+"first": 1957
+},
+"sw_t_72m1": null,
+"sw_t_80u": {
+"kind": "d",
+"proto": false,
+"year": 1991,
+"first": 1991
+},
+"sw_tgdgb_m40_lv": null,
+"sw_udes_33": null,
+"sw_veak_40": {
+"kind": "s",
+"proto": true,
+"year": 1964,
+"first": 1964
+},
+"sw_vickers_mk_e_37": {
+"kind": "d",
+"proto": false,
+"year": 1929,
+"first": 1929
+},
+"sw_vickers_mk_e_45": {
+"kind": "d",
+"proto": false,
+"year": 1939,
+"first": 1939
+},
+"sw_zsu_57_2": {
+"kind": "s",
+"proto": false,
+"year": 1960,
+"first": 1960
+},
+"uk_17_pdr_m10_achilles": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"uk_17_pdr_m10_achilles_norfolk_yeomanry": {
+"kind": "s",
+"proto": true,
+"year": 2020,
+"first": 2018
+},
+"uk_3_inch_gun_carrier": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"uk_9a33bm2": {
+"kind": "s",
+"proto": false,
+"year": 1973,
+"first": 1973
+},
+"uk_9a35_m": null,
+"uk_a17_mk_1_tetrarch": {
+"kind": "f",
+"proto": false,
+"year": 1937,
+"first": 1937
+},
+"uk_a1e1_independent": {
+"kind": "s",
+"proto": true,
+"year": 1926,
+"first": 1922
+},
+"uk_a25_mk_8": {
+"kind": "s",
+"proto": true,
+"year": 1943,
+"first": 1941
+},
+"uk_a27m_cromwell_1": {
+"kind": "f",
+"proto": true,
+"year": 1944,
+"first": 1944
+},
+"uk_a27m_cromwell_5": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"uk_a27m_cromwell_5_rp3": {
+"kind": "f",
+"proto": true,
+"year": 1946,
+"first": 1946
+},
+"uk_a30_challenger": {
+"kind": "d",
+"proto": true,
+"year": 1942,
+"first": 1942
+},
+"uk_a30_sp_avenger": null,
+"uk_a30_sp_avenger_kit_3rank": {
+"kind": "f",
+"proto": false,
+"year": 1945,
+"first": 1945
+},
+"uk_a39_tortoise": {
+"kind": "d",
+"proto": true,
+"year": 1944,
+"first": 1943
+},
+"uk_a_12_mk_2_matilda_2": null,
+"uk_a_13_mk1": {
+"kind": "f",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"uk_a_13_mk1_3rd_rtr": {
+"kind": "f",
+"proto": false,
+"year": 1917,
+"first": 1917
+},
+"uk_a_13_mk2": {
+"kind": "f",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"uk_a_13_mk2_1939": {
+"kind": "d",
+"proto": false,
+"year": 1939,
+"first": 1939
+},
+"uk_a_22_mk_1_churchill_1941": {
+"kind": "s",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"uk_a_22b_mk_3_churchill_1942": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"uk_a_22f_mk_7_churchill_1944": {
+"kind": "s",
+"proto": false,
+"year": 1941,
+"first": 1940
+},
+"uk_a_22f_mk_7_churchill_crocodile": {
+"kind": "f",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"uk_a_33_excelsior": {
+"kind": "f",
+"proto": true,
+"year": 1942,
+"first": 1942
+},
+"uk_a_34_comet": null,
+"uk_a_34_comet_iron_duke": null,
+"uk_a_43_black_prince": {
+"kind": "s",
+"proto": true,
+"year": 1945,
+"first": 1945
+},
+"uk_ac1_sentinel": {
+"kind": "s",
+"proto": true,
+"year": 1943,
+"first": 1940
+},
+"uk_ac4_thunderbolt": null,
+"uk_adats_m113a3": {
+"kind": "f",
+"proto": false,
+"year": 1994,
+"first": 1994
+},
+"uk_ajax": {
+"kind": "s",
+"proto": true,
+"year": 2014,
+"first": 2010
+},
+"uk_alecto_mk_1": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1943
+},
+"uk_arjun_mk1": {
+"kind": "s",
+"proto": true,
+"year": 2000,
+"first": 1971
+},
+"uk_armored_car_aec_mk_2": {
+"kind": "s",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"uk_armored_car_mk_2_aa": {
+"kind": "d",
+"proto": true,
+"year": 1942,
+"first": 1941
+},
+"uk_as_90_mk_2": {
+"kind": "f",
+"proto": true,
+"year": 1982,
+"first": 1982
+},
+"uk_badger": {
+"kind": "s",
+"proto": true,
+"year": 2012,
+"first": 2007
+},
+"uk_bosvark": null,
+"uk_boxer_crv_block2": {
+"kind": "s",
+"proto": true,
+"year": 2021,
+"first": 2021
+},
+"uk_centurion_action_x": null,
+"uk_centurion_mk_1": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"uk_centurion_mk_10": {
+"kind": "d",
+"proto": false,
+"year": 1960,
+"first": 1959
+},
+"uk_centurion_mk_2": {
+"kind": "s",
+"proto": false,
+"year": 1946,
+"first": 1945
+},
+"uk_centurion_mk_3": {
+"kind": "s",
+"proto": false,
+"year": 1948,
+"first": 1948
+},
+"uk_centurion_mk_3_ss11": {
+"kind": "s",
+"proto": false,
+"year": 2020,
+"first": 2020
+},
+"uk_centurion_mk_5_avre_era": {
+"kind": "f",
+"proto": true,
+"year": 2023,
+"first": 2023
+},
+"uk_centurion_mk_5_raac": {
+"kind": "d",
+"proto": false,
+"year": 1955,
+"first": 1955
+},
+"uk_centurion_shot_kal_d": {
+"kind": "f",
+"proto": false,
+"year": 1982,
+"first": 1982
+},
+"uk_challenger_1": {
+"kind": "f",
+"proto": true,
+"year": 1985,
+"first": 1985
+},
+"uk_challenger_1_mk_3_gulf": {
+"kind": "s",
+"proto": false,
+"year": 1983,
+"first": 1983
+},
+"uk_challenger_2_bn": {
+"kind": "f",
+"proto": true,
+"year": 2018,
+"first": 2018
+},
+"uk_challenger_2_dorchester": {
+"kind": "f",
+"proto": false,
+"year": 2004,
+"first": 2004
+},
+"uk_challenger_2_lep": null,
+"uk_challenger_2_megatron": {
+"kind": "d",
+"proto": true,
+"year": 2002,
+"first": 2002
+},
+"uk_challenger_2_megatron_sm": {
+"kind": "s",
+"proto": false,
+"year": 2026,
+"first": 2004
+},
+"uk_challenger_2_tes": {
+"kind": "f",
+"proto": false,
+"year": 2013,
+"first": 2013
+},
+"uk_challenger_2e": {
+"kind": "f",
+"proto": false,
+"year": 2002,
+"first": 2002
+},
+"uk_challenger_II": {
+"kind": "s",
+"proto": true,
+"year": 1994,
+"first": 1986
+},
+"uk_challenger_II_yt_cup_2019": {
+"kind": "s",
+"proto": false,
+"year": 1994,
+"first": 1994
+},
+"uk_challenger_mk_3": null,
+"uk_charioteer_mk_7": {
+"kind": "d",
+"proto": false,
+"year": 1951,
+"first": 1951
+},
+"uk_chieftain_900": {
+"kind": "s",
+"proto": true,
+"year": 1978,
+"first": 1978
+},
+"uk_chieftain_marksman": null,
+"uk_chieftain_mk_10": {
+"kind": "s",
+"proto": true,
+"year": 1995,
+"first": 1995
+},
+"uk_chieftain_mk_3": null,
+"uk_chieftain_mk_5": {
+"kind": "d",
+"proto": false,
+"year": 1965,
+"first": 1965
+},
+"uk_churchill_avre": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1942
+},
+"uk_churchill_na75": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"uk_concept3_ngac": {
+"kind": "s",
+"proto": true,
+"year": 1976,
+"first": 1976
+},
+"uk_conqueror_mk_2": {
+"kind": "s",
+"proto": true,
+"year": 1951,
+"first": 1945
+},
+"uk_cruiser_ram_1": {
+"kind": "d",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"uk_crusader_aa_mk_1": null,
+"uk_crusader_aa_mk_2": null,
+"uk_crusader_aa_mk_2_kit_3rank": {
+"kind": "f",
+"proto": true,
+"year": 1942,
+"first": 1942
+},
+"uk_crusader_mk_2": {
+"kind": "s",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"uk_crusader_mk_2_the_saint": {
+"kind": "f",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"uk_crusader_mk_3": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"uk_daimler_mk_2": null,
+"uk_desert_warrior": null,
+"uk_eland_90_mk_7": null,
+"uk_falcon": null,
+"uk_fv102_striker": null,
+"uk_fv107_scimitar": {
+"kind": "s",
+"proto": true,
+"year": 1971,
+"first": 1971
+},
+"uk_fv107_scimitar_mk2": {
+"kind": "s",
+"proto": false,
+"year": 2011,
+"first": 2009
+},
+"uk_fv221_caernarvon": {
+"kind": "f",
+"proto": true,
+"year": 1949,
+"first": 1949
+},
+"uk_fv4004_conway": {
+"kind": "f",
+"proto": true,
+"year": 1945,
+"first": 1945
+},
+"uk_fv4005": {
+"kind": "f",
+"proto": true,
+"year": 1945,
+"first": 1945
+},
+"uk_fv4202": null,
+"uk_fv438_swingfire": null,
+"uk_fv510_isv": {
+"kind": "s",
+"proto": false,
+"year": 1972,
+"first": 1972
+},
+"uk_fv721_fox": {
+"kind": "s",
+"proto": false,
+"year": 1975,
+"first": 1965
+},
+"uk_g6_spg": {
+"kind": "s",
+"proto": false,
+"year": 1988,
+"first": 1988
+},
+"uk_khalid": {
+"kind": "d",
+"proto": true,
+"year": 1979,
+"first": 1979
+},
+"uk_m109a1": {
+"kind": "s",
+"proto": true,
+"year": 1963,
+"first": 1963
+},
+"uk_m1a1_aim_abrams": null,
+"uk_m1a2_sep3_abrams": {
+"kind": "s",
+"proto": false,
+"year": 2022,
+"first": 2022
+},
+"uk_m3_stuart": {
+"kind": "f",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"uk_m3a1_stuart": {
+"kind": "f",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"uk_m44": {
+"kind": "s",
+"proto": false,
+"year": 1954,
+"first": 1954
+},
+"uk_m4a5_ram_2": {
+"kind": "d",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"uk_mark_v": {
+"kind": "s",
+"proto": false,
+"year": 2025,
+"first": 1915
+},
+"uk_marmon_herrington_mk_6_2pdr": null,
+"uk_marmon_herrington_mk_6_6pdr": null,
+"uk_matilda_hedgehog": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"uk_mk1_grant": null,
+"uk_olifant_mk_1a": null,
+"uk_olifant_mk_2": {
+"kind": "s",
+"proto": false,
+"year": 2007,
+"first": 2004
+},
+"uk_olifant_optimering": null,
+"uk_ram_90mm_aa": null,
+"uk_ratel_20": {
+"kind": "f",
+"proto": false,
+"year": 1976,
+"first": 1976
+},
+"uk_ratel_90": null,
+"uk_ratel_zt3": {
+"kind": "d",
+"proto": false,
+"year": 1987,
+"first": 1987
+},
+"uk_rooikat_105_td": {
+"kind": "d",
+"proto": true,
+"year": 1990,
+"first": 1990
+},
+"uk_rooikat_76": {
+"kind": "s",
+"proto": true,
+"year": 1976,
+"first": 1976
+},
+"uk_rooikat_mttd": null,
+"uk_rooikat_za_35": null,
+"uk_sarc_mk4_a": {
+"kind": "d",
+"proto": false,
+"year": 1938,
+"first": 1938
+},
+"uk_sherman_II": null,
+"uk_sherman_ic_firefly": {
+"kind": "s",
+"proto": false,
+"year": 2018,
+"first": 2018
+},
+"uk_sherman_vc_firefly": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"uk_sherman_vc_firefly_kit_3rank": {
+"kind": "f",
+"proto": true,
+"year": 1944,
+"first": 1944
+},
+"uk_shir_2": {
+"kind": "s",
+"proto": true,
+"year": 2025,
+"first": 1979
+},
+"uk_skink_aa": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"uk_sky_sabre_fcs": {
+"kind": "d",
+"proto": false,
+"year": 2023,
+"first": 2018
+},
+"uk_sky_sabre_launcher": {
+"kind": "d",
+"proto": false,
+"year": 2023,
+"first": 2018
+},
+"uk_sp_17_pdr_valentine": null,
+"uk_stormer_air_defence": {
+"kind": "f",
+"proto": true,
+"year": 1984,
+"first": 1984
+},
+"uk_stormer_hvm": {
+"kind": "s",
+"proto": false,
+"year": 1997,
+"first": 1997
+},
+"uk_t17e2": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"uk_t_90s_bheeshma": {
+"kind": "s",
+"proto": false,
+"year": 2005,
+"first": 2001
+},
+"uk_tog_2": {
+"kind": "d",
+"proto": true,
+"year": 1940,
+"first": 1940
+},
+"uk_tracked_rapier": {
+"kind": "s",
+"proto": true,
+"year": 1971,
+"first": 1971
+},
+"uk_ttd": {
+"kind": "d",
+"proto": true,
+"year": 1992,
+"first": 1989
+},
+"uk_valentine_mk_1": {
+"kind": "s",
+"proto": false,
+"year": 1939,
+"first": 1938
+},
+"uk_valentine_mk_11": null,
+"uk_valentine_mk_9": null,
+"uk_vfm_5": {
+"kind": "d",
+"proto": true,
+"year": 1985,
+"first": 1985
+},
+"uk_vickers_gbt_155": null,
+"uk_vickers_mbt_mk_1": {
+"kind": "d",
+"proto": true,
+"year": 1963,
+"first": 1961
+},
+"uk_vickers_mbt_mk_3": {
+"kind": "s",
+"proto": false,
+"year": 1989,
+"first": 1977
+},
+"uk_vickers_mk7": null,
+"uk_vickers_mk_11": {
+"kind": "d",
+"proto": true,
+"year": 1993,
+"first": 1993
+},
+"uk_vickers_mk_6_aa_mk_1": null,
+"uk_vijayanta": {
+"kind": "s",
+"proto": true,
+"year": 1964,
+"first": 1961
+},
+"uk_ystervark_spaa": null,
+"us_adats_bradley": null,
+"us_ags_teledyne": null,
+"us_amx_13_75": null,
+"us_amx_13_90": null,
+"us_ccvl": {
+"kind": "f",
+"proto": true,
+"year": 1992,
+"first": 1992
+},
+"us_efv_p1": {
+"kind": "d",
+"proto": true,
+"year": 1996,
+"first": 1996
+},
+"us_halftrack_m13": {
+"kind": "d",
+"proto": true,
+"year": 1942,
+"first": 1940
+},
+"us_halftrack_m15": null,
+"us_halftrack_m16": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"us_halftrack_m3_75mm_gmc": {
+"kind": "d",
+"proto": false,
+"year": 1941,
+"first": 1940
+},
+"us_hstv_l": null,
+"us_lav_ad": {
+"kind": "s",
+"proto": false,
+"year": 1982,
+"first": 1982
+},
+"us_losat_ccv": null,
+"us_lvt_4_zis_2": {
+"kind": "f",
+"proto": false,
+"year": 1949,
+"first": 1949
+},
+"us_lvt_a1_m24": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"us_lvt_a_1": null,
+"us_lvt_a_1_trb": {
+"kind": "s",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"us_lvt_a_4": null,
+"us_m10": null,
+"us_m103": {
+"kind": "f",
+"proto": true,
+"year": 1945,
+"first": 1945
+},
+"us_m109a1": {
+"kind": "s",
+"proto": false,
+"year": 1973,
+"first": 1973
+},
+"us_m10_booker_late": {
+"kind": "f",
+"proto": false,
+"year": 2015,
+"first": 2015
+},
+"us_m1128_mgs": {
+"kind": "s",
+"proto": false,
+"year": 2000,
+"first": 1999
+},
+"us_m1128_wolfpack": {
+"kind": "f",
+"proto": false,
+"year": 2006,
+"first": 2006
+},
+"us_m1296_dragoon": {
+"kind": "s",
+"proto": false,
+"year": 2017,
+"first": 2015
+},
+"us_m163_vulcan": null,
+"us_m18_hellcat": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"us_m18_hellcat_black_cat": null,
+"us_m18_hellcat_black_cat_race": null,
+"us_m18_hellcat_kit_3rank": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"us_m18_super_hellcat": null,
+"us_m19": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"us_m1_abrams": {
+"kind": "s",
+"proto": false,
+"year": 1976,
+"first": 1976
+},
+"us_m1_abrams_kvt": null,
+"us_m1_ip_abrams": {
+"kind": "d",
+"proto": true,
+"year": 1984,
+"first": 1984
+},
+"us_m1a1_abrams": {
+"kind": "s",
+"proto": true,
+"year": 1984,
+"first": 1981
+},
+"us_m1a1_abrams_yt_cup_2019": {
+"kind": "s",
+"proto": true,
+"year": 1984,
+"first": 1981
+},
+"us_m1a1_aim_abrams": null,
+"us_m1a1_hc_abrams": {
+"kind": "d",
+"proto": false,
+"year": 1990,
+"first": 1990
+},
+"us_m1a1_hc_usmc": null,
+"us_m1a1_hc_usmc_sm": {
+"kind": "s",
+"proto": false,
+"year": 2025,
+"first": 1992
+},
+"us_m1a2_abrams": {
+"kind": "d",
+"proto": false,
+"year": 1992,
+"first": 1992
+},
+"us_m1a2_sep2_abrams": null,
+"us_m1a2_sep2_abrams_trophy": {
+"kind": "d",
+"proto": false,
+"year": 2018,
+"first": 2018
+},
+"us_m1a2_sep3_abrams": {
+"kind": "s",
+"proto": false,
+"year": 2020,
+"first": 2015
+},
+"us_m1a2_sep_abrams": null,
+"us_m22_locust": {
+"kind": "d",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"us_m247": {
+"kind": "f",
+"proto": true,
+"year": 1985,
+"first": 1985
+},
+"us_m24_chaffee": {
+"kind": "s",
+"proto": false,
+"year": 1944,
+"first": 1943
+},
+"us_m24_chaffee_tl": {
+"kind": "f",
+"proto": false,
+"year": 2015,
+"first": 2015
+},
+"us_m26_pershing": {
+"kind": "s",
+"proto": false,
+"year": 1945,
+"first": 1945
+},
+"us_m26_t99": {
+"kind": "f",
+"proto": false,
+"year": 1945,
+"first": 1945
+},
+"us_m26e1_pershing": null,
+"us_m2_medium": {
+"kind": "s",
+"proto": false,
+"year": 1938,
+"first": 1936
+},
+"us_m2a2": {
+"kind": "d",
+"proto": true,
+"year": 1933,
+"first": 1933
+},
+"us_m2a4": {
+"kind": "d",
+"proto": false,
+"year": 1938,
+"first": 1938
+},
+"us_m2a4_1st_armor_div": {
+"kind": "d",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"us_m36": {
+"kind": "d",
+"proto": true,
+"year": 1944,
+"first": 1942
+},
+"us_m36b2": {
+"kind": "s",
+"proto": false,
+"year": 1945,
+"first": 1945
+},
+"us_m3_bradley": {
+"kind": "d",
+"proto": true,
+"year": 1980,
+"first": 1964
+},
+"us_m3_lee": {
+"kind": "d",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"us_m3_stuart": {
+"kind": "d",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"us_m3a1_stuart": {
+"kind": "s",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"us_m3a1_stuart_nvidia": {
+"kind": "s",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"us_m3a1_stuart_usmc": {
+"kind": "s",
+"proto": false,
+"year": 1942,
+"first": 1941
+},
+"us_m3a3_bradley": null,
+"us_m41_walker_bulldog": null,
+"us_m42_duster": {
+"kind": "f",
+"proto": false,
+"year": 1952,
+"first": 1952
+},
+"us_m44": {
+"kind": "s",
+"proto": true,
+"year": 1963,
+"first": 1954
+},
+"us_m46_patton": {
+"kind": "d",
+"proto": true,
+"year": 1946,
+"first": 1946
+},
+"us_m46_patton_73_armor_bat": {
+"kind": "d",
+"proto": true,
+"year": 1948,
+"first": 1948
+},
+"us_m47_patton_II": {
+"kind": "f",
+"proto": true,
+"year": 1950,
+"first": 1950
+},
+"us_m48a1_patton_III": null,
+"us_m4_sherman": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"us_m4_sherman_calliope": null,
+"us_m4_sherman_promo": {
+"kind": "s",
+"proto": true,
+"year": 2023,
+"first": 1941
+},
+"us_m4_t26": null,
+"us_m4a1_1942_sherman": {
+"kind": "s",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"us_m4a1_76w_sherman": null,
+"us_m4a2_1944_germ": null,
+"us_m4a2_76w_sherman": null,
+"us_m4a2_sherman": {
+"kind": "d",
+"proto": true,
+"year": 1942,
+"first": 1942
+},
+"us_m4a3_105_sherman": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1943
+},
+"us_m4a3e2_76w_sherman_jumbo": {
+"kind": "f",
+"proto": false,
+"year": 1945,
+"first": 1945
+},
+"us_m4a3e2_sherman_jumbo": {
+"kind": "f",
+"proto": true,
+"year": 1944,
+"first": 1944
+},
+"us_m4a3e2_sherman_jumbo_cobra_king": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"us_m4a3e8_76w_sherman": null,
+"us_m4a3e8_76w_sherman_kit_3rank": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"us_m4a5_ram_2": {
+"kind": "d",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"us_m50_ontos": {
+"kind": "s",
+"proto": true,
+"year": 1951,
+"first": 1951
+},
+"us_m55": {
+"kind": "s",
+"proto": true,
+"year": 1952,
+"first": 1950
+},
+"us_m551": null,
+"us_m551_76": null,
+"us_m56_scorpion": {
+"kind": "s",
+"proto": false,
+"year": 1958,
+"first": 1958
+},
+"us_m5a1_stuart": {
+"kind": "d",
+"proto": true,
+"year": 1942,
+"first": 1942
+},
+"us_m5a1_stuart_canadian_5st_arm": {
+"kind": "f",
+"proto": false,
+"year": 2017,
+"first": 2017
+},
+"us_m5a1_stuart_td": {
+"kind": "s",
+"proto": true,
+"year": 2021,
+"first": 1941
+},
+"us_m60": {
+"kind": "s",
+"proto": false,
+"year": 1990,
+"first": 1990
+},
+"us_m60_120s": {
+"kind": "d",
+"proto": true,
+"year": 1999,
+"first": 1999
+},
+"us_m60a1": {
+"kind": "s",
+"proto": true,
+"year": 1980,
+"first": 1960
+},
+"us_m60a1_rise_mod": {
+"kind": "f",
+"proto": false,
+"year": 1991,
+"first": 1991
+},
+"us_m60a1_rise_passive_era": null,
+"us_m60a2": {
+"kind": "s",
+"proto": false,
+"year": 1965,
+"first": 1965
+},
+"us_m60a3_slep": {
+"kind": "d",
+"proto": false,
+"year": 2011,
+"first": 2011
+},
+"us_m60a3_tts": {
+"kind": "d",
+"proto": true,
+"year": 1988,
+"first": 1972
+},
+"us_m6a1": null,
+"us_m6a2e1": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"us_m7": {
+"kind": "d",
+"proto": true,
+"year": 1942,
+"first": 1941
+},
+"us_m728": {
+"kind": "s",
+"proto": true,
+"year": 1960,
+"first": 1944
+},
+"us_m8_greyhound": {
+"kind": "s",
+"proto": false,
+"year": 1942,
+"first": 1941
+},
+"us_m8_scott": null,
+"us_m8_scott_snowball": null,
+"us_m8a1": {
+"kind": "f",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"us_m901_itv": {
+"kind": "s",
+"proto": false,
+"year": 1979,
+"first": 1979
+},
+"us_magach_3": null,
+"us_mbt_70": {
+"kind": "f",
+"proto": true,
+"year": 1969,
+"first": 1969
+},
+"us_merkava_mk_1": {
+"kind": "s",
+"proto": true,
+"year": 1979,
+"first": 1973
+},
+"us_merkava_mk_2b_late": {
+"kind": "s",
+"proto": false,
+"year": 2019,
+"first": 1983
+},
+"us_merkava_mk_3d": null,
+"us_mim_72_chaparral": {
+"kind": "f",
+"proto": false,
+"year": 1969,
+"first": 1969
+},
+"us_mk1_grant": null,
+"us_nasams_fcs": {
+"kind": "s",
+"proto": true,
+"year": 1994,
+"first": 1993
+},
+"us_nasams_launcher": {
+"kind": "s",
+"proto": true,
+"year": 1994,
+"first": 1993
+},
+"us_rdf_lt": {
+"kind": "f",
+"proto": true,
+"year": 1980,
+"first": 1980
+},
+"us_skink_aa": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"us_skink_aa_kit_3rank": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"us_sl_amraam_fcs": {
+"kind": "f",
+"proto": false,
+"year": 1997,
+"first": 1997
+},
+"us_sl_amraam_launcher": {
+"kind": "f",
+"proto": false,
+"year": 1997,
+"first": 1997
+},
+"us_stingray": {
+"kind": "d",
+"proto": true,
+"year": 1983,
+"first": 1983
+},
+"us_stingray_2": {
+"kind": "f",
+"proto": true,
+"year": 1992,
+"first": 1992
+},
+"us_t114": {
+"kind": "d",
+"proto": true,
+"year": 1960,
+"first": 1960
+},
+"us_t14": {
+"kind": "s",
+"proto": true,
+"year": 1944,
+"first": 1944
+},
+"us_t18_e2": {
+"kind": "s",
+"proto": true,
+"year": 1942,
+"first": 1942
+},
+"us_t1e1": {
+"kind": "s",
+"proto": true,
+"year": 1942,
+"first": 1940
+},
+"us_t1e1_90": {
+"kind": "f",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"us_t20": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"us_t25": {
+"kind": "s",
+"proto": false,
+"year": 1944,
+"first": 1943
+},
+"us_t26e4_superpershing": {
+"kind": "d",
+"proto": true,
+"year": 1945,
+"first": 1945
+},
+"us_t26e5": {
+"kind": "d",
+"proto": true,
+"year": 1945,
+"first": 1945
+},
+"us_t28": {
+"kind": "s",
+"proto": true,
+"year": 1945,
+"first": 1943
+},
+"us_t29": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"us_t30": null,
+"us_t32": null,
+"us_t32e1": {
+"kind": "d",
+"proto": true,
+"year": 1946,
+"first": 1946
+},
+"us_t34": {
+"kind": "d",
+"proto": true,
+"year": 1945,
+"first": 1945
+},
+"us_t54e1": null,
+"us_t54e2": {
+"kind": "f",
+"proto": true,
+"year": 1950,
+"first": 1950
+},
+"us_t55e1": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"us_t58": {
+"kind": "f",
+"proto": true,
+"year": 1952,
+"first": 1952
+},
+"us_t77e1": {
+"kind": "d",
+"proto": true,
+"year": 1945,
+"first": 1943
+},
+"us_t86": {
+"kind": "d",
+"proto": true,
+"year": 1944,
+"first": 1944
+},
+"us_t92": {
+"kind": "f",
+"proto": false,
+"year": 1951,
+"first": 1951
+},
+"us_t95": {
+"kind": "s",
+"proto": true,
+"year": 1945,
+"first": 1943
+},
+"us_t95e1": null,
+"us_xm1_chrysler": {
+"kind": "d",
+"proto": true,
+"year": 1976,
+"first": 1971
+},
+"us_xm1_gm": null,
+"us_xm246": {
+"kind": "d",
+"proto": true,
+"year": 1980,
+"first": 1973
+},
+"us_xm_8": {
+"kind": "s",
+"proto": true,
+"year": 2021,
+"first": 1978
+},
+"us_xm_800t": {
+"kind": "d",
+"proto": true,
+"year": 1974,
+"first": 1974
+},
+"us_xm_803": null,
+"us_xm_975_roland": {
+"kind": "s",
+"proto": true,
+"year": 1977,
+"first": 1975
+},
+"ussr_2s1": {
+"kind": "s",
+"proto": true,
+"year": 1970,
+"first": 1965
+},
+"ussr_2s19_m1": {
+"kind": "s",
+"proto": false,
+"year": 2000,
+"first": 2000
+},
+"ussr_2s19_m2": null,
+"ussr_2s25": null,
+"ussr_2s25m": null,
+"ussr_2s38": null,
+"ussr_2s3m": null,
+"ussr_9a33bm3": {
+"kind": "s",
+"proto": true,
+"year": 1970,
+"first": 1967
+},
+"ussr_9a35_m2": null,
+"ussr_9p149": null,
+"ussr_9p157": {
+"kind": "s",
+"proto": true,
+"year": 2005,
+"first": 1996
+},
+"ussr_a_12_mk_2_matilda_2A_F96": {
+"kind": "f",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"ussr_asu_57": {
+"kind": "f",
+"proto": false,
+"year": 1954,
+"first": 1954
+},
+"ussr_asu_85": {
+"kind": "s",
+"proto": false,
+"year": 1959,
+"first": 1959
+},
+"ussr_ba_11": {
+"kind": "d",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"ussr_bm_13n": {
+"kind": "d",
+"proto": false,
+"year": 1938,
+"first": 1938
+},
+"ussr_bm_31_12": {
+"kind": "s",
+"proto": false,
+"year": 1944,
+"first": 1942
+},
+"ussr_bm_8_24": {
+"kind": "s",
+"proto": false,
+"year": 1943,
+"first": 1941
+},
+"ussr_bmd_4": {
+"kind": "s",
+"proto": false,
+"year": 2004,
+"first": 2004
+},
+"ussr_bmd_4m": {
+"kind": "s",
+"proto": true,
+"year": 2016,
+"first": 2008
+},
+"ussr_bmd_4m2": {
+"kind": "f",
+"proto": false,
+"year": 2017,
+"first": 2017
+},
+"ussr_bmp_1": null,
+"ussr_bmp_2": null,
+"ussr_bmp_2m": null,
+"ussr_bmp_3": {
+"kind": "s",
+"proto": false,
+"year": 1987,
+"first": 1987
+},
+"ussr_bmpt": {
+"kind": "d",
+"proto": false,
+"year": 2006,
+"first": 2006
+},
+"ussr_bmpt_72": {
+"kind": "f",
+"proto": false,
+"year": 2013,
+"first": 2013
+},
+"ussr_bt_5": null,
+"ussr_bt_7_1937": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"ussr_bt_7_1937_td": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"ussr_bt_7_m": null,
+"ussr_bt_7_m_816": {
+"kind": "s",
+"proto": false,
+"year": 2026,
+"first": 2026
+},
+"ussr_bt_7a_f32": null,
+"ussr_btr_152a": null,
+"ussr_btr_152d": null,
+"ussr_btr_80a": null,
+"ussr_btr_82at": {
+"kind": "s",
+"proto": false,
+"year": 2009,
+"first": 2009
+},
+"ussr_btr_90_2004": null,
+"ussr_btr_zd": {
+"kind": "s",
+"proto": false,
+"year": 1984,
+"first": 1984
+},
+"ussr_buk_m3_fcs": {
+"kind": "s",
+"proto": false,
+"year": 1983,
+"first": 1983
+},
+"ussr_buk_m3_launcher": {
+"kind": "s",
+"proto": false,
+"year": 1983,
+"first": 1983
+},
+"ussr_garford_putilov": {
+"kind": "d",
+"proto": false,
+"year": 1915,
+"first": 1910
+},
+"ussr_gaz_4m": {
+"kind": "s",
+"proto": false,
+"year": 1941,
+"first": 1938
+},
+"ussr_gaz_dshk": null,
+"ussr_gaz_mm_72k": {
+"kind": "d",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"ussr_is_1": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"ussr_is_1_kit_3rank": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"ussr_is_2_1943": null,
+"ussr_is_2_1944": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"ussr_is_2_1944_321": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"ussr_is_2_1944_revenge": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"ussr_is_2m_kit_4rank": {
+"kind": "d",
+"proto": false,
+"year": 1957,
+"first": 1957
+},
+"ussr_is_3": {
+"kind": "s",
+"proto": true,
+"year": 1945,
+"first": 1945
+},
+"ussr_is_4m": {
+"kind": "d",
+"proto": true,
+"year": 1947,
+"first": 1947
+},
+"ussr_is_6": {
+"kind": "s",
+"proto": true,
+"year": 1946,
+"first": 1946
+},
+"ussr_is_7": {
+"kind": "d",
+"proto": true,
+"year": 1945,
+"first": 1945
+},
+"ussr_isu_122": null,
+"ussr_isu_122s": null,
+"ussr_isu_152": null,
+"ussr_it_1": null,
+"ussr_kv_122": null,
+"ussr_kv_1_L_11": {
+"kind": "d",
+"proto": false,
+"year": 1940,
+"first": 1938
+},
+"ussr_kv_1_zis_5": {
+"kind": "f",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"ussr_kv_1e": {
+"kind": "f",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"ussr_kv_1s": {
+"kind": "s",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"ussr_kv_220": null,
+"ussr_kv_2_1939": {
+"kind": "f",
+"proto": false,
+"year": 1939,
+"first": 1939
+},
+"ussr_kv_2_1940": {
+"kind": "f",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"ussr_kv_2_zis_6": {
+"kind": "f",
+"proto": false,
+"year": 2019,
+"first": 2019
+},
+"ussr_kv_7_u13": {
+"kind": "s",
+"proto": true,
+"year": 1942,
+"first": 1941
+},
+"ussr_kv_8": {
+"kind": "s",
+"proto": false,
+"year": 2026,
+"first": 1941
+},
+"ussr_kv_85": {
+"kind": "f",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"ussr_m3c": {
+"kind": "f",
+"proto": false,
+"year": 2016,
+"first": 2016
+},
+"ussr_m4a2_76w_sherman": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"ussr_m53_59": null,
+"ussr_m53_59_kit_4rank": null,
+"ussr_object_120": null,
+"ussr_object_140": {
+"kind": "d",
+"proto": true,
+"year": 1958,
+"first": 1958
+},
+"ussr_object_248": {
+"kind": "f",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"ussr_object_268": {
+"kind": "d",
+"proto": true,
+"year": 1956,
+"first": 1956
+},
+"ussr_object_279": {
+"kind": "d",
+"proto": true,
+"year": 1955,
+"first": 1955
+},
+"ussr_object_292": null,
+"ussr_object_416": {
+"kind": "d",
+"proto": true,
+"year": 1951,
+"first": 1944
+},
+"ussr_object_435": null,
+"ussr_object_685": null,
+"ussr_object_775": null,
+"ussr_object_906": null,
+"ussr_pantsyr_s1": null,
+"ussr_pantsyr_sm_sv": {
+"kind": "d",
+"proto": true,
+"year": 2016,
+"first": 2012
+},
+"ussr_pt_76_57": null,
+"ussr_pt_76b": {
+"kind": "d",
+"proto": true,
+"year": 1951,
+"first": 1951
+},
+"ussr_pzkpfw_III_ausf_J_L42": null,
+"ussr_pzkpfw_V": {
+"kind": "f",
+"proto": false,
+"year": 2015,
+"first": 2015
+},
+"ussr_rbt_5": {
+"kind": "d",
+"proto": true,
+"year": 1931,
+"first": 1931
+},
+"ussr_sdkfz_251_21_kit_3rank": null,
+"ussr_smk": {
+"kind": "d",
+"proto": true,
+"year": 1939,
+"first": 1934
+},
+"ussr_su_100Y": {
+"kind": "d",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"ussr_su_100_1945": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1944
+},
+"ussr_su_100p": null,
+"ussr_su_122": null,
+"ussr_su_122P": {
+"kind": "d",
+"proto": true,
+"year": 1944,
+"first": 1944
+},
+"ussr_su_122_54": {
+"kind": "s",
+"proto": true,
+"year": 1950,
+"first": 1948
+},
+"ussr_su_152": null,
+"ussr_su_57": {
+"kind": "d",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"ussr_su_57b": null,
+"ussr_su_5_1": {
+"kind": "d",
+"proto": true,
+"year": 1933,
+"first": 1902
+},
+"ussr_su_76d": null,
+"ussr_su_76m_1943": {
+"kind": "s",
+"proto": false,
+"year": 1942,
+"first": 1942
+},
+"ussr_su_76m_5st_kav_corps": {
+"kind": "f",
+"proto": false,
+"year": 2015,
+"first": 2015
+},
+"ussr_su_85_1943": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"ussr_su_85a": null,
+"ussr_su_85m": null,
+"ussr_t_10a": null,
+"ussr_t_10m": {
+"kind": "d",
+"proto": false,
+"year": 1953,
+"first": 1953
+},
+"ussr_t_126sp": null,
+"ussr_t_26E": {
+"kind": "s",
+"proto": false,
+"year": 2017,
+"first": 2017
+},
+"ussr_t_26_1940": null,
+"ussr_t_26_1940_1st_GvTBr": null,
+"ussr_t_26_4": {
+"kind": "f",
+"proto": true,
+"year": 1932,
+"first": 1932
+},
+"ussr_t_28": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"ussr_t_28E": null,
+"ussr_t_28_1938": {
+"kind": "d",
+"proto": false,
+"year": 1938,
+"first": 1938
+},
+"ussr_t_34E": {
+"kind": "f",
+"proto": false,
+"year": 2014,
+"first": 2014
+},
+"ussr_t_34E_STZ": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"ussr_t_34_100": {
+"kind": "f",
+"proto": true,
+"year": 1944,
+"first": 1944
+},
+"ussr_t_34_1940_l_11": {
+"kind": "d",
+"proto": true,
+"year": 1937,
+"first": 1937
+},
+"ussr_t_34_1941": {
+"kind": "f",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"ussr_t_34_1941_57": {
+"kind": "d",
+"proto": false,
+"year": 1940,
+"first": 1940
+},
+"ussr_t_34_1941_cast_turret": {
+"kind": "f",
+"proto": false,
+"year": 1941,
+"first": 1941
+},
+"ussr_t_34_1941_l_11": {
+"kind": "s",
+"proto": false,
+"year": 1991,
+"first": 1938
+},
+"ussr_t_34_1942": {
+"kind": "s",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"ussr_t_34_57_1943": {
+"kind": "f",
+"proto": true,
+"year": 1942,
+"first": 1942
+},
+"ussr_t_34_85E": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"ussr_t_34_85_d_5t": null,
+"ussr_t_34_85_stp_s53": {
+"kind": "d",
+"proto": false,
+"year": 1945,
+"first": 1943
+},
+"ussr_t_34_85_zis_53": null,
+"ussr_t_34_85_zis_53_kit_3rank": {
+"kind": "s",
+"proto": false,
+"year": 1944,
+"first": 1943
+},
+"ussr_t_34_85_zis_53_v80": {
+"kind": "s",
+"proto": false,
+"year": 2025,
+"first": 1943
+},
+"ussr_t_35": {
+"kind": "d",
+"proto": false,
+"year": 1934,
+"first": 1934
+},
+"ussr_t_44": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1943
+},
+"ussr_t_44_100": {
+"kind": "d",
+"proto": true,
+"year": 1944,
+"first": 1944
+},
+"ussr_t_44_122": {
+"kind": "d",
+"proto": true,
+"year": 1944,
+"first": 1944
+},
+"ussr_t_44_kit_4rank": {
+"kind": "d",
+"proto": false,
+"year": 1944,
+"first": 1943
+},
+"ussr_t_44_po": {
+"kind": "d",
+"proto": true,
+"year": 1944,
+"first": 1943
+},
+"ussr_t_50": {
+"kind": "f",
+"proto": true,
+"year": 1939,
+"first": 1939
+},
+"ussr_t_54_1947": {
+"kind": "d",
+"proto": true,
+"year": 1946,
+"first": 1946
+},
+"ussr_t_54_1949": {
+"kind": "d",
+"proto": false,
+"year": 1949,
+"first": 1949
+},
+"ussr_t_54_1951": {
+"kind": "d",
+"proto": false,
+"year": 1949,
+"first": 1949
+},
+"ussr_t_55_am": null,
+"ussr_t_55_amd_1": null,
+"ussr_t_55a": {
+"kind": "d",
+"proto": false,
+"year": 1963,
+"first": 1963
+},
+"ussr_t_60_1941": {
+"kind": "d",
+"proto": true,
+"year": 1938,
+"first": 1938
+},
+"ussr_t_62": null,
+"ussr_t_62m1": null,
+"ussr_t_64_b_1984": null,
+"ussr_t_64a_1971": null,
+"ussr_t_70_1942": {
+"kind": "f",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"ussr_t_72a": null,
+"ussr_t_72av_turms": null,
+"ussr_t_72b": null,
+"ussr_t_72b3_2011": {
+"kind": "d",
+"proto": false,
+"year": 2010,
+"first": 2010
+},
+"ussr_t_72b3_2017_race": null,
+"ussr_t_72b3_arena": {
+"kind": "s",
+"proto": false,
+"year": 1993,
+"first": 1993
+},
+"ussr_t_72b3_arena_m": {
+"kind": "d",
+"proto": false,
+"year": 2013,
+"first": 2013
+},
+"ussr_t_72b_1989": {
+"kind": "f",
+"proto": false,
+"year": 1989,
+"first": 1989
+},
+"ussr_t_72m2_moderna": {
+"kind": "s",
+"proto": true,
+"year": 1998,
+"first": 1992
+},
+"ussr_t_80": {
+"kind": "d",
+"proto": true,
+"year": 1943,
+"first": 1943
+},
+"ussr_t_80b": {
+"kind": "d",
+"proto": true,
+"year": 1976,
+"first": 1955
+},
+"ussr_t_80bvm": null,
+"ussr_t_80u": null,
+"ussr_t_80u_race": null,
+"ussr_t_80u_yt_cup_2019": {
+"kind": "s",
+"proto": false,
+"year": 1985,
+"first": 1985
+},
+"ussr_t_80ud": {
+"kind": "s",
+"proto": false,
+"year": 1985,
+"first": 1985
+},
+"ussr_t_80ue1": null,
+"ussr_t_80ue1_sm": {
+"kind": "s",
+"proto": false,
+"year": 2005,
+"first": 2005
+},
+"ussr_t_80uk": {
+"kind": "f",
+"proto": true,
+"year": 2016,
+"first": 2016
+},
+"ussr_t_80um2": null,
+"ussr_t_90a": null,
+"ussr_t_90m_2020": {
+"kind": "d",
+"proto": false,
+"year": 2017,
+"first": 2017
+},
+"ussr_t_90m_arena_m": {
+"kind": "d",
+"proto": true,
+"year": 2025,
+"first": 2023
+},
+"ussr_to_55": {
+"kind": "d",
+"proto": true,
+"year": 1951,
+"first": 1951
+},
+"ussr_tor_m1": {
+"kind": "s",
+"proto": false,
+"year": 1986,
+"first": 1975
+},
+"ussr_type_62": {
+"kind": "s",
+"proto": false,
+"year": 1958,
+"first": 1958
+},
+"ussr_type_65_aa": {
+"kind": "s",
+"proto": false,
+"year": 2017,
+"first": 2017
+},
+"ussr_valentine_mk_9": {
+"kind": "f",
+"proto": false,
+"year": 2020,
+"first": 2020
+},
+"ussr_zis_12_94KM_1945": {
+"kind": "d",
+"proto": false,
+"year": 1932,
+"first": 1932
+},
+"ussr_zis_30": {
+"kind": "f",
+"proto": true,
+"year": 1941,
+"first": 1941
+},
+"ussr_zis_43": {
+"kind": "f",
+"proto": true,
+"year": 1942,
+"first": 1942
+},
+"ussr_zprk_2s6": {
+"kind": "f",
+"proto": false,
+"year": 1970,
+"first": 1970
+},
+"ussr_zsu_23_4": {
+"kind": "s",
+"proto": false,
+"year": 1965,
+"first": 1965
+},
+"ussr_zsu_23_4m2": null,
+"ussr_zsu_23_4m4": {
+"kind": "d",
+"proto": false,
+"year": 1999,
+"first": 1999
+},
+"ussr_zsu_29k": null,
+"ussr_zsu_37": {
+"kind": "d",
+"proto": false,
+"year": 1943,
+"first": 1943
+},
+"ussr_zsu_37_2": {
+"kind": "s",
+"proto": false,
+"year": 1962,
+"first": 1957
+},
+"ussr_zsu_57_2": {
+"kind": "s",
+"proto": false,
+"year": 1950,
+"first": 1947
+},
+"ussr_zut_37": {
+"kind": "d",
+"proto": true,
+"year": 1942,
+"first": 1942
+}
+}

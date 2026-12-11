@@ -13,8 +13,7 @@ Most people only need the release zip. This page is for running or changing the 
 
 2. Clone or download this repository into a folder that sits next to your `Ask3lad Test Drive 3.0`
    folder.
-3. Put the program's data files into `data/`. They are not in this repository (see the README).
-4. Start it:
+3. Start it:
 
    ```
    py -3 map_writer.py
@@ -49,7 +48,8 @@ Keep the finished EXE next to the `data` folder.
 
 The lookup tables in `data/*.json` and the packs are made from the game's own files, so new vehicles
 and weapons need them rebuilt. The tool warns when its data is older than your game; missions and
-vehicles that existed before keep working.
+vehicles that existed before keep working. The steps are in `dev/REFRESH AFTER GAME UPDATE.txt`; the
+scripts it uses are in `dev/generators/`.
 
 ## Contributing
 
