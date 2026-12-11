@@ -7,6 +7,9 @@ FOLDER LAYOUT
 The data files (mapdata*.pack, battle.json, views.json, air_battle.py, ground_battle.py, damage.py,
 loadout_fixer.py) can sit next to
 map_writer.py / the EXE, or in a subfolder called "data" next to it. Both work.
+Ask3lad's app is found when its folder (a name starting with "Ask3lad") sits next to this tool's folder, or one
+level further up. If it is somewhere else, the Support Loadout page shows a "Find Ask3lad's App..." button: pick
+his app's folder (the one with the "database" folder) once and it is remembered.
 
 HOW TO USE
 1. In Ask3lad Test Drive, pick your vehicle and press Apply for the mission you want (Ground, Air or Naval).

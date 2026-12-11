@@ -22,14 +22,41 @@ BLAST = ("damage_small", "damage", "explosion_small", "explosion_middle", "explo
 
 
 def ask3lad_db(mw):
-    """Ask3lad's database folder: next to the Map Writer's folder (or wherever the settings say)."""
+    """Ask3lad's database folder: the folder picked with "Find Ask3lad's App..." (settings), else an "Ask3lad..."
+    folder next to the Map Writer's folder, or one level further up (a zip unpacked into a folder of its own)."""
     s = mw.load_app_settings().get("ask3lad_dir")
-    up = os.path.dirname(mw.HERE)
-    near = [os.path.join(up, n) for n in sorted(os.listdir(up), reverse=True) if n.lower().startswith("ask3lad")]
+    near, up = [], os.path.dirname(mw.HERE)
+    for d in (up, os.path.dirname(up)):
+        try:
+            near += [os.path.join(d, n) for n in sorted(os.listdir(d), reverse=True) if n.lower().startswith("ask3lad")]
+        except OSError:
+            pass
     for d in ([s] if s else []) + near:
         if os.path.isfile(os.path.join(d, "database", "ground.json")):
             return os.path.join(d, "database")
     return None
+
+
+def pick_ask3lad(mw):
+    """Let the user point at Ask3lad's app folder; saved as "ask3lad_dir" in the settings. True if it has his database."""
+    from tkinter import filedialog, messagebox
+    d = filedialog.askdirectory(title="Pick the Ask3lad Test Drive 3.0 folder (the one with the database folder)")
+    if not d:
+        return False
+    d = os.path.normpath(d)
+    if os.path.basename(d).lower() == "database":
+        d = os.path.dirname(d)
+    if not os.path.isfile(os.path.join(d, "database", "ground.json")):
+        messagebox.showwarning("Ask3lad's app", "That folder has no database\\ground.json.\n"
+                               "Pick the folder Ask3lad Test Drive 3.0 is installed in.")
+        return False
+    mw.save_app_settings(ask3lad_dir=d)
+    try:  # the hover card keeps what it read; read again with the new folder
+        import shell_card
+        shell_card._stats = None
+    except ImportError:
+        pass
+    return True
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))

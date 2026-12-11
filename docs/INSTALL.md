@@ -10,7 +10,8 @@
 
 1. Unzip the whole release folder into the folder that holds your `Ask3lad Test Drive 3.0` folder, so
    the two sit side by side (for example both on your Desktop). The tool reads the vehicle database from
-   there and says so if it can't find it.
+   there and says so if it can't find it. If Ask3lad's app is installed somewhere else, use the
+   **Find Ask3lad's App...** button on the Support Loadout page and pick its folder once.
 2. Don't put it inside `Program Files`, and keep the `data` folder next to the EXE.
 3. Double-click `Project Thunderhead.exe`.
    Windows SmartScreen may say "Windows protected your PC" because the EXE is not signed. Click

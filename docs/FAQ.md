@@ -20,7 +20,9 @@ answer **No** to close it and change nothing. Updating by unzipping over the old
 this, and a copy whose folder has been deleted is ignored.
 
 **The tool says it can't find the vehicle database.**
-Its folder must sit next to the `Ask3lad Test Drive 3.0` folder, not inside it and not somewhere else.
+Put its folder next to the `Ask3lad Test Drive 3.0` folder (not inside it). If Ask3lad's app is installed
+somewhere else, press **Find Ask3lad's App...** on the Support Loadout page and pick the folder that holds
+its `database` folder; the tool remembers it.
 
 **It can't find War Thunder.**
 Browse to the folder that contains `UserMissions`. For Steam that is usually

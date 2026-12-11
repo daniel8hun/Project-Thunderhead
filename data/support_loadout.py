@@ -143,7 +143,8 @@ def database(mw):
         import ammo_overlay
         d = ammo_overlay.ask3lad_db(mw)
         if not d:
-            raise RuntimeError("Ask3lad's app folder (with database\\air.json) isn't next to the Map Writer's folder")
+            raise RuntimeError("Ask3lad's app folder wasn't found next to this program's folder - "
+                               "use Find Ask3lad's App... to pick it")
         with open(os.path.join(d, "air.json"), encoding="utf-8") as f:
             veh = {v["id"]: v for v in json.load(f)["vehicles"]}
         try:
@@ -603,6 +604,12 @@ def build_tab(parent, wt, mw):
     top = tk.Frame(parent, bg=BG); top.pack(fill="x", padx=12, pady=(10, 0))
     titles = tk.Frame(top, bg=BG); titles.pack(side="left")
     lab(titles, textvariable=head, font=("Segoe UI", 14, "bold")).pack(anchor="w")
+
+    def find_app():
+        import ammo_overlay
+        if ammo_overlay.pick_ask3lad(mw):
+            finder.pack_forget(); refresh()
+    finder = btn(titles, "Find Ask3lad's App...", find_app)  # shown only while his database can't be found (refresh())
     lab(titles, textvariable=load, fg=DIM, font=("Segoe UI", 9)).pack(anchor="w")
     lab(titles, text="Note: an Apply in Ask3lad's app wipes these changes - the aircraft goes back to stock and its "
         "loadout here is cleared.", fg=DIM, font=("Segoe UI", 9)).pack(anchor="w")
@@ -909,6 +916,7 @@ def build_tab(parent, wt, mw):
             veh, cat = database(mw)
         except Exception as e:
             head.set("Can't read Ask3lad's database: %s" % e)
+            finder.pack(anchor="w", pady=(4, 0))
             return
         air, text = r[3], r[1]
         v = veh.get(air)
