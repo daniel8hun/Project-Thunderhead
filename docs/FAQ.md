@@ -11,6 +11,14 @@ have not seen before, without a clear message. Check the antivirus's history or 
 exception for the `Project Thunderhead` folder. If the program itself fails, it writes the reason to
 `crash log.txt` next to the EXE; attach that file to a bug report.
 
+**It says another copy of the tool already looks after my War Thunder folder.**
+Each copy of the tool keeps its own settings, so two copies working on the same game would overwrite
+each other's changes to your test drive vehicles. The game folder therefore remembers which copy looks
+after it. If you start a different copy (a new download in another folder, for example), it asks before
+it takes over. Answer **Yes** to use the new copy from now on, and stop using the old one on this game;
+answer **No** to close it and change nothing. Updating by unzipping over the old folder does not trigger
+this, and a copy whose folder has been deleted is ignored.
+
 **The tool says it can't find the vehicle database.**
 Its folder must sit next to the `Ask3lad Test Drive 3.0` folder, not inside it and not somewhere else.
 

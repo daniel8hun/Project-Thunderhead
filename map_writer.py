@@ -1129,6 +1129,41 @@ LAYERS = [("Battle areas", "battle"), ("Captures", "capture"), ("Spawns", "spawn
 CANVAS = 680
 
 
+OWNER_FILE = "map_writer_installation.json"  # in the game's UserMissions folder: the copy of this tool that looks after it
+
+
+def one_copy(wt, ask):
+    """One copy of the tool per game. Each copy keeps its own settings, so two copies working on the same game
+    overwrite each other's changes to the test drive vehicles and clear each other's picks. The game folder
+    remembers which copy looks after it (id + folder); a different copy asks before it takes over.
+    ask(folder of the other copy) -> True to take over. Returns False if this copy should close."""
+    if not wt or not os.path.isdir(os.path.join(wt, "UserMissions")):
+        return True
+    me = load_app_settings().get("install_id")
+    if not me:
+        me = os.urandom(8).hex()
+        save_app_settings(install_id=me)
+    path = os.path.join(wt, "UserMissions", OWNER_FILE)
+    try:
+        with open(path, encoding="utf-8") as f:
+            own = json.load(f)
+    except (OSError, ValueError):
+        own = {}
+    here = os.path.normcase(os.path.abspath(HERE))
+    other = str(own.get("folder") or "")
+    elsewhere = bool(other) and os.path.normcase(os.path.abspath(other)) != here
+    if own.get("id") == me and not elsewhere:
+        return True  # this copy already looks after the game
+    if elsewhere and os.path.isdir(other) and not ask(other):  # a copy that is gone (deleted, moved) doesn't count
+        return False
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"id": me, "folder": HERE}, f, indent=1)
+    except OSError:
+        pass
+    return True
+
+
 def gui():
     import io
     import tkinter as tk
@@ -1159,6 +1194,14 @@ def gui():
     root.minsize(1250, 860)  # 26 Nov: the map page's title line + bottom bar around the 680 px map
 
     wt = tk.StringVar(value=find_wt())
+    if not one_copy(wt.get(), lambda other: messagebox.askyesno("Map Writer", (
+            "Another copy of this tool already looks after this War Thunder folder:\n\n%s\n\n"
+            "Each copy keeps its own settings, so two copies would overwrite each other's changes to your test "
+            "drive vehicles.\n\nUse THIS copy from now on?\n\n"
+            "Yes - this copy takes over; don't use the other one on this game any more.\n"
+            "No - close this copy and change nothing.") % other, icon="warning", default="no")):
+        root.destroy()
+        return
     mission = tk.StringVar(value="Ground")
     kind = tk.StringVar(value="All maps")
     order = tk.StringVar(value="Best fit first")
@@ -1182,7 +1225,7 @@ def gui():
     ttk.Entry(top, textvariable=wt).pack(side="left", fill="x", expand=True, padx=4)
     ttk.Button(top, text="Browse…", command=lambda: wt.set(filedialog.askdirectory() or wt.get())).pack(side="left")
 
-    try:  # optional: a private add-on (data\\local_extras.py, not part of the release) may add its own buttons here
+    try:  # optional: an add-on module (data\\local_extras.py), if there is one, may add its own buttons to the top bar
         import local_extras
         local_extras.top_bar(top, wt, HERE)
     except ImportError:
