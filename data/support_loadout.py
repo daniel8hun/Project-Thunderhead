@@ -918,6 +918,7 @@ def build_tab(parent, wt, mw):
             head.set("Can't read Ask3lad's database: %s" % e)
             finder.pack(anchor="w", pady=(4, 0))
             return
+        finder.pack_forget()  # found after all (e.g. Reload after moving his folder)
         air, text = r[3], r[1]
         v = veh.get(air)
         st = stations(strip(text))
