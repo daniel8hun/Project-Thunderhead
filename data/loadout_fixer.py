@@ -8,7 +8,7 @@ Ask3lad's own Restore) takes it back out cleanly. Nothing else in his file is to
 
 Before writing, it checks that every game file it points to still exists in your current game
 (aces.vromfs.bin), so a game update can't make it write a broken aircraft.
-Needs Python 3 and the "zstandard" package (the .bat installs it).
+Needs Python 3; before Python 3.14 also the "zstandard" package (the .bat installs it).
 """
 import json, os, re, struct, sys, time, shutil
 
@@ -108,6 +108,17 @@ _cache = {}
 GAME_VERSION = {}
 
 
+def unzstd(blob):
+    """Zstandard decompression: Python's own module (3.14 and newer), else the "zstandard" package. So a Python too
+    new for a ready-made zstandard package still works."""
+    try:
+        from compression import zstd
+    except ImportError:
+        import zstandard
+        return zstandard.ZstdDecompressor().decompressobj().decompress(blob)
+    return zstd.ZstdDecompressor().decompress(blob)
+
+
 def game_files(wt):
     """(version, set of lower-case paths) inside aces.vromfs.bin. Cached until the file changes."""
     path = os.path.join(wt, "aces.vromfs.bin")
@@ -115,7 +126,6 @@ def game_files(wt):
     key = (path, st.st_mtime_ns, st.st_size)
     if key in _cache:
         return _cache[key]
-    import zstandard
     raw = open(path, "rb").read()
     magic, _plat, _size, packed = struct.unpack_from("<4sIII", raw)
     if magic not in (b"VRFx", b"VRFs"):
@@ -126,7 +136,7 @@ def game_files(wt):
     body[:16] = bytes(a ^ b for a, b in zip(body[:16], K1))
     end = len(body) & ~3
     body[end - 16:end] = bytes(a ^ b for a, b in zip(body[end - 16:end], K2))
-    data = zstandard.ZstdDecompressor().decompressobj().decompress(bytes(body))
+    data = unzstd(bytes(body))
     names_off, count = struct.unpack_from("<II", data, 0)
     names = set()
     for i in range(count):

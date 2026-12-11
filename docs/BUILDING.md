@@ -4,18 +4,16 @@ Most people only need the release zip. This page is for running or changing the 
 
 ## Run from source
 
-1. Install [Python 3](https://www.python.org/downloads/) (the releases are built with 3.14) and the two
-   libraries the tool uses:
-
-   ```
-   py -3 -m pip install pillow zstandard
-   ```
+1. Install [Python 3](https://www.python.org/downloads/) with the installer's default options (the
+   program is developed on 3.14).
 
 2. Clone or download this repository into a folder that sits next to your `Ask3lad Test Drive 3.0`
    folder.
-3. Start it:
+3. Double-click `Start Map Writer.bat`. The first time, it installs the one or two libraries the program
+   needs (Pillow, and on Python older than 3.14 also zstandard), then starts it. By hand, that is:
 
    ```
+   py -3 -m pip install pillow zstandard
    py -3 map_writer.py
    ```
 
@@ -32,17 +30,11 @@ Most people only need the release zip. This page is for running or changing the 
 
 ## Build the EXE
 
-The EXE is a PyInstaller one-file build:
+Double-click `Build EXE.bat`. It installs PyInstaller and the libraries, builds `Project Thunderhead.exe`
+into this folder and tells you if a step fails and why. It needs an internet connection the first time.
 
-```
-py -3 -m pip install pyinstaller pillow zstandard
-py -3 -m PyInstaller --noconfirm --onefile --windowed --name "Project Thunderhead" ^
-  --icon data\app.ico --collect-all zstandard --paths data ^
-  --hidden-import loadout_fixer --hidden-import air_battle --hidden-import damage ^
-  --hidden-import ground_battle --hidden-import skins map_writer.py
-```
-
-Keep the finished EXE next to the `data` folder.
+Keep the finished EXE next to the `data` folder. A freshly built EXE is unsigned, so an antivirus program
+may stop it; add an exception for the folder if nothing happens when you start it.
 
 ## After a War Thunder update
 
