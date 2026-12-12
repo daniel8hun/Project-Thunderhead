@@ -1,8 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/NDX_Map_Writer_Jet_Logo_white.png">
-    <img src="docs/images/NDX_Map_Writer_Jet_Logo.png" alt="NDX Map Writer" width="600">
-  </picture>
+  <img src="docs/images/NDX_Map_Writer_Jet_Logo.png#gh-light-mode-only" alt="NDX Map Writer" width="600">
+  <img src="docs/images/NDX_Map_Writer_Jet_Logo_white.png#gh-dark-mode-only" alt="NDX Map Writer" width="600">
 </p>
 
 # Project Thunderhead (NDX Map Writer)
