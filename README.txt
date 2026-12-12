@@ -201,9 +201,9 @@ GOOD TO KNOW
 - Big air maps only have coarse terrain data: tanks start a bit high there and drop onto the ground.
 - One mission per mission type + map: creating it again replaces the previous one.
 - Ask3lad's own files are never changed. "Delete my Map Writer missions" removes only files this tool made.
-- Needs Python 3 from python.org.
-- Want an .exe? Double-click "Build EXE.bat" once: it makes "NDX Map Writer.exe" in this folder
-  (keep it next to the mapdata*.pack files). After that Python isn't needed to run it.
+- Building the program needs Python 3.14 from python.org (steps in "INSTALL - read me first.txt").
+- Double-click "Build EXE.bat" once: it makes "Project Thunderhead.exe" in this folder (keep it next to the
+  "data" folder). After that Python isn't needed to run it.
 
 ADDITIONAL VEHICLE CUSTOMIZATION TAB
 ------------------------------------

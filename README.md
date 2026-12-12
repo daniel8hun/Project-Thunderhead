@@ -32,18 +32,29 @@ It is for solo, offline play only and has no online functionality.
 - **[Ask3lad Test Drive 3.0](https://github.com/ask3lad/wt-testdrive3)**, installed and run at least
   once. This tool builds on the test drive missions and vehicle files that app writes, so it cannot work
   without it.
-
-No Python is needed for the packaged release.
+- **[Python 3.14](https://www.python.org/downloads/windows/)**, to build the program once (see Download
+  below). The finished EXE runs without it.
 
 ## Download
 
-There is no public release yet; this repository is private for now. A release would be a zip on the
-[Releases page](https://github.com/daniel8hun/Project-Thunderhead/releases) with the ready-to-run
-program.
+There is no ready-made release yet, so you build the program yourself from this repository. It takes a
+few minutes.
+
+1. Install **Python 3.14** from [python.org](https://www.python.org/downloads/windows/): pick the
+   *Windows installer (64-bit)* of the newest 3.14 version and install it with the default options,
+   ticking **Add python.exe to PATH**. The tool is developed and tested on 3.14; Python 3.15 should work
+   too, but it hasn't been tested yet.
+2. On this page, click **Code > Download ZIP** and unzip it into the folder that holds your
+   `Ask3lad Test Drive 3.0` folder, so the two sit side by side.
+3. In the unzipped folder, double-click `Build EXE.bat`. The first time, it downloads the build tools
+   (PyInstaller and Pillow, plus zstandard on Python older than 3.14), so it needs an internet
+   connection. When it says *Done*, `Project Thunderhead.exe` is in the folder.
+4. Keep the EXE next to the `data` folder.
 
 ## Quick start
 
-1. Unzip the release next to your `Ask3lad Test Drive 3.0` folder, so the two folders sit side by side.
+1. Build the program as described under Download, in a folder next to your `Ask3lad Test Drive 3.0`
+   folder.
 2. In Ask3lad Test Drive, pick a vehicle and press **Apply** for Ground, Air or Naval.
 3. Start `Project Thunderhead.exe`, open **Map Writer**, pick a map, click where you want to spawn and
    press **Create mission**.
@@ -92,8 +103,8 @@ EXE.
 
 ## Status
 
-Tested with War Thunder 2.61. After a game update some vehicle data can be out of date until a new
-release; the tool tells you when its data is older than your game.
+Tested with War Thunder 2.61. After a game update some vehicle data can be out of date until this
+repository is updated; the tool tells you when its data is older than your game.
 
 ## Licence
 

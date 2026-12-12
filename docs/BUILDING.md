@@ -1,11 +1,12 @@
 # Running from source and building
 
-Most people only need the release zip. This page is for running or changing the code.
+To install the tool, follow [INSTALL.md](INSTALL.md). This page is for running the code without building
+the EXE, or for changing it.
 
 ## Run from source
 
-1. Install [Python 3](https://www.python.org/downloads/) with the installer's default options (the
-   program is developed on 3.14).
+1. Install [Python 3.14](https://www.python.org/downloads/windows/) with the installer's default options
+   (the program is developed and tested on 3.14).
 
 2. Clone or download this repository into a folder that sits next to your `Ask3lad Test Drive 3.0`
    folder.

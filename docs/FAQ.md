@@ -16,8 +16,8 @@ Each copy of the tool keeps its own settings, so two copies working on the same 
 each other's changes to your test drive vehicles. The game folder therefore remembers which copy looks
 after it. If you start a different copy (a new download in another folder, for example), it asks before
 it takes over. Answer **Yes** to use the new copy from now on, and stop using the old one on this game;
-answer **No** to close it and change nothing. Updating by unzipping over the old folder does not trigger
-this, and a copy whose folder has been deleted is ignored.
+answer **No** to close it and change nothing. Updating by copying the new files over the old folder does
+not trigger this, and a copy whose folder has been deleted is ignored.
 
 **The tool says it can't find the vehicle database.**
 Put its folder next to the `Ask3lad Test Drive 3.0` folder (not inside it). If Ask3lad's app is installed
@@ -52,8 +52,8 @@ The support aircraft has a camo picked, and one of two things happened:
 To get rid of it entirely, set the support aircraft camo to "no override" and press Apply.
 
 **The shell card on the Ammo page shows numbers but no clip.**
-The clips are in `data\shell_anims`. If that folder is missing, copy it from the release zip. A few
-shells have no entry in the test drive app's database; their card says so.
+The clips are in `data\shell_anims`. If that folder is missing, download the repository again and
+copy it from there. A few shells have no entry in the test drive app's database; their card says so.
 
 **The shell icons don't show.**
 The overlay needs the tool left open and the game in fullscreen-window mode. Press **Place it** once to
@@ -65,8 +65,8 @@ War Thunder's ground AI has limits. The tool gives tanks road routes and frees o
 but it cannot make them drive like players.
 
 **The tool warns that its data is older than my game.**
-A game update added or changed vehicles. Existing missions keep working; wait for a new release for the
-new vehicles.
+A game update added or changed vehicles. Existing missions keep working; wait for an update of this
+repository for the new vehicles.
 
 **How do I undo everything?**
 See [Uninstalling](INSTALL.md#uninstalling).

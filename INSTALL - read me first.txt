@@ -7,21 +7,27 @@ WHAT YOU NEED
 - Windows 10 or 11 and War Thunder (Steam or Gaijin launcher).
 - Ask3lad Test Drive 3.0, installed and run at least once (Project Thunderhead builds on the test drive
   missions it puts in War Thunder\UserMissions\Ask3lad). Download: https://github.com/ask3lad/wt-testdrive3
-- No Python needed: "Project Thunderhead.exe" is ready to run.
+- Python 3.14 from python.org, to build "Project Thunderhead.exe" once (see INSTALL), and an internet
+  connection for that first build. The finished EXE runs without Python.
 
 
 INSTALL
-1. Unzip the whole folder into the same folder that holds your "Ask3lad Test Drive 3.0" folder, so the two
+There is no ready-made release yet, so you build the program once from these files.
+1. Install Python 3.14: https://www.python.org/downloads/windows/ - pick the "Windows installer (64-bit)" of
+   the newest 3.14 version, keep the default options and tick "Add python.exe to PATH". (Developed and
+   tested on 3.14; Python 3.15 should work too, but it hasn't been tested yet.)
+2. Put this whole folder into the same folder that holds your "Ask3lad Test Drive 3.0" folder, so the two
    sit side by side (for example both on your Desktop). Project Thunderhead reads Ask3lad's vehicle database
-   from there - anywhere else and it says it can't find it.
-   Not inside Program Files, and keep the "data" folder next to the EXE.
-2. Double-click "Project Thunderhead.exe".
-   Windows SmartScreen may say "Windows protected your PC" (the EXE isn't signed):
-   click "More info" > "Run anyway".
+   from there. If Ask3lad's app is somewhere else, use the "Find Ask3lad's App..." button on the
+   Support Loadout page and pick its folder once. Don't put it inside Program Files.
+3. Double-click "Build EXE.bat". The first time, it downloads the build tools, then makes
+   "Project Thunderhead.exe" in this folder. If Windows warns before running the .bat file, click
+   "More info" > "Run anyway".
+4. Double-click "Project Thunderhead.exe". Keep the "data" folder next to it.
    If nothing happens at all, your antivirus (Avast, for example) has probably stopped the EXE because it
    has not seen it before: add an exception for this folder in the antivirus. If the program itself fails,
    it writes the reason to "crash log.txt" next to the EXE.
-3. At the top, check the War Thunder folder. It's found by itself for the usual Steam and Gaijin installs;
+5. At the top, check the War Thunder folder. It's found by itself for the usual Steam and Gaijin installs;
    if not, browse to your War Thunder folder (the one that has the "UserMissions" folder in it).
 
 
@@ -43,8 +49,8 @@ STAYING ON THE SAFE SIDE
 
 
 UPDATING TO A NEWER VERSION
-Unzip the new release over the old folder and say Yes to replacing files. Your settings
-(mapwriter_settings.json, loadout_fixer_settings.json) and your missions are kept.
+Copy the new files over the old folder, say Yes to replacing files, and run "Build EXE.bat" again.
+Your settings (mapwriter_settings.json, loadout_fixer_settings.json) and your missions are kept.
 
 
 UNINSTALL
@@ -53,7 +59,7 @@ too if you want them gone. Ask3lad's own files are never changed.
 
 
 KNOWN ISSUES
-- After a War Thunder update, some data tables can be out of date until a new release is out
+- After a War Thunder update, some data tables can be out of date until a newer version is out
   (the Loadout Fixer warns you when that happens).
 - AI helicopters in Ground Battle aren't supported (the game's AI can't fly them properly).
 - The looping plane-crash sound is a War Thunder bug, not something this tool causes.
