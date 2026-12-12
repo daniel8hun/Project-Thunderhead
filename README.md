@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/NDX_Map_Writer_Jet_Logo_white.png">
+    <img src="docs/images/NDX_Map_Writer_Jet_Logo.png" alt="NDX Map Writer" width="600">
+  </picture>
+</p>
+
 # Project Thunderhead (NDX Map Writer)
 
 An add-on for [Ask3lad Test Drive 3.0](https://github.com/ask3lad/wt-testdrive3) that builds
