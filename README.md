@@ -42,17 +42,15 @@ It is for solo, offline play only and has no online functionality.
 
 ## Download
 
-Releases are source only: there is no installer and no ready-made EXE, so you build the program yourself
-from the files. It takes a few minutes.
+There is no installer and no ready-made EXE: you build the program yourself from this repository. It
+takes a few minutes, and the files you download are always the latest version.
 
 1. Install **Python 3.14** from [python.org](https://www.python.org/downloads/windows/): pick the
    *Windows installer (64-bit)* of the newest 3.14 version and install it with the default options,
    ticking **Add python.exe to PATH**. The tool is developed and tested on 3.14; Python 3.15 should work
    too, but it hasn't been tested yet.
-2. Get the files: on the [Releases](https://github.com/daniel8hun/Project-Thunderhead/releases) page,
-   download **Source code (zip)** of the newest release, or click **Code > Download ZIP** on this page
-   for the very latest files. Unzip it into the folder that holds your `Ask3lad Test Drive 3.0` folder,
-   so the two sit side by side.
+2. On this page, click **Code > Download ZIP** and unzip it into the folder that holds your
+   `Ask3lad Test Drive 3.0` folder, so the two sit side by side.
 3. In the unzipped folder, double-click `Build EXE.bat`. The first time, it downloads the build tools
    (PyInstaller and Pillow, plus zstandard on Python older than 3.14), so it needs an internet
    connection. When it says *Done*, `Project Thunderhead.exe` is in the folder.

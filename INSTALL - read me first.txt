@@ -12,7 +12,7 @@ WHAT YOU NEED
 
 
 INSTALL
-Releases are source only (no installer, no ready-made EXE), so you build the program once from these files.
+There is no installer and no ready-made EXE, so you build the program once from these files.
 1. Install Python 3.14: https://www.python.org/downloads/windows/ - pick the "Windows installer (64-bit)" of
    the newest 3.14 version, keep the default options and tick "Add python.exe to PATH". (Developed and
    tested on 3.14; Python 3.15 should work too, but it hasn't been tested yet.)
