@@ -530,6 +530,23 @@ def slow_motion(key, speed=0.3):
                     pace(1) + hint("Normal speed", 2) + wait(0.4) + then("MW_Slow_On"), enabled=False)]
 
 
+REPAIR_TIME = 7  # seconds a "realistic" repair takes
+
+
+def repair_key(key, delay=0):
+    """Your repair button (Ground Battle since Nov; 15 Dec: here, for Air Battle too): a full repair and rearm on a
+    radio-message key, then 60 s cooldown - the trigger can't fire again while its own waits run. delay: the repair
+    only happens that many seconds after the press ("Repairing..." meanwhile) - Ground Battle's realistic repair."""
+    ctl = "ID_VOICE_MESSAGE_%d" % key
+    fix = ('      unitRestore{\n        target_marking:i=0\n        ressurectIfDead:b=no\n'
+           '        fullRestore:b=yes\n        target:t="You"\n        ammoRestore:b=yes\n      }\n')
+    return [trigger("MW_Repair_Key_On", INIT, "",
+                    f'      playerControls{{\n        setStatus:t="enable"\n        control:t="{ctl}"\n      }}\n'),
+            trigger("MW_Repair_Key", every(0.1), f'      playerShortcutPressed{{\n        control:t="{ctl}"\n      }}\n',
+                    (hint("Repairing... (%d s)" % delay, delay) + wait(delay) if delay else "") + fix +
+                    hint("Repaired - next repair in 60 s", 3) + wait(60) + hint("Repair ready", 3), repeat=True)]
+
+
 def attack(objects, targets, player=False):
     """Order: these units attack those (the game's own pattern: object(s) + several targets, random pick)."""
     if not objects or not targets:
@@ -918,6 +935,9 @@ def build_battle(wt, dst, spot, cfg, mw):
     slow = int(cfg.get("slow_key", 7))
     if slow and slow not in damage_keys(wt, mw):  # a Damage key on the same radio message wins
         ours += slow_motion(slow)
+    fix = int(cfg.get("repair_key", 0))  # 15 Dec: Ground Battle's repair key, here too (off unless picked)
+    if fix and fix != slow and fix not in damage_keys(wt, mw):
+        ours += repair_key(fix)
     ours, logkey = crumbs(ours, AIR_LOG)  # 9 Dec: flight recorder breadcrumbs
     text = text[:s] + "triggers{\n" + head + "".join(keep) + "".join(ours) + "}\n" + text[e:]
     # the counters for 'fight to the end'; always the flight recorder's variables (9 Dec)
@@ -1059,6 +1079,10 @@ def build_tab(parent, wt, get_map, get_sky, mw):
     slot = ui.row(p, "Slow motion key", "Press again for normal speed. 0 = off. Not one of your Damage keys")
     ttk.Label(slot, text="Radio message", style=ui.on_card()).pack(side="left", padx=(0, 4))
     ttk.Spinbox(slot, from_=0, to=8, textvariable=slow_key, width=3).pack(side="left")
+    repair_key_v = tk.IntVar(value=v("repair_key", 0))
+    slot = ui.row(p, "Repair key", "Full repair and rearm, then 60 s cooldown. 0 = off. Not one of your Damage keys")
+    ttk.Label(slot, text="Radio message", style=ui.on_card()).pack(side="left", padx=(0, 4))
+    ttk.Spinbox(slot, from_=0, to=8, textvariable=repair_key_v, width=3).pack(side="left")
 
     go = ttk.Button(bar, text="Create air battle")
     go.pack(side="left")
@@ -1175,13 +1199,17 @@ def build_tab(parent, wt, get_map, get_sky, mw):
                    "respawn": respawn.get(), "waves": waves.get(), "minutes": max(0, int(minutes.get())),
                    "attackers": attackers.get(), "bombers": bombers.get(), "ground": ground.get(),
                    "slow_key": max(0, min(8, int(slow_key.get()))), "match": match_cb.current(),
+                   "repair_key": max(0, min(8, int(repair_key_v.get()))),
                    "br": BR_STEPS[br_cb.current() - 1] if br_cb.current() > 0 else None, "fair": fair_v.get(),
                    "lineup": max(1, min(5, int(line.get()))), "runway": runway_v.get()}
         except (ValueError, tk.TclError):
-            say("Team sizes, lineup, minutes and the slow motion key must be numbers."); return
-        if cfg["slow_key"] in damage_keys(wt.get(), mw):
-            say("Radio message %d is one of your Damage keys for this aircraft - pick another slow motion key "
-                "(or 0 = off)." % cfg["slow_key"]); return
+            say("Team sizes, lineup, minutes and the keys must be numbers."); return
+        for key_, what_ in (("slow_key", "slow motion"), ("repair_key", "repair")):
+            if cfg[key_] and cfg[key_] in damage_keys(wt.get(), mw):
+                say("Radio message %d is one of your Damage keys for this aircraft - pick another %s key "
+                    "(or 0 = off)." % (cfg[key_], what_)); return
+        if cfg["slow_key"] and cfg["slow_key"] == cfg["repair_key"]:
+            say("The repair key and the slow motion key need different radio messages (or 0 for one of them)."); return
         my_n = [n for n, _ in NATIONS if mine_v[n].get()]
         en_n = [n for n, _ in NATIONS if theirs_v[n].get()]
         if custom.get():
@@ -1194,11 +1222,26 @@ def build_tab(parent, wt, get_map, get_sky, mw):
         if spot is None:
             t = mw.terrain(dst)
             spot = ((t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2, 0.0)
+        # 15 Dec (Dani): built in the background with a turning circle on the preview, like Ground Battle
+        import applog
+        folder = wt.get()
+        applog.log("Air Battle build: map %s, spot %s, settings %s" % (dst, spot, json.dumps(cfg, default=str)))
+        go.configure(state="disabled")
+        say("Creating the battle...")
         try:
-            out, label, a, e, note = build_battle(wt.get(), dst, spot, cfg, mw)
-            preview()
+            out, label, a, e, note = ui.busy_run(parent, [cv], lambda: build_battle(folder, dst, spot, cfg, mw))
+        except tk.TclError:
+            return  # the program was closed meanwhile
         except Exception as ex:
+            applog.error("Air Battle build (%s)" % dst)
             say("Nothing written: %s" % ex); return
+        finally:
+            try:
+                go.configure(state="normal")
+            except tk.TclError:
+                pass
+        preview()
+        applog.log("Air Battle build: done -> %s" % out)
         say("Saved: %s\n%s%s\n\nYour team: %s\n\nEnemies: %s\n\n"
             'In game: Single missions > User missions > "Map Writer - Air Battle (%s)"\n'
             "Each Create picks a new random mix of aircraft." % (out, label, note, a, e, mw.MAPS[dst]["label"]))

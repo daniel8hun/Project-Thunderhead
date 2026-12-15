@@ -48,6 +48,17 @@ _crash_log()
 # data files (map packs, tab modules, .json tables) may sit next to the app or in a "data" subfolder
 DATA_DIRS = [d for d in (HERE, os.path.join(HERE, "data")) if os.path.isdir(d)]
 sys.path.insert(0, DATA_DIRS[-1])
+
+
+def _note_error(what):
+    """The error being handled goes into "app log.txt" (data\\applog.py) with its traceback."""
+    try:
+        import applog
+        applog.error(what)
+    except Exception:
+        pass
+
+
 # terrain of every map + map list, split over mapdata1.pack / mapdata2.pack
 PACKS = [zipfile.ZipFile(os.path.join(d, f)) for d in DATA_DIRS for f in sorted(os.listdir(d))
          if f.startswith("mapdata") and f.endswith(".pack")]
@@ -1078,6 +1089,7 @@ def sync_missions(wt, force=False, settle=1.5, no_nuke=None):
                                      st.get("env"), st.get("weather"), st.get("respawns"))
             rebuilt.append((m, d, f, moved, bad))
         except Exception as e:  # keep going with the others
+            _note_error("sync: rebuilding a mission")
             problems.append("%s (%s): %s" % (m, MAPS[d]["label"], e))
     return rebuilt, problems
 
@@ -1253,6 +1265,7 @@ def gui():
                              lambda: {"env": TIMES[time_cb.current()][1], "weather": WEATHERS[wx_cb.current()][1]},
                              sys.modules[__name__])
     except Exception as e:
+        _note_error("Air Battle page")
         err = ttk.Frame(tabs); tabs.add(err, text="  Air Battle  ")
         ttk.Label(err, text=f"Air Battle couldn't start: {e}\n\nKeep air_battle.py and battle.json next to the Map Writer.",
                   justify="left").pack(padx=12, pady=12, anchor="w")
@@ -1278,6 +1291,7 @@ def gui():
                                 lambda: {"env": TIMES[time_cb.current()][1], "weather": WEATHERS[wx_cb.current()][1]},
                                 sys.modules[__name__], select_map)
     except Exception as e:
+        _note_error("Ground Battle page")
         err = ttk.Frame(tabs); tabs.add(err, text="  Ground Battle  ")
         ttk.Label(err, text=f"Ground Battle couldn't start: {e}\n\nKeep ground_battle.py, air_battle.py and battle.json "
                   "next to the Map Writer (or in data).", justify="left").pack(padx=12, pady=12, anchor="w")
@@ -1287,6 +1301,7 @@ def gui():
         damage.build_tab(dmg_tab, wt, sys.modules[__name__],
                          lambda: len(sync_missions(wt.get(), True, no_nuke=no_nuke.get())[0]))
     except Exception as e:
+        _note_error("Damage page")
         err = ttk.Frame(tabs); tabs.add(err, text="  Damage  ")
         ttk.Label(err, text=f"Damage tab couldn't start: {e}\n\nKeep damage.py next to the Map Writer (or in data).",
                   justify="left").pack(padx=12, pady=12, anchor="w")
@@ -1295,6 +1310,7 @@ def gui():
         sk_tab = ttk.Frame(tabs); tabs.add(sk_tab, text="  Additional Vehicle Customization  ")
         skins.build_tab(sk_tab, wt, sys.modules[__name__])
     except Exception as e:
+        _note_error("Customization page")
         err = ttk.Frame(tabs); tabs.add(err, text="  Additional Vehicle Customization  ")
         ttk.Label(err, text=f"Vehicle Customization tab couldn't start: {e}\n\nKeep skins.py and battle.json next to the Map Writer "
                   "(or in data).", justify="left").pack(padx=12, pady=12, anchor="w")
@@ -1316,6 +1332,7 @@ def gui():
         fix_tab = ttk.Frame(tabs); tabs.add(fix_tab, text="  Loadout Fixer  ")
         loadout_fixer.build_tab(fix_tab, wt)
     except Exception as e:  # missing file or zstandard: the Map Writer still works
+        _note_error("Loadout Fixer page")
         err = ttk.Frame(tabs); tabs.add(err, text="  Loadout Fixer  ")
         ttk.Label(err, text=f"Loadout Fixer couldn't start: {e}\n\nKeep loadout_fixer.py and views.json next to the "
                   "Map Writer, and run Start Map Writer.bat once (it installs zstandard).", justify="left").pack(padx=12, pady=12, anchor="w")
@@ -1666,6 +1683,7 @@ def gui():
             try:
                 res, err = work(), None
             except Exception as e:  # shown in the window
+                _note_error("Map Writer: a job")
                 res, err = None, e
             def finish():
                 S["busy"] = False; go.config(state="normal")
@@ -1680,6 +1698,7 @@ def gui():
         try:
             S["places"] = load_mission(wt.get(), mission.get())[1]
         except Exception as e:
+            _note_error("reading the mission")
             S["places"] = None; info.set(str(e))
 
     def pick_map(*_):
@@ -1938,12 +1957,14 @@ def gui():
             import skins
             put_back = skins.check_reset(wt.get(), sys.modules[__name__])
         except Exception as e:
+            _note_error("Customization reset check")
             extra_problems = ["Customization reset check failed: %s" % e]
         rebuilt, problems = sync_missions(wt.get(), force, no_nuke=no_nuke.get())
         problems += extra_problems
         try:
             fixed = enforce_nuke(wt.get(), no_nuke.get())
         except Exception as e:
+            _note_error("nuke setting")
             fixed = 0
             problems.append(str(e))
         if fixed:
@@ -1981,6 +2002,7 @@ def gui():
             info.set("Nuke event %s in %d Map Writer mission(s)." % ("turned OFF" if no_nuke.get() else "turned back ON", n)
                      if n else "Nuke event setting saved: %s for all Map Writer Air missions." % ("OFF" if no_nuke.get() else "ON"))
         except Exception as e:
+            _note_error("nuke switch")
             info.set("Error: %s" % e)
 
     def auto_sync():

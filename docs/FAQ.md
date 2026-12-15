@@ -11,6 +11,10 @@ have not seen before, without a clear message. Check the antivirus's history or 
 exception for the `Project Thunderhead` folder. If the program itself fails, it writes the reason to
 `crash log.txt` next to the EXE; attach that file to a bug report.
 
+**Something went wrong while I was using the tool. What do I send?**
+`app log.txt` next to the EXE. It lists every start, every mission the tool created and every error with
+its details. Attach it to your bug report.
+
 **It says another copy of the tool already looks after my War Thunder folder.**
 Each copy of the tool keeps its own settings, so two copies working on the same game would overwrite
 each other's changes to your test drive vehicles. The game folder therefore remembers which copy looks
@@ -61,8 +65,9 @@ line the boxes up with the game's ammo boxes. If they don't line up at your reso
 **Fine tuning** (spacing, picture size, picture position) on the same page.
 
 **AI tanks get stuck or take odd routes.**
-War Thunder's ground AI has limits. The tool gives tanks road routes and frees ones that stay stuck,
-but it cannot make them drive like players.
+War Thunder's ground AI has limits. The tool plans routes for the tanks and frees ones that stay stuck,
+but it cannot make them drive like players. In point capture they can still drive through water on some
+maps.
 
 **The tool warns that its data is older than my game.**
 A game update added or changed vehicles. Existing missions keep working; wait for an update of this

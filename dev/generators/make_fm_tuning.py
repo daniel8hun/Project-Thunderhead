@@ -13,6 +13,7 @@ import json, os, re, sys
 KEEP = {"ThrustMax", "EmptyMass", "CritOverload", "VNE", "MNE", "CockpitOpenedDoorBreakSpeed",
         "GearDestructionIndSpeed", "FlapsDestructionIndSpeedP0", "FlapsDestructionIndSpeedP1", "Type", "AfterburnerBoost",
         "AoaLimits", "UseAoAGLimits", "hasThrustVectoringMode", "HasThrustVecMainControlsMode"}
+# 15 Dec: + "fuel" {MaxFuelMass<N>: kg} and "tanks" {tank<N>_capacity: kg} (Mass and Mass/Parts) for Fuel Load
 TVC = ("AileronsToThrust", "ElevatorToThrust", "ReverseToThrust", "RudderToThrust", "AileronsToThrustDeflection",
        "ElevatorToThrustDeflection", "RudderToThrustDeflection")  # + 0/1 tables of the Deflection ones and RudderToThrust
 TVC_BLOCKS = ("NozzleAnglesRanges", "NozzleAnglesAxesWeights")
@@ -33,7 +34,7 @@ def values(text):
                 st.pop()
             continue
         m = re.match(r'"?([\w]+)"?\s*:\s*(\w+)\s*=\s*(.*)$', s)
-        if m and (m.group(1) in KEEP or m.group(1).startswith("ThrustMax") or m.group(1).rstrip("01") in TVC or "/NozzleAngles" in "/".join(st)):
+        if m and (m.group(1) in KEEP or m.group(1).startswith(("ThrustMax", "MaxFuelMass")) or re.match(r"tank\d+_capacity$", m.group(1)) or m.group(1).rstrip("01") in TVC or "/NozzleAngles" in "/".join(st)):
             out.append(("/".join(st), m.group(1), m.group(2), m.group(3).strip()))
     return out
 
@@ -59,6 +60,12 @@ def main():
                 e["boost"][path] = float(val)
             elif path == "Mass" and k in ("EmptyMass", "GearDestructionIndSpeed"):
                 e[k] = float(val)
+            elif path == "Mass" and re.match(r"MaxFuelMass\d+$", k):
+                e.setdefault("fuel", {})[k] = float(val)
+            elif path == "Mass/Parts" and re.match(r"tank\d+_capacity$", k):
+                # (in game 15 Dec: MaxFuelMass0 alone changed nothing on the MiG-29 - with SeparateFuelTanks the
+                # tanks in Parts{} are what counts)
+                e.setdefault("tanks", {})[k] = float(val)
             elif path == "Mass" and k.startswith("FlapsDestructionIndSpeedP"):
                 e[k] = [float(x) for x in val.split(",")]
             elif path == "" and k == "CockpitOpenedDoorBreakSpeed":

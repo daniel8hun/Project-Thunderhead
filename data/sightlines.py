@@ -1,8 +1,9 @@
 """Sightlines for Ground Battle: what each side can see of the battle area, from the map's heights.
 
 Phase 2, step 1 (17 Nov): analysis + a picture to check it; nothing in the missions uses it yet.
-- height grid: the battle area on a CELL m grid, towns (the map picture's built-up mask) raised TOWN m -
-  the height data is bare ground, so towns would not block sight otherwise (forests still don't)
+- height grid: the battle area on a CELL m grid, raised by the tallest building, wall or tree in each cell where
+  the level places objects (13 Dec: ground_battle.Layout.top_near, the obstacle layer); elsewhere towns (the map
+  picture's built-up mask) raised TOWN m - the height data is bare ground
 - exposure: viewshed sweeps from the enemy's threat points (their spawns, routes, the zones) - how many of
   them see a tank's hull (HULL m) at each cell; widely seen open ground = a killing zone
 - hull-down spots: on your own half, spots where the threats see a tank's turret (TURRET m) but not its hull
@@ -48,12 +49,17 @@ class Sight:
                 x = self.x0 + (i + 0.5) * CELL
                 g = lay.t.height(x, z)
                 self.valid.append(g is not None)
-                solid = lay.built(x, z)
-                if bld and not solid:
-                    px, bx = bld[0], bld[1]
-                    u, v = int((x - bx[0]) / (bx[2] - bx[0]) * bld[2][0]), int((bx[3] - z) / (bx[3] - bx[1]) * bld[2][1])
-                    solid = 0 <= u < bld[2][0] and 0 <= v < bld[2][1] and px[u, v] > 0
-                h.append((g if g is not None else 0.0) + (TOWN if solid else 0.0))
+                # 13 Dec: the real buildings, walls and trees where the level places objects (their heights);
+                # elsewhere the picture's guess, raised TOWN m
+                tall = lay.top_near(x, z, CELL / 2) if hasattr(lay, "top_near") else None
+                if tall is None:
+                    solid = lay.built(x, z)
+                    if bld and not solid:
+                        px, bx = bld[0], bld[1]
+                        u, v = int((x - bx[0]) / (bx[2] - bx[0]) * bld[2][0]), int((bx[3] - z) / (bx[3] - bx[1]) * bld[2][1])
+                        solid = 0 <= u < bld[2][0] and 0 <= v < bld[2][1] and px[u, v] > 0
+                    tall = TOWN if solid else 0.0
+                h.append((g if g is not None else 0.0) + tall)
         self.h = h
 
     def cell(self, x, z):

@@ -56,6 +56,13 @@ STEPS (Claude: stage this folder + the game archives into the workspace, run the
      make_designation.py G V D/designation.json                 Support tab: can a plane aim a guided weapon
      make_belts.py       G V D/belts.json                       Fixer: gun belt names per gun file
      make_fm_tuning.py   G V D/fm_tuning.json                   Support Tuning: flight models
+     make_shell_edit.py  ax/gamedata/weapons D                  Ammo page: the changeable values of every ground gun's
+                                                                own shells (D/shell_edit.pack). Needs D/shell_edit.py.
+     make_navmesh.py     <game>/levels D/mapdata6.pack          Ground Battle: each Ground map's navigation mesh.
+     make_obstacles.py   <objects csv folder> tools/level_tools/model_sizes.tsv D/mapdata7.pack
+                                                                Ground Battle: buildings, walls, trees per map. The csv
+                                                                files and the size table come from tools\level_tools
+                                                                (see its README).
      make_sensor_tuning.py G V D/sensor_tuning.json             Support Tuning: radars
      make_weapon_tuning.py G V D/weapon_tuning.json             Support Tuning: missiles / bombs
      make_ground_weapons.py G V "<Ask3lad>\database\ground.json" D/ground_weapons.json L/units_weaponry.csv

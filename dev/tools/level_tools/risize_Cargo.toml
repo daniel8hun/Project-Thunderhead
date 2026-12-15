@@ -1,0 +1,9 @@
+[package]
+name = "risize"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+wt-unpack = "=0.5.1"
+wt-formats = "=0.1.1"
+anyhow = "1"

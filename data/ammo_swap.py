@@ -1,4 +1,5 @@
 """Any shell in your ground vehicle's main gun (Customization > Ammo, 6 Dec 2026, Dani).
+15 Dec: custom shell values (shell_edit.py) and the tank's OTHER weapons - see patch_tank.
 
 How the game does ammo (checked 6 Dec): every shell type is a game-wide "modification" (char.vromfs
 config/modifications.blk - can't be changed) pointing at a block of the same name in the gun's weapon file; the
@@ -13,7 +14,9 @@ Tested on a T-90M: M829A3 (120 mm) and 3OF45 (152 mm, impact / radio fuze switch
 A game name can only hold one shell per gun: a shell whose name your gun already has can't come in from another gun.
 Our lines end with  // NDX-ammo ; a changed line is kept as //NDX-ammo-was <original>.
 Remembered per vehicle in mapwriter_settings.json "tank_ammo": {vehicle: {"slots": [key|None]*4, "n": [int|None]*4,
-"cap": int|None}}. Data: data/shells.json + shells.pack from dev/generators/make_shells.py."""
+"cap": int|None, "edit": {shell: {field: value}}, "belt": {gun: ammo name}}}. "belt" = the one kind of ammo
+another weapon carries (15 Dec). "edit" = custom shell values (15 Dec, shell_edit.py): shell = a
+slot's content (your gun's own shell by its game name, "" = the stock shell, or a shell key from shells.json). Data: data/shells.json + shells.pack from dev/generators/make_shells.py."""
 import glob, json, os, re, zlib
 import tkinter as tk
 from tkinter import ttk
@@ -25,7 +28,7 @@ ASK_GUN = os.path.join("content", "pkg_local", "gameData", "weapons", "ask3lad",
 WRAP = "gameData/Weapons/ndx_tankweapons/ndx_ammo_main.blk"
 MARK, WAS = "  // NDX-ammo", "//NDX-ammo-was "
 ORANGE, DIM = "#f59e0b", "#8d9099"
-TABS = [("Same calibre", "cal"), ("Tank & artillery guns", "gun"), ("Autocannons & MGs", "belt"), ("Ship guns", "naval")]
+TABS = [("Same calibre", "cal"), ("Tank & artillery", "gun"), ("Autocannons & MGs", "belt"), ("Ship guns", "naval")]
 _d, _pack = {}, {}
 
 
@@ -193,9 +196,9 @@ def slot_order(lines, order):
 
 
 def loaded(wt, cfg):
-    """Rounds in all 4 slots: yours, else his - the gun is made to hold at least that many."""
+    """Rounds in each of the 4 slots: yours, else his."""
     counts = mission_slots(wt)[1]
-    return sum(n if n is not None else counts[i] for i, n in enumerate((cfg.get("n") or [None] * 4)[:4]))
+    return [n if n is not None else counts[i] for i, n in enumerate((cfg.get("n") or [None] * 4)[:4])]
 
 
 def cfg_for(wt, mw):
@@ -203,55 +206,107 @@ def cfg_for(wt, mw):
     return v, mw.load_app_settings().get("tank_ammo", {}).get(v) if v != GROUND else None
 
 
-def patch_tank(wt, text, cfg, write_file, need=0, order=()):
-    """Tank text (without our lines) + your shells -> new text."""
+def belt_text(name):
+    """The bullets of a gun's own ammo by its game name (the same ammo from whichever gun we packed it), or None."""
+    s = data()["shells"].get(name) or next((x for x in data()["shells"].values() if x["mod"] == name), None)
+    return block_text(s["h"]) if s else None
+
+
+def other_guns(lines):
+    """Your tank's other weapons whose ammo we know (15 Dec, Dani: a Bushmaster in the roof MG's place should get its
+    belts): [(Weapon number - 1 is the main gun, group, gun file stem)]. The game's own ground guns only."""
+    import shell_edit
+    ws = __import__("tank_weapons").slots(lines)[1]
+    return [(n + 1, s[3], s[4][:-4]) for n, s in enumerate(ws) if n and s[4][:-4] in data()["guns"]
+            and (data()["guns"][s[4][:-4]]["own"] or shell_edit.fields(shell_edit.own(s[4][:-4], "")))]
+
+
+def edit_key(stem, name, main):
+    """How a shell's custom values are kept: the main gun's by the slot's content, another weapon's with its gun."""
+    return name if main else "w:%s:%s" % (stem, name)
+
+
+def patch_tank(wt, text, cfg, write_file, counts=(), order=()):
+    """Tank text (without our lines) + your shells -> new text. counts / order: the 4 slots' rounds and game names.
+    The main gun: shells from other guns + your values, in our copy of it. Another weapon (15 Dec): the ONE kind of
+    ammo you picked for it becomes its stock ammo in our copy of that gun (cfg "belt": {gun: name}), with your
+    values - pointed at by an override line at the end, so the Weapons tab's own lines in the weapon list are left
+    alone. (First try, same day: its belts by name in the 4 slots - in game the roof gun kept firing its stock belt,
+    Dani; guns on the MG key have no ammo selector.)"""
+    import shell_edit
     lines = text.split("\n")
     wb, stem, extra = main_gun(wt, lines)
     if not wb:
         return text
-    if stem not in data()["guns"]:
-        return text  # not one of the game's ground guns (e.g. an aircraft gun swapped in): nothing we can do
-    own = data()["guns"][stem]["own"]
-    sh = data()["shells"]
-    picks = [sh[k] for k in (cfg.get("slots") or []) if k and k in sh]
-    foreign = [s for s in picks if s["mod"] not in own]
-    cap = max(int(cfg.get("cap") or 0), need)  # 6 Dec: over the gun's capacity the last slot got no rounds
-    for k in range(wb[0], wb[1] + 1):
+    guns, sh, edits = data()["guns"], data()["shells"], cfg.get("edit") or {}
+    known = stem in guns  # else not one of the game's ground guns (an aircraft gun swapped in): its ammo is left alone
+    own = guns[stem]["own"] if known else {}
+    counts, order = (list(counts) + [0] * 4)[:4], (list(order) + [""] * 4)[:4]
+    others, tail = other_guns(lines), []
+
+    def put_file(ref, text):  # 15 Dec: the folder may not be there yet ("No such file or directory ... .tmp")
+        dst = os.path.join(wt, "content", "pkg_local", *ref.split("/"))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        write_file(dst, text)
+    mine_ = [k for k in (cfg.get("slots") or [])[:4] if known and k and k in sh]
+    picks = [sh[k] for k in mine_]
+    foreign = [(k, sh[k]) for k in mine_ if sh[k]["mod"] not in own]
+    tuned = []  # 15 Dec: your values for the gun's own shells
+    for name, e in sorted(edits.items()):
+        if known and (name == "" or name in own):
+            tuned += shell_edit.override_lines(name, shell_edit.own(stem, name), e)
+    cap = max(int(cfg.get("cap") or 0), sum(counts))
+    for k in range(wb[0], wb[1] + 1):  # 6 Dec: over the gun's capacity the last slot got no rounds
         m = re.match(r"(\s*)bullets:i\s*=\s*(\d+)", lines[k])
         if m:
-            if cap > int(m.group(2)):
+            if known and cap > int(m.group(2)):
                 lines[k] = WAS + lines[k] + "\n" + "%sbullets:i = %d%s" % (m.group(1), cap, MARK)
             break
-    mods = __import__("tank_weapons").blocks(lines, 0, len(lines), "modifications")
+    tw = __import__("tank_weapons")
+    for num, _, gun in others:
+        belt = (cfg.get("belt") or {}).get(gun)
+        body = belt_text(belt) if belt in guns[gun]["own"] else None
+        if body:  # the gun's own stock bullets out, the picked ammo's in (with your values)
+            mine = ['"@delete-all:bullet"{}', shell_edit.text_apply(body, edits.get(edit_key(gun, belt, False)))]
+        else:
+            mine = shell_edit.override_lines("", shell_edit.own(gun, ""), edits.get(edit_key(gun, "", False)))
+        if mine:
+            ref = WRAP[:-8] + "w%d.blk" % num
+            put_file(ref, "\r\n".join(
+                ['include "#/develop/gameBase/gameData/Weapons/groundModels_weapons/%s.blk"' % gun] + mine) + "\r\n")
+            tail.append('"@override:commonWeapons" { "@override:Weapon[%d]" { "@override:blk":t = "%s" }}%s' % (num, ref, MARK))
+    mods = tw.blocks(lines, 0, len(lines), "modifications")
     if mods:
         a, b = mods[0]
         have = {l.split("{")[0].strip() for l in lines[a + 1:b] if l.startswith("\t") and not l.startswith("\t\t")}
         add = []
-        for s in picks:
-            for n in (s["req"], s["mod"]):
+        for req, mod in [(s["req"], s["mod"]) for s in picks]:
+            for n in (req, mod):
                 if n and n not in have:
                     have.add(n)
                     add += ["\t%s {%s" % (n, MARK), "\t}%s" % MARK]
         lines[b:b] = add
         lines = slot_order(lines, order)
-    if foreign:
+    if foreign or tuned:
         no_recoil = any("recoilMultiplier" in l for l in extra)
-        out = ['include "#/develop/gameBase/gameData/Weapons/groundModels_weapons/%s.blk"' % stem] + extra
+        out = ['include "#/develop/gameBase/gameData/Weapons/groundModels_weapons/%s.blk"' % stem] + extra + tuned
         done = set()
-        for s in foreign:
+        for k, s in foreign:
             if s["mod"] in done:
                 continue
             done.add(s["mod"])
-            body = block_text(s["h"])
+            body = shell_edit.text_apply(block_text(s["h"]), edits.get(k))
             if no_recoil:
                 body = re.sub(r"(?m)^(\s*)recoilMultiplier:r=.*$", r"\1recoilMultiplier:r=0.0", body)
                 if "recoilMultiplier" not in body:
                     body = body.replace("  bullet{", "  bullet{\n    recoilMultiplier:r=0.0")
             out += ["", "%s{" % s["mod"], body, "}"]
-        write_file(os.path.join(wt, "content", "pkg_local", *WRAP.split("/")), "\r\n".join(out) + "\r\n")
+        put_file(WRAP, "\r\n".join(out) + "\r\n")
+        tail.insert(0, '"@override:commonWeapons" { "@override:Weapon[1]" { "@override:blk":t = "%s"}}%s' % (WRAP, MARK))
+    if tail:
         while lines and lines[-1] == "":
             lines.pop()
-        lines += ['"@override:commonWeapons" { "@override:Weapon[1]" { "@override:blk":t = "%s"}}%s' % (WRAP, MARK), ""]
+        lines += tail + [""]
     return "\n".join(lines)
 
 
@@ -313,54 +368,68 @@ def native(lines, stem):
 def build_section(parent, wt, mw):
     """The Ammo page: your slots + your tank's own shells (left), shells from other guns (right). Returns (refresh, save).
     6 Dec (Dani): own shells only on the left, finder tabs by kind of gun, names the way the game shows them."""
-    ttk.Label(parent, justify="left", wraplength=1000, foreground=DIM, text=(
-        "Ask3lad's test drive loads 4 ammo slots. Select a slot, then pick one of your tank's own shells (left) or "
-        "any real shell from another gun (right) and put it in. If you load more than the gun holds, it's made to hold "
-        "them all. A shell keeps its own power and fuzes, and the sight adapts to it. Gun-launched missiles fire with the "
-        "main gun key. Press Apply at the bottom when done.")
-              ).pack(anchor="w", padx=12, pady=(8, 4))
+    # 15 Dec (Dani: "quite a lot of text gets cut off"): the page fits the smallest window (1250 x 860) and grows with
+    # it - no help paragraph, lists that stretch, and two bands across the bottom: the other weapons' ammo (Dani,
+    # 23:04: "Keep the main gun and the secondary weapon ammos separate ... the bottom part should show the machine
+    # guns and swapped weapons") and Custom values
     cols = ttk.Frame(parent); cols.pack(fill="both", expand=True, padx=12, pady=4)
-    cols.columnconfigure(0, weight=2, uniform="c"); cols.columnconfigure(1, weight=3, uniform="c")
+    cols.columnconfigure(0, weight=5, uniform="c"); cols.columnconfigure(1, weight=6, uniform="c")
     cols.rowconfigure(0, weight=1)
 
     def tree(master, spec, height):
         t = ttk.Treeview(master, columns=[c for c, _, _ in spec], show="headings", height=height, selectmode="browse")
         for c, w, txt in spec:
-            t.heading(c, text=txt, anchor="w"); t.column(c, width=w, anchor="w", stretch=c in ("shell", "gun", "on"))
+            t.heading(c, text=txt, anchor="w"); t.column(c, width=w, anchor="w", stretch=c in ("shell", "type", "gun", "on"))
         t.tag_configure("new", foreground=ORANGE); t.tag_configure("dim", foreground=DIM)
         return t
 
-    left = ttk.LabelFrame(cols, text="Your tank", padding=8); left.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
-    ttk.Label(left, text="Ammo slots", font=("Segoe UI", 9, "bold")).pack(anchor="w")
-    mine = tree(left, (("slot", 40, "Slot"), ("shell", 150, "Shell"), ("type", 110, "Type"), ("n", 60, "Rounds")), 4)
+    left = ttk.LabelFrame(cols, text="Main gun", padding=8); left.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
+    ttk.Label(left, text="Main gun's ammo slots (orange = changed, * = custom)", font=("Segoe UI", 9, "bold")).pack(anchor="w")
+    mine = tree(left, (("slot", 34, "Slot"), ("shell", 150, "Shell"), ("type", 110, "Type"), ("n", 55, "Rounds")), 4)
     mine.pack(fill="x", pady=(2, 4))
     f = ttk.Frame(left); f.pack(anchor="w", fill="x")
+    ttk.Button(f, text="Empty", command=lambda: empty()).pack(side="left")
+    ttk.Button(f, text="Back to Ask3lad's", command=lambda: undo()).pack(side="left", padx=6)
+    ttk.Button(f, text="Undo all", command=lambda: clear()).pack(side="left")
+    f = ttk.Frame(left); f.pack(anchor="w", fill="x", pady=(4, 0))
     ttk.Label(f, text="Rounds:").pack(side="left")
     n_var = tk.IntVar(value=10)
     n_box = ttk.Spinbox(f, from_=0, to=500, textvariable=n_var, width=5, command=lambda: set_n())
     n_box.pack(side="left", padx=4)
     n_box.bind("<Return>", lambda e: set_n()); n_box.bind("<FocusOut>", lambda e: set_n())
-    ttk.Button(f, text="Empty", command=lambda: empty()).pack(side="left", padx=(10, 0))
-    ttk.Button(f, text="Back to Ask3lad's", command=lambda: undo()).pack(side="left", padx=6)
-    ttk.Button(f, text="Undo all", command=lambda: clear()).pack(side="left")
-    f = ttk.Frame(left); f.pack(anchor="w", fill="x", pady=(6, 0))
-    ttk.Label(f, text="Gun holds:").pack(side="left")
+    ttk.Label(f, text="Main gun holds:").pack(side="left", padx=(12, 0))
     cap_var = tk.IntVar(value=40)
     cap_box = ttk.Spinbox(f, from_=1, to=500, textvariable=cap_var, width=5, command=lambda: set_cap())
     cap_box.pack(side="left", padx=4)
     cap_box.bind("<Return>", lambda e: set_cap()); cap_box.bind("<FocusOut>", lambda e: set_cap())
-    total = tk.StringVar()
-    ttk.Label(f, textvariable=total).pack(side="left", padx=8)
-    ttk.Label(left, text="Your tank's own shells", font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(12, 0))
-    owns = tree(left, (("shell", 150, "Shell"), ("type", 150, "Type")), 6)
+    edit_box = ttk.LabelFrame(cols, text="Custom values", padding=6)  # 15 Dec (Dani): the selected slot's shell
+    edit_box.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+    oth = ttk.LabelFrame(cols, text="Other weapons - machine guns and swapped-in weapons carry one kind of ammo", padding=6)
+    oth.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+    ttk.Label(oth, text="Weapon:").pack(side="left")
+    gun_cb = ttk.Combobox(oth, state="readonly", width=44)
+    gun_cb.pack(side="left", padx=(6, 16))
+    ttk.Label(oth, text="Ammo:").pack(side="left")
+    belt_cb = ttk.Combobox(oth, state="readonly", width=30)
+    belt_cb.pack(side="left", padx=6)
+    oth_note = tk.StringVar()
+    ttk.Label(oth, textvariable=oth_note, foreground=DIM).pack(side="left", padx=10)
+    ttk.Label(left, text="The main gun's own shells", font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(8, 0))
+    # packed from the bottom up, so in a small window the list gives way and the button and notes stay in view
+    def note(master, color, wrap, above):
+        """A line of text that takes no room while it is empty (shown under the button 'above')."""
+        var = tk.StringVar()
+        lbl = ttk.Label(master, textvariable=var, foreground=color, wraplength=wrap, justify="left")
+        var.trace_add("write", lambda *_: lbl.pack(side="bottom", anchor="w", before=above) if var.get() else lbl.pack_forget())
+        return var
+    put_own = ttk.Button(left, text="Put in the selected slot", command=lambda: put(owns))  # the main gun's own
+    put_own.pack(side="bottom", anchor="w")
+    atip = note(left, "#e8c547", 420, put_own)  # 8 Dec: a shell that won't work as loaded, in yellow
+    tip = note(left, DIM, 420, put_own)
+    owns = tree(left, (("shell", 150, "Shell"), ("type", 150, "Type")), 3)
     owns.pack(fill="both", expand=True, pady=(2, 4))
-    ttk.Button(left, text="Put in the selected slot", command=lambda: put(owns)).pack(anchor="w")
-    tip = tk.StringVar()
-    ttk.Label(left, textvariable=tip, foreground=DIM, wraplength=420, justify="left").pack(anchor="w", pady=(6, 0))
-    atip = tk.StringVar()  # 8 Dec: a shell that won't work as loaded, in yellow
-    ttk.Label(left, textvariable=atip, foreground="#e8c547", wraplength=420, justify="left").pack(anchor="w")
 
-    right = ttk.LabelFrame(cols, text="Shells from other guns", padding=8); right.grid(row=0, column=1, sticky="nsew")
+    right = ttk.LabelFrame(cols, text="Shells from other guns (for the main gun)", padding=8); right.grid(row=0, column=1, sticky="nsew")
     nb = ttk.Notebook(right)
     for t, _ in TABS:
         nb.add(ttk.Frame(nb, height=1), text=t)
@@ -371,14 +440,17 @@ def build_section(parent, wt, mw):
     ttk.Entry(f, textvariable=q, width=24).pack(side="left", padx=6)
     count = tk.StringVar()
     ttk.Label(f, textvariable=count, foreground=DIM).pack(side="left", padx=8)
-    res = tree(right, (("shell", 150, "Shell"), ("type", 110, "Type"), ("cal", 45, "mm"), ("gun", 170, "Gun"),
-                       ("on", 170, "Used by")), 16)
+    res = tree(right, (("shell", 130, "Shell"), ("type", 90, "Type"), ("cal", 40, "mm"), ("gun", 140, "Gun"),
+                       ("on", 120, "Used by")), 3)
+    put_res = ttk.Button(right, text="Put in the selected slot", command=lambda: put(res))
+    put_res.pack(side="bottom", anchor="w")
+    why = note(right, DIM, 520, put_res)
     res.pack(fill="both", expand=True, pady=(4, 4))
-    ttk.Button(right, text="Put in the selected slot", command=lambda: put(res)).pack(anchor="w")
-    why = tk.StringVar()
-    ttk.Label(right, textvariable=why, foreground=DIM, wraplength=620, justify="left").pack(anchor="w", pady=(4, 0))
 
-    st = dict(vehicle=None, stem=None, cal=0, own={}, native=[], his=([""] * 4, [0] * 4), cap0=40, cfg=None, note="")
+    # native: every weapon's ammo we can name [(game name, shell, type, gun)]; guns: [(Weapon number, group, gun)],
+    # the main gun first; wsel: the one picked in the Other weapons band (an index into guns, 0 = none)
+    st = dict(vehicle=None, stem=None, cal=0, own={}, native=[], his=([""] * 4, [0] * 4), cap0=40, cfg=None, note="",
+              guns=[], wsel=0, wpick=None)
 
     # 11 Dec (Dani): hover a shell in any of the three lists -> its numbers + the game's penetration clip
     import shell_card
@@ -386,15 +458,140 @@ def build_section(parent, wt, mw):
 
     def of_name(name):  # a shell by its game name -> (name, type, stats)
         nat = next((x for x in st["native"] if x[0] == name), None)
-        if nat and st["stem"]:
-            return nat[1], nat[2], shell_card.shell(mw, "groundmodels_weapons/%s.blk" % st["stem"], name)
+        if nat and nat[3]:
+            return nat[1], nat[2], shell_card.shell(mw, "groundmodels_weapons/%s.blk" % nat[3], name)
         sh = data()["shells"].get(name)
         return (sh["n"], sh["tl"], shell_card.shell(mw, sh["src"], sh["mod"])) if sh else None
 
     def of_slot(i):
         s = ((st["cfg"] or {}).get("slots") or [None] * 4)[int(i)]
         return None if slot_view(int(i))[0] == "- empty -" else of_name(s if s is not None else st["his"][0][int(i)])
-    card.watch(mine, of_slot); card.watch(owns, lambda r: of_name("" if r == "__default__" else r)); card.watch(res, of_name)
+    card.watch(mine, of_slot); card.watch(owns, lambda r: info_of(st["stem"], "" if r == "__default__" else r)); card.watch(res, of_name)
+
+    import shell_edit
+
+    def sel_gun():  # the gun file of the weapon picked in the Other weapons band, or None
+        return st["guns"][st["wsel"]][2] if 0 < st["wsel"] < len(st["guns"]) else None
+
+    def info_of(gun, name):  # a gun's own ammo ("" = its stock ammo) -> (name, type, stats)
+        g = data()["guns"].get(gun or "", {})
+        n, t = (g.get("def") or ["stock ammo", ""]) if name == "" else g.get("own", {}).get(name, [name, ""])
+        return n, t, shell_card.shell(mw, "groundmodels_weapons/%s.blk" % gun, name)
+
+    def slot_gun(name):  # the gun a slot's content belongs to (the main gun unless another weapon has the name)
+        nat = next((x for x in st["native"] if x[0] == name), None)
+        return nat[3] if nat else st["stem"]
+
+    def key_of(name, gun=None):
+        gun = gun or slot_gun(name)
+        return edit_key(gun, name, gun == st["stem"])
+
+    def marks():
+        for j in range(4):
+            nm = slot_name(j)
+            mine.set(str(j), "shell", slot_view(j)[0] + (" *" if nm is not None and custom(key_of(nm)) else ""))
+
+    def slot_name(i):  # the shell in a slot ("" = the gun's stock shell), None = empty
+        s = ((st["cfg"] or {}).get("slots") or [None] * 4)[i]
+        return None if slot_view(i)[0] == "- empty -" else (s if s is not None else st["his"][0][i])
+
+    def custom(key):
+        return ((st["cfg"] or {}).get("edit") or {}).get(key) or {}
+
+    def shown(x):  # a number the way a box shows it (never 1e+06)
+        return ("%.4f" % x).rstrip("0").rstrip(".")
+
+    pending = []  # the open Custom values boxes' "take what is typed" calls (see save)
+
+    def fill_edit(row=None):
+        """The Custom values boxes: the selected slot's shell, or (row = (gun, name) given) a gun's own ammo picked
+        in the own-shells list or the Other weapons band. Only what that shell has."""
+        for w in edit_box.winfo_children():
+            w.destroy()
+        pending.clear()
+        i = sel_slot()
+        if row is not None and st["vehicle"] and st["stem"]:
+            gun, name = row
+            info = info_of(gun, name)
+        else:
+            name = slot_name(i) if i is not None and st["vehicle"] and st["stem"] else None
+            gun, info = slot_gun(name), of_name(name) if name is not None else None
+        key = key_of(name, gun) if name is not None else None
+        # one of the gun's own shells is read from its own data even if another gun's copy has the same name (bug hunt)
+        sh = data()["shells"].get(name) if gun == st["stem"] and name and name not in st["own"] else None
+        bl = shell_edit.parse(block_text(sh["h"])) if sh else shell_edit.own(gun, name) if name is not None else []
+        hint = next((p for d, p in ((info or ("", "", {}))[2].get("kinetic") or []) if d == 10), None)
+        fl = shell_edit.fields(bl, hint, custom(key) if key is not None else None)
+        edit_box.configure(text="Custom values" + (" - %s" % info[0] if info and fl else ""))
+        if not fl:
+            ttk.Label(edit_box, foreground=DIM, text="Select a loaded slot." if name is None else
+                      "Nothing to change on this shell.").grid(row=0, column=0, sticky="w")
+            return
+        def commit(fid, v0, var, w, text):
+            raw = var.get().strip().replace(",", ".")
+            try:
+                val = raw if text else float(raw)
+            except ValueError:
+                val = None
+            ok = val is not None and (bool(re.fullmatch(r"[\w.]+", raw)) if text else
+                                      (0 <= val <= 1e6 and (val > 0 or fid in ("filler", "fuze"))))
+            e = cfg().setdefault("edit", {}).setdefault(key, {})
+            if not ok:  # not a usable value: the box goes back to what it held (your value, else stock)
+                var.set(e.get(fid, v0) if text else shown(e.get(fid, v0)))
+            elif val == v0:
+                e.pop(fid, None)
+                var.set(v0 if text else shown(v0))
+            else:
+                e[fid] = val
+            if fid == "pen":  # the figure your penetration is measured against
+                e.pop("pen0", None)
+                if "pen" in e:
+                    e["pen0"] = v0
+            if not e:
+                cfg()["edit"].pop(key, None)
+            try:
+                w.configure(foreground=ORANGE if fid in e else "")
+            except tk.TclError:
+                pass  # the box is already gone (another slot was picked)
+            marks()
+
+        for k, (fid, label, v0, text) in enumerate(fl):
+            r, c = divmod(k, 4)
+            ttk.Label(edit_box, text=label).grid(row=r, column=c * 2, sticky="w", padx=(0 if c == 0 else 18, 4), pady=1)
+            cur = custom(key).get(fid, v0)
+            var = tk.StringVar(value=cur if text else shown(cur))
+            w = ttk.Combobox(edit_box, textvariable=var, width=11, values=shell_edit.pack().get("_types", [])) if text \
+                else ttk.Entry(edit_box, textvariable=var, width=8)
+            w.grid(row=r, column=c * 2 + 1, sticky="w", pady=1)
+            w.configure(foreground=ORANGE if fid in custom(key) else "")
+            go = lambda e=None, a=(fid, v0, var, w, text): commit(*a)
+            for ev in ("<Return>", "<FocusOut>", "<<ComboboxSelected>>"):
+                w.bind(ev, go)
+            pending.append(go)
+        r = (len(fl) + 3) // 4
+
+        def stock_all():
+            (cfg().get("edit") or {}).pop(key, None)
+            fill_edit(row)
+            marks()
+        if shell_edit.can_add(bl):  # 15 Dec (Dani): a filler for a shell that never had one
+            add_v = tk.BooleanVar(value=bool(custom(key).get("add_filler")))
+
+            def add_filler():
+                e = cfg().setdefault("edit", {}).setdefault(key, {})
+                for k in ("add_filler", "filler", "extype", "fuze"):
+                    e.pop(k, None)
+                if add_v.get():
+                    e["add_filler"] = True
+                if not e:
+                    cfg()["edit"].pop(key, None)
+                fill_edit(row)
+                marks()
+            ttk.Checkbutton(edit_box, text="Add an explosive filler and fuze (experimental)", variable=add_v,
+                            command=add_filler).grid(row=r, column=4, columnspan=4, sticky="w", padx=18, pady=(4, 0))
+        ttk.Button(edit_box, text="Stock values", command=stock_all).grid(row=r, column=0, sticky="w", pady=(4, 0))
+        ttk.Label(edit_box, foreground=DIM, text="Orange = changed. Penetration is at 10 m.").grid(
+            row=r, column=1, columnspan=3, sticky="w", padx=6, pady=(4, 0))
 
     def cfg():
         if st["cfg"] is None:
@@ -417,16 +614,20 @@ def build_section(parent, wt, mw):
         return (sh["n"], sh["tl"], rounds, new) if sh else (name, "", rounds, new)
 
     def show(keep=None):
+        # bug hunt, 16 Dec: the selection has to be read BEFORE the rows are rebuilt - changing "Main gun holds" or
+        # pressing "Undo all" used to jump back to slot 1
+        keep = keep or (mine.selection() or ("0",))[0]
         mine.delete(*mine.get_children())
         tot = 0
         for i in range(4):
             n, t, r, new = slot_view(i)
+            name = slot_name(i)
             tot += r
-            mine.insert("", "end", iid=str(i), values=(i + 1, n, t, r), tags=("new",) if new else ())
+            mine.insert("", "end", iid=str(i), values=(i + 1, n + (" *" if name is not None and custom(key_of(name)) else ""), t, r),
+                        tags=("new",) if new else ())
         mine.selection_set(keep or (mine.selection() or ("0",))[0])
         cap = (st["cfg"] or {}).get("cap") or st["cap0"]
-        total.set("loaded %d of %d" % (tot, cap) + ("  - the gun will be made to hold %d" % tot if tot > cap else ""))
-        tip.set(st["note"] or "Orange = your changes.")
+        tip.set(st["note"] or ("%d rounds loaded - the main gun is made to hold them." % tot if tot > cap else ""))
         warn = []
         try:
             import radar_extras
@@ -440,6 +641,10 @@ def build_section(parent, wt, mw):
                     re.search(r"beamRider:b=yes", block_text(sh["h"])):
                 warn.append("Slot %d: %s rides a laser beam - add the Beam-riding sensor (Radar tab > Extra sensors), "
                             "or it flies blind." % (i + 1, sh["n"]))
+        for i in range(4):  # 15 Dec: a name no weapon on this tank has (a swapped-in gun taken off again)
+            nm = slot_name(i)
+            if nm and nm not in data()["shells"] and not any(x[0] == nm for x in st["native"]) and nm not in st["own"]:
+                warn.append("Slot %d: no weapon on this tank has %s - the slot stays empty in the game." % (i + 1, nm))
         atip.set("\n".join("\u26a0 " + x for x in warn))
 
     def sel_slot():
@@ -450,15 +655,16 @@ def build_section(parent, wt, mw):
         i = sel_slot()
         if i is not None:
             n_var.set(slot_view(i)[2])
+        fill_edit()
     mine.bind("<<TreeviewSelect>>", on_mine)
 
     def search(*_):
         words, tab = q.get().lower().split(), TABS[nb.index("current")][1] if nb.tabs() else "cal"
         res.delete(*res.get_children())
-        rows = {}
+        rows, taken = {}, {m for g in st["guns"][1:] for m in data()["guns"][g[2]]["own"]}
         for k, s in data()["shells"].items():
-            if s["mod"] in st["own"]:  # your gun has a shell under that name: it can't come in (and yours are left)
-                continue
+            if s["mod"] in st["own"] or s["mod"] in taken:  # a weapon of yours has a shell under that name: it can't
+                continue                                      # come in (and yours are left)
             if tab == "cal" and (s["cat"] == "naval" or s["cal"] != st["cal"]):
                 continue
             if tab != "cal" and s["cat"] != tab:
@@ -504,6 +710,12 @@ def build_section(parent, wt, mw):
         except (tk.TclError, ValueError):
             return
         if i is not None and st["vehicle"] and 0 <= n <= 500 and n != slot_view(i)[2]:
+            if slot_view(i)[0] == "- empty -":
+                # 15 Dec (Dani): rounds on an empty slot turned it into the main gun's stock shell (a nameless slot
+                # with rounds is exactly that) - looked like the roof gun's stock ammo changing into DM12A1
+                n_var.set(0)
+                tip.set("This slot is empty - put a shell in it first, then set its rounds.")
+                return
             cfg()["n"][i] = n
             show(str(i))
 
@@ -529,11 +741,58 @@ def build_section(parent, wt, mw):
             show(str(i))
 
     def clear():
-        st["cfg"] = None
+        # 15 Dec (bug hunt): "Undo all" is the slots' button - it used to throw away the custom values and the other
+        # weapons' ammo as well, while the Other weapons band went on showing the old pick
+        keep = {k: v for k, v in (st["cfg"] or {}).items() if k in ("edit", "belt") and v}
+        st["cfg"] = dict({"slots": [None] * 4, "n": [None] * 4, "cap": None}, **keep) if keep else None
         cap_var.set(st["cap0"])
         show()
 
+    def list_own():
+        """The main gun's own shells."""
+        owns.delete(*owns.get_children())
+        for m, n, t, _ in st["native"]:
+            owns.insert("", "end", iid=m or "__default__", values=(n, t))
+
+    def list_other(*ev):
+        """The Other weapons band: the picked weapon's kinds of ammo, the one it carries selected."""
+        st["wsel"] = gun_cb.current() + 1 if st["guns"][1:] else 0
+        gun = sel_gun()
+        if not gun:
+            belt_cb.configure(values=[]); belt_cb.set("")
+            gun_cb.configure(state="disabled"); belt_cb.configure(state="disabled")
+            oth_note.set("No other weapon with ammo we know on this tank." if st["vehicle"] else "")
+            return
+        gun_cb.configure(state="readonly"); belt_cb.configure(state="readonly")
+        g = data()["guns"][gun]
+        names = [""] + list(g["own"])
+        belt_cb.names = names
+        belt_cb.configure(values=["%s  %s%s" % (tuple(info_of(gun, m)[:2]) + ("  (stock)" if m == "" and g.get("def") else "",)) for m in names])
+        now = ((st["cfg"] or {}).get("belt") or {}).get(gun, "")
+        belt_cb.current(names.index(now) if now in names else 0)
+        oth_note.set("Its numbers are in Custom values below." if ev else "")
+        if ev:
+            st["wpick"] = gun
+            fill_edit((gun, belt_cb.names[belt_cb.current()]))
+
+    def pick_belt(*_):
+        gun = sel_gun()
+        if not gun or belt_cb.current() < 0:
+            return
+        name = belt_cb.names[belt_cb.current()]
+        belts = cfg().setdefault("belt", {})
+        belts.pop(gun, None)
+        if name:
+            belts[gun] = name
+        oth_note.set("%s it is. Press Apply." % info_of(gun, name)[0])
+        fill_edit((gun, name))
+    gun_cb.bind("<<ComboboxSelected>>", list_other)
+    belt_cb.bind("<<ComboboxSelected>>", pick_belt)
+    owns.bind("<<TreeviewSelect>>", lambda e: fill_edit(
+        (st["stem"], "" if owns.selection()[0] == "__default__" else owns.selection()[0])) if owns.selection() else None)
+
     def refresh():
+        keep_slot = (mine.selection() or ("0",))[0]
         w = wt.get()
         v = mw.player_vehicle(w, GROUND)
         p = os.path.join(w, TANK)
@@ -545,7 +804,8 @@ def build_section(parent, wt, mw):
             lines = read(p)[1].split("\n")
             wb, stem, _ = main_gun(w, lines)
             g = data()["guns"].get(stem or "")
-            st.update(stem=stem, own=(g or {}).get("own", {}), native=native(lines, stem))
+            st.update(stem=stem, own=(g or {}).get("own", {}), native=[x + (stem,) for x in native(lines, stem)])
+            st["guns"] = [(1, "primary", stem)] + other_guns(lines)
             st["cap0"] = int(tw.value(lines, wb[0], wb[1], "bullets") or 0) if wb else 0
             st["cal"] = next((s["cal"] for s in data()["shells"].values() if s["src"].endswith("/%s.blk" % stem)), 0)
             st["his"] = mission_slots(w)
@@ -554,28 +814,43 @@ def build_section(parent, wt, mw):
                 name = skins.nice(v)
             except Exception:
                 name = v
-            left.configure(text="Your tank: %s - %s" % (name, tw.nice(stem + ".blk")))
-            for m, n, t in st["native"]:
-                owns.insert("", "end", iid=m or "__default__", values=(n, t))
+            left.configure(text="Main gun: %s - %s" % (tw.nice(stem + ".blk"), name))
+            gun_cb.configure(values=["%s - %s" % (tw.GROUPS.get(grp, grp), tw.nice(gun + ".blk")) for _, grp, gun in st["guns"][1:]])
             if not g:
                 st["note"] = "Your main gun isn't one of the game's own ground guns, so shells can't be swapped in."
         else:
-            left.configure(text="Your tank")
+            left.configure(text="Main gun")
+            st["guns"] = []
+            gun_cb.configure(values=[])
             st["note"] = "Not set yet - Apply a ground test drive in Ask3lad's app, then 'Reload vehicles'."
         if not data()["shells"]:
             st["note"] = "shells.json is missing from the data folder."
         c = mw.load_app_settings().get("tank_ammo", {}).get(v) if found else None
         st["cfg"] = json.loads(json.dumps(c)) if c else None
         cap_var.set((c or {}).get("cap") or st["cap0"])
-        show("0")
+        if st["guns"][1:]:
+            belts, others = (c or {}).get("belt") or {}, [g[2] for g in st["guns"][1:]]
+            first = next((k for k, g in enumerate(others) if g in belts),  # one with ammo you picked, else one with a
+                         next((k for k, g in enumerate(others) if data()["guns"][g]["own"]), 0))  # choice to make
+            gun_cb.current(others.index(st["wpick"]) if st["wpick"] in others else first)  # the one you picked stays
+        else:
+            gun_cb.set("")
+        list_own()
+        list_other()
+        show(keep_slot)  # bug hunt: Apply (it reloads the page) used to jump back to slot 1
         search()
 
     def save():
         if not st["vehicle"]:
             return
+        # bug hunt, 16 Dec: a value typed but not confirmed with Enter was lost on Apply (clicking a button doesn't
+        # take the cursor out of the box) - whatever is in the boxes now counts
+        for go in list(pending):
+            go()
+        set_n(); set_cap()
         ta = mw.load_app_settings().get("tank_ammo", {})
         c = st["cfg"]
-        if c and (any(x is not None for x in c["slots"] + c["n"]) or c.get("cap")):
+        if c and (any(x is not None for x in c["slots"] + c["n"]) or c.get("cap") or c.get("edit") or c.get("belt")):
             ta[st["vehicle"]] = c
         else:
             ta.pop(st["vehicle"], None)

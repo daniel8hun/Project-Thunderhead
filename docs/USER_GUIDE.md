@@ -53,7 +53,9 @@ You and AI tanks against an AI tank team, 1 to 24 vehicles per side.
 2. Pick a Ground map on the Map Writer page.
 3. On the Ground Battle page choose a preset or **Match my tank**, the nations, team sizes, tank
    destroyers, SPAA, aircraft, the distance between the teams and the game mode.
-4. Drag the two bases on the preview if you like, then press **Create ground battle**.
+4. Drag the two bases on the preview if you like, then press **Create ground battle**. Creating takes a
+   few seconds; a circle spins on the preview meanwhile. The preview can be zoomed and popped out into
+   its own window.
 
 **Game modes**
 
@@ -65,7 +67,10 @@ You and AI tanks against an AI tank team, 1 to 24 vehicles per side.
 **What the AI does**
 
 - Each AI player has a lineup of up to five vehicles and comes back in the next one, like the live game.
-- Tanks follow the map's roads, spread over several routes and set off staggered.
+- Tanks plan their routes on the game's own navigation mesh and around buildings, walls and trees, keep
+  off water where a dry way exists, spread over several routes and set off staggered.
+- Wheeled vehicles scout: they drive rounds of their own instead of holding a point. Untick **Wheeled
+  scouts** to have them behave like the other tanks.
 - They react to what happens to them: hit by something they can't see, they take cover or fall back;
   left alone in contact, they fall back to their team; when a teammate dies nearby, they pick a move;
   some pop smoke.
@@ -75,7 +80,8 @@ You and AI tanks against an AI tank team, 1 to 24 vehicles per side.
 
 **Extras**
 
-- **Repair key**: a full repair on a key you choose, with a cooldown.
+- **Repair key**: a full repair on a key you choose, with a cooldown. With **Realistic repair** it takes
+  7 seconds instead of working at once.
 - **Battle recorder**: saves the game's own read-only telemetry once a second while you play, so you
   can see afterwards what happened.
 
@@ -87,8 +93,9 @@ You and AI allies against an AI enemy team, 1 to 32 aircraft per side.
 2. Pick a map on the Map Writer page.
 3. On the Air Battle page leave **Match my aircraft automatically** on, or pick an era preset (Battle of
    Britain, Eastern Front, Pacific, Korea, Vietnam, Cold War, Modern and more) and the nations.
-4. Optionally add attackers and bombers, ground targets, and choose AI skill, weapons, respawns and
-   whether the battle runs until one side is wiped out or for a set time with reinforcements.
+4. Optionally add attackers and bombers, ground targets, and choose AI skill, weapons, respawns, a
+   repair key and whether the battle runs until one side is wiped out or for a set time with
+   reinforcements.
 5. Press **Create air battle**.
 
 Each Create picks a new random mix of real aircraft for the era.
@@ -108,14 +115,24 @@ picks for that vehicle are cleared here. Pick them again and press Apply.
 - **Support aircraft camo**: any game camo on the aircraft you call in from your tank, including the
   ones the game downloads on demand. The first time you use a camo the game has never loaded on this PC,
   it can show "Skin texture ... not found" once; press Apply again after that battle.
-- **Radar**: any ground radar set on your ground vehicle, even one that has none, with tuning options
-  and extra sensors (radar warning, missile approach warning, laser warning, IRST, optical trackers).
+- **Radar**: any ground radar set on your ground vehicle, even one that has none, with tuning in real
+  values (detection range in km, angles in degrees, scan time in seconds) and extra sensors (radar
+  warning, missile approach warning, laser warning, IRST, optical trackers).
 - **Weapons**: other weapons on your ground vehicle, slot by slot.
 - **Ammo**: the test drive loads four ammo slots. Select a slot, then put in one of your tank's own
   shells or any real shell from another gun; the tabs sort them into same calibre, tank and artillery
   guns, autocannons and machine guns, and ship guns. A shell keeps its own power and fuzes, and the gun
   is made to hold what you load. Rest the mouse on any shell for its card: the game's own penetration
   clip, and its penetration by distance, muzzle velocity, explosive, fuze, ricochet angles and guidance.
+  - **Custom values** shows the numbers of the shell you selected and lets you change them:
+    penetration, muzzle velocity, mass, calibre, explosive filler and type, fuze delay, drag and range,
+    and for gun-launched missiles the motor's thrust, burn time and flight time. Only the values that
+    shell really has are shown. Changed values are orange; **Stock values** puts the shell back. The
+    game's own stat card keeps showing the stock numbers.
+  - **Add an explosive filler and fuze** gives a shell that never had a filler one, for example a
+    long-rod penetrator that explodes after it goes through.
+  - **Other weapons**: machine guns and weapons you swapped in on the Weapons page carry one kind of
+    ammo. Pick the weapon, then the ammo it should carry.
 - **Shell icons**: an optional overlay that draws the shell pictures over the empty ammo boxes of the
   test drive tank, with the armour plate and blast marks the game draws behind each shell. It needs the
   tool left open and the game in fullscreen-window mode. **Place it** puts yellow boxes on screen to
@@ -145,8 +162,9 @@ For the aircraft you call in as ground support from your tank.
   time, TNT equivalent or calibre. Hover a weapon for its details; click it for how to use it.
   Not checked: weapon mass and pylon limits. Guided weapons that need a camera, a laser or a datalink
   only work if the aircraft has that gear.
-- **Support Tuning**: flight and equipment options such as engine thrust, launch speed, radar, missile
-  warning, extra sensors, helmet sight, gun ammunition and countermeasures.
+- **Support Tuning**: flight and equipment options such as engine thrust, fuel load, launch speed, radar
+  (with tuning in real values), missile warning, extra sensors, helmet sight, gun ammunition and
+  countermeasures.
 
 ## Loadout Fixer
 
@@ -168,6 +186,9 @@ The part list comes from your aircraft's own damage model.
 ## Good to know
 
 - One mission per mission type and map. Creating it again replaces the previous one.
+- The tool keeps a log, `app log.txt`, next to itself: every start, every mission it creates and every
+  error. Attach it when you report a bug.
+- When a newer release is out, the tool asks once whether to open the download page.
 - **Delete my Map Writer missions** removes only files this tool made.
 - Units that would land in water or on a cliff are moved to the nearest good spot.
 - Big air maps only have coarse terrain data, so tanks there start slightly high and drop onto the

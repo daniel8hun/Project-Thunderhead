@@ -46,6 +46,7 @@ class Tally:
         self.start, self.t = start, None
         self.bleed = {1: 0.0, 2: 0.0}   # tickets each side lost to the other's held points
         self.held = []                  # who holds each point (owner()), in the game's order: A, B, C...
+        self.snap, self.same = None, 0  # the last reading and how often it has repeated (a paused game)
 
     def tickets(self, army):
         return max(0, int(self.start - self.bleed[army] + 0.5))
@@ -53,6 +54,16 @@ class Tally:
     def feed(self, t, objs):
         zones = [o for o in objs if o.get("type") == "capture_zone"]  # listed in the game's order: A, B, C
         self.held = [owner(z) for z in zones]
+        # 15 Dec (Dani: the bar ran dry early after long pauses): while the game is paused the feed keeps
+        # answering, with the very same list every time (his recording: 44 s, 104 s, 43 s runs), but the mission's
+        # tickets stand still. So a reading identical to the last two isn't counted; in a running battle something
+        # always moves (longest identical run there: 4 s).
+        snap = json.dumps(objs, sort_keys=True)
+        self.same = self.same + 1 if snap == self.snap else 0
+        self.snap = snap
+        if self.same >= 2:
+            self.t = t
+            return
         if self.t is not None:
             dt = min(5.0, max(0.0, t - self.t))  # a gap in the feed (a loading screen) isn't counted
             for w in self.held:

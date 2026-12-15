@@ -68,7 +68,9 @@ def features(t):
             cal = round(float(c.group(1)) * 1000)
     return {"cal": cal, "atgm": any(b.startswith("atgm") for b in types),
             "sam": any(b.startswith(("sam", "aam")) for b in types),
-            "radar": "radarAntenaSpeed" in t or "\nsensors{" in t}
+            "radar": "radarAntenaSpeed" in t or "\nsensors{" in t,
+            # 15 Dec: on wheels (armoured cars, wheeled tank destroyers, trucks) - they can't turn on the spot
+            "wheeled": 'trackPhysMat:t="wheel"' in t}
 
 
 out = {}

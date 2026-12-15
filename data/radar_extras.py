@@ -6,7 +6,7 @@ Radar Tuning is the Support Tuning tab's (support_tuning.radar_text: ranges, loo
 targets), written to gameData/sensors/ndx_ground/<radar> and the tank's sensor lines pointed there. The HUD options are
 top-level radar values other ground radars have (sensor_tuning.json "f": overridden where the radar has them, added where
 not). Extra sensors are sensor{} entries of their own in the tank's sensors block, every line ending with MARK.
-Remembered per vehicle in mapwriter_settings.json "radar_tune": {vehicle: {"on", r_range, r_look, r_width, r_speed,
+Remembered per vehicle in mapwriter_settings.json "radar_tune": {vehicle: {"on", r_km, r_angle, r_wdeg, r_time,
 r_targets, "lz", "lead", "pred", "cam", "extras": [sensor files], "screen", "tpv"}}. Put in by skins.apply_radar.
 
 Radar screen and controls (8 Dec, Dani: "the C+R radar view, search and track, that kind of stuff"): 79 SPAAs of the
@@ -27,9 +27,14 @@ FLAGS = [("lz", "Missile launch zone", (("showMissileLaunchZone", "b", "yes"), (
          ("lead", "Missile aim lead", (("showMissileAimLead", "b", "yes"),)),
          ("pred", "Show your missiles in flight", (("launchedMissilesPredictedPositionsMax", "i", "12"),)),
          ("cam", "Camera can turn to the radar target", (("canMoveCamera", "b", "yes"),))]
-TUNE = (("r_range", "Range x", 0.5, 10, 0.1), ("r_look", "Look angle x", 1, 2, 0.1), ("r_width", "Scan width x", 1, 4, 0.1),
-        ("r_speed", "Scan speed x", 0.5, 4, 0.1), ("r_targets", "Targets", 0, 99, 1))
-DEFAULT = dict(on=False, r_range=1.0, r_look=1.0, r_width=1.0, r_speed=1.0, r_targets=0)
+# 15 Dec (Dani: as the support aircraft's Radar Tuning, which is as Ask3lad's app): real values, 0 = the radar's own.
+# The multipliers of before (r_range, r_look, r_width, r_speed) are still read from older settings and turned into
+# real values when a vehicle is opened (support_tuning.radar_text takes either).
+TUNE = (("r_km", "Detection Range (km)", 0, 1000, 5), ("r_angle", "Look Angle (\u00b0 to each side)", 0, 180, 5),
+        ("r_wdeg", "Scan Width (\u00b0 to each side)", 0, 180, 5), ("r_time", "Scan Time (s)", 0, 20, 0.1),
+        ("r_targets", "Max Targets", 0, 100, 1))
+OLD = ("r_range", "r_look", "r_width", "r_speed")
+DEFAULT = dict(on=False, r_range=1.0, r_look=1.0, r_width=1.0, r_speed=1.0, r_targets=0, r_km=0, r_angle=0, r_wdeg=0, r_time=0)
 
 
 def cfg(mw, v):
@@ -234,15 +239,35 @@ def build_section(p, mw, pick=lambda: None, none=""):
     f = ttk.Frame(p)
     f.pack(anchor="w", pady=(4, 0))
     nv = {}
-    for k, text, lo, hi, step in TUNE:
+    for n_, (k, text, lo, hi, step) in enumerate(TUNE):
+        if n_ == 3:  # two rows: the labels are long
+            f = ttk.Frame(p)
+            f.pack(anchor="w", pady=(4, 0))
         ttk.Label(f, text=text, foreground="#8d9099").pack(side="left", padx=(0, 3))
         nv[k] = tk.StringVar()
-        ttk.Spinbox(f, from_=lo, to=hi, increment=step, width=5, textvariable=nv[k],
-                    format="%.0f" if step >= 1 else "%.1f").pack(side="left", padx=(0, 10))
+        ttk.Spinbox(f, from_=lo, to=hi, increment=step, width=6, textvariable=nv[k]).pack(side="left", padx=(0, 10))
+    own = tk.StringVar()
+    ttk.Label(p, textvariable=own, wraplength=900, justify="left").pack(anchor="w", pady=(2, 0))
     ttk.Label(p, foreground="#8d9099", wraplength=900, justify="left", text=(
-        "Range x: detection and lock ranges. Look angle x: how far up / sideways it can look. Scan width x: a wider "
-        "search sweep (slower per sweep). Scan speed x: faster sweeps. Targets: how many it can guide missiles at "
-        "(0 = its own). Search + track sets get the same values on both radars.")).pack(anchor="w", pady=(2, 0))
+        "0 = the radar's own value. Detection Range: its longest range (lock ranges follow). Look Angle: how far off "
+        "its centre it can look. Scan Width: the search sweep, never past the look angle (the radar screen shows "
+        "twice this). Scan Time: seconds per search sweep (lock scans speed up with it). Max Targets: how many it "
+        "can guide missiles at. Search + track sets get the same values on both radars.")).pack(anchor="w", pady=(2, 0))
+
+    def stock():
+        """(km, look angle, scan width, scan time) of the picked set's first radar as the game has it, or None."""
+        import skins, support_tuning as stn
+        name = pick()
+        if not name or name == none:
+            return None
+        rd = stn.sensor_table()["radars"]
+        for s_ in skins.radar_sets().get(name, []):
+            for l in s_:
+                for m in re.findall(r'blk:t\s*=\s*"([^"]+)"', l):
+                    r_ = rd.get("gamedata/sensors/" + m.lower().rsplit("/", 1)[-1])
+                    if r_ and stn.radar_stock(r_)[0]:
+                        return stn.radar_stock(r_)
+        return None
     ui.section(p, "Radar HUD options (as other ground radars have them)")
     fv = {k: tk.BooleanVar() for k, _, _ in FLAGS}
     for k, text, _ in FLAGS:
@@ -283,12 +308,27 @@ def build_section(p, mw, pick=lambda: None, none=""):
             out.append("%d extra sensor(s) that no tank in the game carries (radar / missile warning receivers and the "
                        "like): they may do nothing on a tank. Check them in game." % len(tests))
         tips.set("\n".join("\u26a0 " + x for x in out))
+        try:
+            sk = stock()
+        except Exception:
+            sk = None
+        own.set("This radar as the game has it: %d km, look angle %d\u00b0, scan width %g\u00b0 in %g s." % sk if sk else "")
     for var in [on] + list(fv.values()) + list(sv.values()):
         var.trace_add("write", warn)
 
     def load(v):
         st["v"], st["c"] = v, cfg(mw, v) if v else dict(DEFAULT)
         on.set(bool(st["c"].get("on")))
+        c = st["c"]
+        if c.get("on") and not any(c.get(k) for k, *_ in TUNE[:4]) and any(c.get(k, 1.0) != 1.0 for k in OLD):
+            try:  # settings from before 15 Dec: show (and from the next Apply, save) what the multipliers gave
+                sk = stock()
+            except Exception:
+                sk = None
+            if sk:
+                c.update(r_km=round(sk[0] * c["r_range"]), r_angle=round(min(180, sk[1] * c["r_look"])),
+                         r_wdeg=round(min(180, sk[2] * c["r_width"]), 1),
+                         r_time=round(max(0.04, sk[3] * c["r_width"] / c["r_speed"]), 2))
         for k, *_ in TUNE:
             nv[k].set("%g" % st["c"][k])
         for k in fv:
@@ -309,6 +349,8 @@ def build_section(p, mw, pick=lambda: None, none=""):
             except ValueError:
                 pass
         c["r_targets"] = int(c["r_targets"])
+        if any(c.get(k) for k, *_ in TUNE[:4]):  # real values set: the old multipliers have had their day
+            c.update({k: 1.0 for k in OLD})
         rt = mw.load_app_settings().get("radar_tune", {})
         keep = {k: x for k, x in c.items() if x and (k not in DEFAULT or x != DEFAULT[k] or k == "on")}
         if c["on"] or c.get("extras") or any(c.get(k) for k in list(fv) + list(sv)):

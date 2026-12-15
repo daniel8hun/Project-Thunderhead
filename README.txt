@@ -168,6 +168,8 @@ Battle recorder ("Start recording" under Create): while it runs it saves the gam
 telemetry (localhost:8111 - the data the in-browser map uses; works offline) once a second: kill /
 damage messages, every unit's position and type, mission status. Start it, play, press Stop; the log
 is in "Battle logs" next to the Map Writer. Attach it when you report a bug - it shows what the AI really did.
+Program log: the tool writes "app log.txt" next to itself - every start (version, Python, game folder), every
+mission it creates and every error with its details. Attach it to a bug report too.
 
 DAMAGE TAB
 Damage your own aircraft / helicopter with a key press in game. The game's "Radio message 1" ... "Radio

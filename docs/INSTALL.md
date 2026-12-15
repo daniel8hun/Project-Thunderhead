@@ -10,7 +10,7 @@
 
 ## Install
 
-There is no ready-made release yet, so you build the program once from this repository.
+Releases are source only (no installer, no ready-made EXE), so you build the program once from the files.
 
 1. Install **Python 3.14** from [python.org](https://www.python.org/downloads/windows/): pick the
    *Windows installer (64-bit)* of the newest 3.14 version and install it with the default options,

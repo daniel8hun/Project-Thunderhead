@@ -12,7 +12,7 @@ WHAT YOU NEED
 
 
 INSTALL
-There is no ready-made release yet, so you build the program once from these files.
+Releases are source only (no installer, no ready-made EXE), so you build the program once from these files.
 1. Install Python 3.14: https://www.python.org/downloads/windows/ - pick the "Windows installer (64-bit)" of
    the newest 3.14 version, keep the default options and tick "Add python.exe to PATH". (Developed and
    tested on 3.14; Python 3.15 should work too, but it hasn't been tested yet.)
@@ -67,4 +67,4 @@ KNOWN ISSUES
 
 REPORTING BUGS
 Open an issue on the project's GitHub page with: what you did, what you expected, what happened, plus a screenshot.
-For a Ground Battle, also attach the newest file in "Battle logs" (made next to the EXE).
+Attach "app log.txt" (made next to the EXE). For a Ground Battle, also attach the newest file in "Battle logs".

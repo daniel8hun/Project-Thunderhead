@@ -42,15 +42,17 @@ It is for solo, offline play only and has no online functionality.
 
 ## Download
 
-There is no ready-made release yet, so you build the program yourself from this repository. It takes a
-few minutes.
+Releases are source only: there is no installer and no ready-made EXE, so you build the program yourself
+from the files. It takes a few minutes.
 
 1. Install **Python 3.14** from [python.org](https://www.python.org/downloads/windows/): pick the
    *Windows installer (64-bit)* of the newest 3.14 version and install it with the default options,
    ticking **Add python.exe to PATH**. The tool is developed and tested on 3.14; Python 3.15 should work
    too, but it hasn't been tested yet.
-2. On this page, click **Code > Download ZIP** and unzip it into the folder that holds your
-   `Ask3lad Test Drive 3.0` folder, so the two sit side by side.
+2. Get the files: on the [Releases](https://github.com/daniel8hun/Project-Thunderhead/releases) page,
+   download **Source code (zip)** of the newest release, or click **Code > Download ZIP** on this page
+   for the very latest files. Unzip it into the folder that holds your `Ask3lad Test Drive 3.0` folder,
+   so the two sit side by side.
 3. In the unzipped folder, double-click `Build EXE.bat`. The first time, it downloads the build tools
    (PyInstaller and Pillow, plus zstandard on Python older than 3.14), so it needs an internet
    connection. When it says *Done*, `Project Thunderhead.exe` is in the folder.
@@ -103,8 +105,8 @@ written and what we do not know, are in [docs/SAFETY.md](docs/SAFETY.md).
 ## Bugs and ideas
 
 Open an [issue](https://github.com/daniel8hun/Project-Thunderhead/issues). Say what you did, what you expected and what happened, and
-add a screenshot. For a Ground Battle, attach the newest file from the `Battle logs` folder next to the
-EXE.
+add a screenshot. Attach `app log.txt` from the folder next to the EXE; for a Ground Battle, also attach
+the newest file from the `Battle logs` folder there.
 
 ## Status
 

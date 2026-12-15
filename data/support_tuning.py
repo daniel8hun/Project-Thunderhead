@@ -23,9 +23,9 @@ FM_REF = "fm/ndx_ground_support.blk"
 FM_REL = os.path.join("content", "pkg_local", "gameData", "flightModels", "fm", "ndx_ground_support.blk")
 DEFAULT = dict(thrust_on=False, thrust=2.0, tough=False, light=False, cannon_on=False, cannon="", cannon_name="",
                radar_on=False, radar_from="", radar_name="", rtune=False, r_range=2.0, r_look=1.0, r_width=1.0,
-               r_speed=1.0, r_targets=0, maws=False, hmd=False, wtune_on=False, wtune={}, gpod_on=False,
+               r_speed=1.0, r_targets=0, r_km=0, r_angle=0, r_wdeg=0, r_time=0, maws=False, hmd=False, wtune_on=False, wtune={}, gpod_on=False,
                gtune={}, aoa=False, tvc=False, nolimit=False, launch_on=False, launch=700, count_on=False,
-               count=99, extras_on=False, extras=[], ammo_on=False, gun_ammo=0, cm_count=0)
+               count=99, extras_on=False, extras=[], ammo_on=False, gun_ammo=0, cm_count=0, fuel_on=False, fuel=1.0)
 TANK_REL = os.path.join("content", "pkg_local", "gameData", "units", "tankModels", "ask3lad_ground_player.blk")
 LAUNCH = re.compile(r"^(\s*)planeStartSpeed:r\s*=\s*([\d.]+)")
 COUNT = re.compile(r"^(\s*)count:i\s*=\s*(\d+)")  # (inside supportPlane{} - the tank file has no other count)
@@ -611,6 +611,12 @@ def flight_model(ref, e, st, load=0):
         for k in ("FlapsDestructionIndSpeedP0", "FlapsDestructionIndSpeedP1"):
             if k in e:
                 mass.append('"@override:%s":p2 = %s, 5000' % (k, num(e[k][0])))
+    if st.get("fuel_on") and e.get("fuel"):  # 15 Dec (Dani): fuel amount - every tank's size, scaled
+        k = float(st.get("fuel", 1.0))
+        mass += ['"@override:%s":r = %s' % (n, num(x * k)) for n, x in sorted(e["fuel"].items())]
+        if e.get("tanks"):  # the separate tanks are what the game fills (MaxFuelMass0 alone did nothing, Dani 15 Dec)
+            mass += ['"@override:Parts" {'] + ['  "@override:%s":r = %s' % (n, num(x * k))
+                                               for n, x in sorted(e["tanks"].items())] + ["}"]
     if mass:
         parts.append(nest("Mass", mass))
     if st.get("aoa"):  # Ask3lad: AoA limits -90..90 and no AoA/G limiter (the autopilot that keeps you in the envelope)
@@ -726,10 +732,34 @@ def radar_range(rd):
     return (max(r) / 1000 if r else 0), (max(a) if a else 0)
 
 
+def radar_stock(rd):
+    """(range km, look angle deg, widest search scan deg, longest search scan time s) of a radar as the game has it."""
+    km, az = radar_range(rd)
+    radar = [abs(float(x)) for path, k, _, v in rd["t"] if k == "azimuthLimits" and "irst" not in path.lower()
+             for x in v.split(",")]  # the radar's own look angle (an IRST in the same file often looks wider)
+    srch = lambda key: [float(v) for path, k, _, v in rd["t"] if k == key and
+                        not any(w in path.rsplit("/", 1)[-1].lower() for w in LOCKISH)]
+    return km, (max(radar) if radar else az), max(srch("width") or [0]), max(srch("period") or [0])
+
+
 def radar_text(game, rd, st):
-    """Our radar file: the game's one with ranges, look angles, scan widths and times and targets changed."""
+    """Our radar file: the game's one with ranges, look angles, scan widths and times and targets changed.
+    15 Dec (Dani: "as in Ask3lad's app"): real values - r_km (detection range), r_angle (look angle), r_wdeg (scan
+    width), r_time (scan time), each 0 = not set. Like his radar tuning copy (compared with the game's RBE2): the
+    longest range / widest look / widest search scan / longest search scan becomes the value and everything else
+    of that kind is scaled by the same factor; his scan time scales every scan time, lock scans too.
+    Without them (older settings, the ground radar page) the multipliers r_range / r_look / r_width / r_speed."""
     R, L, W, S = (float(st[k]) for k in ("r_range", "r_look", "r_width", "r_speed"))
+    km, az, sw, sp = radar_stock(rd)
+    real = lambda key, base: float(st.get(key) or 0) / base if st.get(key) and base else None
+    if any(st.get(k) for k in ("r_km", "r_angle", "r_wdeg", "r_time")):  # real values: one left at 0 = the radar's own
+        R, L, W, T = (real(k, b) or 1.0 for k, b in (("r_km", km), ("r_angle", az), ("r_wdeg", sw), ("r_time", sp)))
+    else:
+        T = None
     n = int(st.get("r_targets") or 0)
+    # a scan pattern's new look limit: a real-value scan width stops there (in game 15 Dec: width 100 with the
+    # look angle left at 70 swept 200 degrees, out of the scope - "width" is to each side, the game shows twice it)
+    look = {path: min(180, max(abs(float(x)) for x in v.split(",")) * L) for path, k, _, v in rd["t"] if k == "azimuthLimits"}
     tree, has_n = {}, False
     for path, k, t, v in rd["t"]:
         vals = [float(x) for x in v.split(",")]
@@ -745,10 +775,12 @@ def radar_text(game, rd, st):
         elif k == "width":
             if not search:
                 continue
-            vals = [min(360, x * W) for x in vals]
+            vals = [min(look.get(path, 360) if st.get("r_wdeg") else 360, x * W) for x in vals]
         elif k == "period":
-            vals = [x * (W if search else 1) / S for x in vals]
+            vals = [x * T for x in vals] if T else [x * (W if search else 1) / S for x in vals]
         else:  # ranges
+            if st.get("r_km") and path.lower().startswith("transivers/") and "irst" in path.lower():
+                continue  # (his copy leaves the IRST's own range alone)
             vals = [x * R for x in vals]
         node = tree
         for p in [p for p in path.split("/") if p]:
@@ -1144,15 +1176,15 @@ def build_tab(parent, wt, mw):
         pages[name] = bodies[name] = f
     v = {k: tk.BooleanVar() for k in ("thrust_on", "light", "tough", "cannon_on", "radar_on", "rtune", "maws", "hmd",
                                        "wtune_on", "gpod_on", "aoa", "tvc", "nolimit", "launch_on", "extras_on",
-                                       "count_on", "ammo_on")}
-    num_v = {k: tk.DoubleVar(value=DEFAULT[k]) for k in ("thrust", "r_range", "r_look", "r_width", "r_speed")}
+                                       "count_on", "ammo_on", "fuel_on")}
+    num_v = {k: tk.DoubleVar(value=DEFAULT[k]) for k in ("thrust", "r_range", "r_look", "r_width", "r_speed", "fuel", "r_km", "r_angle", "r_wdeg", "r_time")}
     num_v["r_targets"] = tk.IntVar(value=0)
     num_v["launch"] = tk.IntVar(value=DEFAULT["launch"])
     num_v["count"] = tk.IntVar(value=DEFAULT["count"])
     num_v["gun_ammo"] = tk.IntVar(value=0)
     num_v["cm_count"] = tk.IntVar(value=0)
     names = {k: tk.StringVar() for k in ("cannon_name", "radar_name")}
-    note = {k: tk.StringVar() for k in ("thrust", "light", "cannon", "radar", "wtune", "gpod", "aoa", "tvc", "nolimit", "launch", "count", "ammo")}
+    note = {k: tk.StringVar() for k in ("thrust", "light", "cannon", "radar", "wtune", "gpod", "aoa", "tvc", "nolimit", "launch", "count", "ammo", "fuel")}
 
     def row(page, title, key, text):
         blk = tk.Frame(bodies[page], bg=CARD, pady=6)  # this option's card
@@ -1218,6 +1250,12 @@ def build_tab(parent, wt, mw):
     tipv = {k: tk.StringVar() for k in ("thrust", "aoa")}  # 8 Dec: what to tick with it, in yellow
     lab(pages["Flight"], textvariable=tipv["thrust"], bg=CARD, fg="#e8c547", anchor="w", justify="left",
         wraplength=680, font=("Segoe UI", 8)).pack(fill="x", padx=38)
+    row("Flight", "Fuel Load", "fuel_on", "Multiplies the size of every fuel tank, and with it the fuel the aircraft "
+        "is launched with: below 1 for a short, light sortie, above 1 to stay up longer (the fuel's weight changes too).")
+    ff = tk.Frame(pages["Flight"], bg=CARD)
+    ff.pack(fill="x", padx=38, pady=(4, 0))
+    spin(ff, "fuel", 0.1, 5.0, 0.1, "Fuel x")
+    note_line("Flight", "fuel")
     row("Flight", "Weightless Loadout", "light", "Your plane flies as if it carries nothing: it gets lighter by the weight "
         "of its loadout, and bombs, rockets, missiles, drop tanks and pods have no drag. Weapons keep their real mass, so "
         "they fall and fly true. Once you've dropped them the plane is lighter than stock.")
@@ -1413,17 +1451,17 @@ def build_tab(parent, wt, mw):
     row("Sensors", "Radar Override", "radar_on", "Fit the radar of any other aircraft, e.g. an AESA radar on an older jet. "
         "Your cockpit screens stay your own, so some radar modes may look wrong.")
     search("Sensors", "radar_name", lambda: radar_choices())
-    row("Sensors", "Radar Tuning", "rtune", "Make your radar see further, turn further to the sides, scan wider and faster, "
+    row("Sensors", "Radar Tuning", "rtune", "Set your radar's reach, how far off the nose it can look, how wide and how fast it scans, "
         "and track more targets. Works with Radar Override.")
     rf = tk.Frame(pages["Sensors"], bg=CARD)
     rf.pack(fill="x", padx=38, pady=(4, 0))
-    spin(rf, "r_range", 0.5, 10, 0.1, "Range x")
-    spin(rf, "r_look", 1, 2, 0.05, "Look to the sides x")
+    spin(rf, "r_km", 1, 1000, 5, "Detection Range (km)", width=6)
+    spin(rf, "r_angle", 1, 180, 5, "Look Angle (\u00b0 to each side)")
     rf = tk.Frame(pages["Sensors"], bg=CARD)
     rf.pack(fill="x", padx=38, pady=(4, 0))
-    spin(rf, "r_width", 1, 4, 0.1, "Scan width x")
-    spin(rf, "r_speed", 0.5, 4, 0.1, "Scan speed x")
-    spin(rf, "r_targets", 0, 99, 1, "Targets (0 = own)", width=4)
+    spin(rf, "r_wdeg", 1, 180, 5, "Scan Width (\u00b0 to each side)")
+    spin(rf, "r_time", 0.04, 20, 0.1, "Scan Time (s)", width=6)
+    spin(rf, "r_targets", 0, 100, 1, "Max Targets (0 = own)", width=4)
     note_line("Sensors", "radar")
     row("Sensors", "Missile Warning and IR Jammer", "maws", "Adds a missile approach warner (the MiG-35's) and a jammer "
         "that throws off heat seekers (the AH-64E's CIRCM).")
@@ -1493,6 +1531,10 @@ def build_tab(parent, wt, mw):
             k = num_v["thrust"].get() if v["thrust_on"].get() else 1.0
             note["thrust"].set("%d engine%s  -  %s kgf from %s kgf" % (e.get("engines", 1), "s" if e.get("engines", 1) > 1
                                else "", format(int(tot * k), ","), format(int(tot), ",")))
+        tanks = sum((e or {}).get("fuel", {}).values())
+        note["fuel"].set("" if not e else "No fuel tank found in this aircraft's flight model." if not tanks else
+                         "%s kg from %s kg" % (format(int(tanks * (num_v["fuel"].get() if v["fuel_on"].get() else 1.0)), ","),
+                                               format(int(tanks), ",")))
         g = (S.get("guns") or 0)
         info = gun_info(mw, donor_guns(mw).get(names["cannon_name"].get(), ""))
         note["cannon"].set(("Your aircraft's own guns: %d - each gets this one." % g + ("\n" + info if info else "")) if g else
@@ -1504,25 +1546,34 @@ def build_tab(parent, wt, mw):
         if not rd:
             note["radar"].set("This aircraft has no radar - pick one with Radar Override." if S["air"] else "")
             return
-        km, az = radar_range(rd)
-        if v["rtune"].get():
-            try:
-                k, l = float(num_v["r_range"].get()), float(num_v["r_look"].get())
-            except (tk.TclError, ValueError):
-                k, l = 1, 1
-            note["radar"].set("%s: %d km to %d km, +-%d deg to +-%d deg" % (rd["name"], km, km * k, az, min(180, az * l)))
-        else:
-            note["radar"].set("%s: %d km, +-%d deg" % (rd["name"], km, az))
+        km, az, sw, sp = radar_stock(rd)
+        try:
+            # a box at 0 = not set: it shows the radar's own value - or, for settings from before 15 Dec (all four
+            # at 0, in multipliers), what those gave. (Dani's Look Angle was saved as 0 once: a 0 never stays.)
+            m = {k: float(num_v[k].get()) for k in ("r_range", "r_look", "r_width", "r_speed")}
+            old = v["rtune"].get() and not any(float(num_v[k].get()) for k in ("r_km", "r_angle", "r_wdeg", "r_time"))
+            was, S["loading"] = S["loading"], True
+            for k, own, mult in (("r_km", round(km), m["r_range"]), ("r_angle", round(az), m["r_look"]),
+                                 ("r_wdeg", round(sw, 1), m["r_width"]), ("r_time", round(sp, 2), m["r_width"] / m["r_speed"])):
+                if not float(num_v[k].get()):
+                    num_v[k].set(round(max(0.04, own * mult), 2) if old else own)
+            S["loading"] = was
+        except (tk.TclError, ValueError, ZeroDivisionError):
+            pass
+        note["radar"].set("%s as the game has it: %d km, look angle %d\u00b0, scan width %g\u00b0 in %g s. Look angle and scan "
+                          "width count to each side of the nose (the game's radar screen shows twice the width); "
+                          "the scan never goes past the look angle." % (rd["name"], km, az, sw, sp))
 
     def save(*_):
         if not S["air"] or S["loading"]:
             return
         try:
             vals = {k: max(lo, min(hi, round(float(num_v[k].get()), 2))) for k, lo, hi in (
-                ("thrust", 0.5, 6), ("r_range", 0.5, 10), ("r_look", 1, 2), ("r_width", 1, 4), ("r_speed", 0.5, 4))}
+                ("thrust", 0.5, 6), ("r_range", 0.5, 10), ("r_look", 1, 2), ("r_width", 1, 4), ("r_speed", 0.5, 4),
+                ("fuel", 0.1, 5), ("r_km", 0, 1000), ("r_angle", 0, 180), ("r_wdeg", 0, 180), ("r_time", 0, 20))}
             vals["launch"] = max(50, min(1500, int(float(num_v["launch"].get()))))
             vals["count"] = max(1, min(99, int(float(num_v["count"].get()))))
-            vals["r_targets"] = max(0, min(99, int(num_v["r_targets"].get())))
+            vals["r_targets"] = max(0, min(100, int(num_v["r_targets"].get())))
             vals["gun_ammo"] = max(0, min(50000, int(float(num_v["gun_ammo"].get()))))
             vals["cm_count"] = max(0, min(9999, int(float(num_v["cm_count"].get()))))
         except (tk.TclError, ValueError):
@@ -1537,7 +1588,7 @@ def build_tab(parent, wt, mw):
         show()
         try:
             changed = apply(wt.get(), mw)
-            on = [n for n, k in (("launch %d km/h" % vals["launch"], "launch_on"), ("%d planes" % vals["count"], "count_on"), ("thrust x%g" % vals["thrust"], "thrust_on"), ("weightless", "light"),
+            on = [n for n, k in (("launch %d km/h" % vals["launch"], "launch_on"), ("%d planes" % vals["count"], "count_on"), ("thrust x%g" % vals["thrust"], "thrust_on"), ("fuel x%g" % vals["fuel"], "fuel_on"), ("weightless", "light"),
                                  ("indestructible", "tough"), ("cannon", "cannon_on"), ("radar override", "radar_on"),
                                  ("radar tuning", "rtune"), ("missile warning", "maws"), ("helmet sight", "hmd"),
                                  ("weapon tuning", "wtune_on"), ("gun pods", "gpod_on"), ("AoA unlock", "aoa"),

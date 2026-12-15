@@ -34,6 +34,12 @@ class Nav(ttk.Frame):
         self.body = ttk.Frame(self)
         self.body.pack(side="left", fill="both", expand=True, padx=(10, 0))
         self.pages, self.current, self.mw = [], None, None
+        try:  # 15 Dec: the program's log and the new-version check start with the window (no EXE rebuild needed)
+            import applog, update_check
+            applog.start(self.winfo_toplevel())
+            update_check.start(self.winfo_toplevel())
+        except Exception:
+            pass
 
     def add(self, frame, text=""):
         title = text.strip()
@@ -277,3 +283,54 @@ def error_page(parent, title, error, advice=""):
     ttk.Label(box, text=str(error), foreground="#ff6b6b", wraplength=900, justify="left").pack(anchor="w")
     if advice:
         hint(box, advice).pack(anchor="w", pady=(4, 0))
+
+
+def busy_run(widget, canvases, work, text="Creating the battle..."):
+    """Run work() in a background thread and return what it returns (or raise what it raised), with a turning
+    circle and 'text' on the canvases meanwhile. 15 Dec (Dani): on his Windows PC the first version's circle stood
+    still and the window froze until the build was done - every frame and every window event had to win Python
+    back from the busy build thread. So nothing here needs Python while it waits: the circle is turned by a small
+    Tcl timer of its own, and wait_variable keeps the window alive inside Tk; Python only looks every 150 ms
+    whether the work is done."""
+    import threading
+    job = {}
+
+    def run():
+        try:
+            job["res"] = work()
+        except BaseException as ex:  # handed to the caller below
+            job["err"] = ex
+    widget.tk.eval("""proc ndx_spin {c k} {
+        if {![winfo exists $c] || [llength [$c find withtag busyarc]] == 0} return
+        $c itemconfigure busyarc -start [expr {-30 * $k}]
+        after 80 [list ndx_spin $c [expr {($k + 1) % 12}]]
+    }""")
+    for c in canvases:
+        try:
+            c.delete("busy")
+            x, y = c.winfo_width() / 2, c.winfo_height() / 2
+            c.create_oval(x - 24, y - 24, x + 24, y + 24, fill="#10141a", outline="", tags="busy")
+            c.create_arc(x - 16, y - 16, x + 16, y + 16, start=0, extent=270, style="arc", outline="#4da6ff", width=4,
+                         tags=("busy", "busyarc"))
+            c.create_text(x, y + 38, text=text, fill="#ffffff", font=("Segoe UI", 9, "bold"), tags="busy")
+            c.tk.call("ndx_spin", str(c), 0)
+        except tk.TclError:
+            pass  # a pop-out window that was just closed
+    done = tk.BooleanVar(widget, False)
+
+    def poll():
+        if job:
+            done.set(True)
+        else:
+            widget.after(150, poll)
+    threading.Thread(target=run, daemon=True).start()
+    poll()
+    widget.wait_variable(done)  # (ends with a TclError if the program is closed meanwhile)
+    for c in canvases:
+        try:
+            c.delete("busy")
+        except tk.TclError:
+            pass
+    if "err" in job:
+        raise job["err"]
+    return job["res"]

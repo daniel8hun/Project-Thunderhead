@@ -206,11 +206,15 @@ def plane_caps(text):
         caps["ins" if f.lower().startswith("havepoint") else "helmet"] = ""
     gives = {"radar": ("radar", "sensor"), "radarSs": ("radarSs",), "sensor": ("sensor",), "esm": ("esm",),
              "irst": ("sensor",), "tracker": ("sensor",)}
-    for s in re.findall(r"gamedata/sensors/([^\"/]+?)\.blk", text, re.I):
+    # 15 Dec: also a file in a subfolder - Support Tuning's tuned radar is gameData/sensors/ndx_tuning/<name>.blk,
+    # which was missed, so a tuned MiG-29 "had no radar" (Dani)
+    for s in re.findall(r"gamedata/sensors/(?:[^\"/]+/)*([^\"/]+?)\.blk", text, re.I):
         d = des()["sensors"].get(s.lower()) or {}
         for t in d.get("t", []):
             for src in gives.get(t, ()):
                 caps.setdefault(src, "")
+        if "radar" in d.get("t", []):
+            caps["radar name"] = d.get("n", s)  # for the texts below
         for src, modes in d.get("m", {}).items():
             if src != "radar":  # the plain radar lock needs no mode names
                 caps[src] = "%s: %s" % (d.get("n", s), " / ".join(modes))
@@ -221,12 +225,20 @@ def on_plane(caps, blk, stats):
     """(True / False / None = nothing needed, text): can a plane with these caps aim this weapon?"""
     d = des()["weapons"].get(blk.lower())
     g, radar = stats.get("guidance"), "radar" in caps  # caps: plane_caps()
+    name = " (%s)" % caps["radar name"] if caps.get("radar name") else ""
+    fit = (" To use it, give the plane a radar first: Support Tuning > Sensors > Radar Override for the support "
+           "aircraft, the radar option in Ask3lad's app for the test-drive aircraft.")
     if not d and g == "sarh":  # radar air-to-air missiles list no sources: they need the plane's radar
-        return radar, ("Yes - lock the target with your radar and keep it locked." if radar else
-                       "No - it homes on your radar's reflections, and this plane has no radar.")
+        return radar, ("Yes - lock the target with this plane's radar%s and keep it locked until the hit: the missile "
+                       "homes on your radar's reflections." % name if radar else
+                       "No - this plane has no radar. The missile has no seeker of its own that finds a target; it only "
+                       "follows the reflections of your radar, so without one it flies straight." + fit)
     if not d and g == "arh" and stats.get("kind") == "missile":
-        return radar, ("Yes - lock the target with your radar and fire." if radar else
-                       "Not reliably - with no radar it can't be given a target, only fired blind.")
+        return radar, ("Yes - lock the target with this plane's radar%s and fire. The missile's own radar takes over "
+                       "near the target." % name if radar else
+                       "Not reliably - this plane has no radar, so the missile gets no target before launch. Fired "
+                       "without a lock it flies straight ahead and only hits what happens to cross its own small "
+                       "radar's view." + fit)
     if not d:
         return None, "Nothing special needed."
     if g == "ir" and d.get("air"):  # heat-seekers lock by themselves (A-4s carry Sidewinders)
@@ -238,4 +250,5 @@ def on_plane(caps, blk, stats):
     if use:
         how = " or ".join(SRC.get(s, s) + (" (%s)" % caps[s] if caps.get(s) else "") for s in use)
         return True, "Yes - aim it with the %s.%s" % (how, big)
-    return False, "No - it needs a %s, and this plane has none." % " or ".join(SRC.get(s, s) for s in d["src"])
+    return False, ("No - it has to be given its target with a %s before launch, and this plane has none of that, so "
+                   "the weapon would leave the rail unguided." % " or ".join(SRC.get(s, s) for s in d["src"]))

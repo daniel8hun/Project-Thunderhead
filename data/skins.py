@@ -608,6 +608,8 @@ def build_tab(parent, wt, mw):
             text, level = "\u2717 Couldn't apply: %s" % e, "error"
         info.set(text)
         info_lbl.configure(foreground={"ok": "#5fd38d", "warn": "#f0a030", "error": "#ff6b6b"}[level])
+        if asec:  # 15 Dec (Dani): the Ammo page's weapon list follows a weapon change without "Reload vehicles"
+            asec[0]()
 
     ttk.Button(bar, text="Apply", command=apply).pack(side="left", anchor="n")
     ttk.Button(bar, text="Reload vehicles", command=refresh).pack(side="left", padx=6, anchor="n")

@@ -12,3 +12,4 @@ build_tmp/
 *.exe
 *.zip
 crash log.txt
+app log.txt

@@ -836,7 +836,82 @@ def water_mask(dst, mw):
 _roads, _routes = {}, {}
 _STEPS = ((-1, 0, 1.0), (1, 0, 1.0), (0, -1, 1.0), (0, 1, 1.0),
           (-1, -1, 1.4142), (-1, 1, 1.4142), (1, -1, 1.4142), (1, 1, 1.4142))
-ROAD_GRID = 512  # the router's grid: NEAREST-resized, as a road is 2 px wide
+ROAD_GRID = 1024  # the router's grid on a 4 km map (13 Dec: was 512 = 8 m cells; now 4 m, so narrow streets stay
+#                   open); 512 on smaller ones (2 km: 4 m too) - road_grid(), rr[7]
+BLOCKED = 255  # route cost code: off the game's navmesh - no route goes there
+NAV_REACH = 24  # metres: a spot this close to the navmesh can be driven to (AI moves use the navmesh)
+NAV_AREA = 60  # metres: off the mesh with mesh this close on 3 or 4 sides = a block in a town (see _enclosed)
+_navs = {}
+
+
+def nav_polys(dst, mw):
+    """13 Dec: the game's own navigation mesh of the map (levels/<map>.bin, the mesh AI tank moves drive on), as
+    polygons [(x, z), ...] - packed by dev/generators/make_navmesh.py. None if the map has none in our data
+    (Maginot Line keeps its mesh in a form we can't read: the map picture guesses the roads there)."""
+    if dst not in _navs:
+        _navs[dst] = None
+        name = dst + ".nav"
+        if name in getattr(mw, "PACKED", ()):
+            try:
+                import zlib
+                from array import array
+                blob = mw.read_pack(name)
+                a = array("i", zlib.decompress(blob[blob.index(b"\n") + 1:]))
+                out, i = [], 0
+                while i < len(a):
+                    n = a[i]
+                    out.append([(a[i + 1 + 2 * k] / 10.0, a[i + 2 + 2 * k] / 10.0) for k in range(n)])
+                    i += 1 + 2 * n
+                _navs[dst] = out or None
+            except Exception:
+                _navs[dst] = None
+    return _navs[dst]
+
+
+_obs = {}
+
+
+def obstacles(dst, mw):
+    """13 Dec: what stands on the map - from the level's placed objects and their models' sizes
+    (dev\\generators\\make_obstacles.py, data\\mapdata7.pack). (cls, top, S, box, populated): bytes per route-grid
+    cell, rows from the north edge - cls 0 nothing, 1 tree, 2 low (wall, fence: 1-2.5 m), 3 building / tall
+    solid; top = the tallest object there, metres. None if the map isn't in our data."""
+    if dst not in _obs:
+        _obs[dst] = None
+        name = dst + ".obs"
+        if name in getattr(mw, "PACKED", ()):
+            try:
+                import zlib
+                blob = mw.read_pack(name)
+                cut = blob.index(b"\n")
+                hdr = json.loads(blob[:cut])
+                raw, S = zlib.decompress(blob[cut + 1:]), hdr["S"]
+                from PIL import Image, ImageFilter
+                # where the level places objects at all (+-~100 m): outside it (Berlin's outer city) only the
+                # picture knows the buildings
+                some = Image.frombytes("L", (S, S), raw[:S * S]).point(lambda q: 255 if q else 0)
+                some = some.resize((S // 8, S // 8), Image.BOX).point(lambda q: 255 if q else 0)
+                some = some.filter(ImageFilter.MaxFilter(7)).resize((S, S), Image.NEAREST).tobytes()
+                _obs[dst] = (raw[:S * S], raw[S * S:], S, hdr["box"], some)
+            except Exception:
+                _obs[dst] = None
+    return _obs[dst]
+
+
+def nav_mask(dst, mw, box, W, H):
+    """The navmesh drawn on a W x H picture of box (white = drivable), or None. Outlines too, so a lane thinner
+    than a pixel stays joined up."""
+    polys = nav_polys(dst, mw)
+    if not polys:
+        return None
+    from PIL import Image, ImageDraw
+    img = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(img)
+    sx, sz = W / (box[2] - box[0]), H / (box[3] - box[1])
+    for q in polys:
+        pts = [((x - box[0]) * sx, (box[3] - z) * sz) for x, z in q]
+        d.polygon(pts, fill=255, outline=255)
+    return img
 
 
 def _ribbons(mask):
@@ -875,6 +950,75 @@ def _ribbons(mask):
             for i in comp:
                 keep[i] = 255
     return Image.frombytes("L", (W, H), bytes(keep))
+
+
+def _enclosed(npx, S, r):
+    """255 where a cell off the navmesh has mesh within r cells on at least 3 of its 4 sides (left, right, up,
+    down): inside a town block or a walled yard - the mesh goes round it, so the AI can't drive there. A cell
+    beside a lane over open ground sees mesh on one side only."""
+    far = r + 1
+    hits = bytearray(S * S)
+    for row in range(S):  # nearest mesh cell to the left, then to the right, along each row
+        o, last = row * S, -far
+        for x in range(S):
+            if npx[o + x]:
+                last = x
+            elif x - last <= r:
+                hits[o + x] += 1
+        last = S + far
+        for x in range(S - 1, -1, -1):
+            if npx[o + x]:
+                last = x
+            elif last - x <= r:
+                hits[o + x] += 1
+    for x in range(S):  # and up / down each column
+        last = -far
+        for z in range(S):
+            if npx[z * S + x]:
+                last = z
+            elif z - last <= r:
+                hits[z * S + x] += 1
+        last = S + far
+        for z in range(S - 1, -1, -1):
+            if npx[z * S + x]:
+                last = z
+            elif last - z <= r:
+                hits[z * S + x] += 1
+    return bytes(255 if h >= 3 else 0 for h in hits)
+
+
+def _main_part(cost, S):
+    """255 where a cell belongs to the biggest joined-up part of the routable cells (8-neighbours), else 0.
+    One labelling pass over a grid with a 1-cell border (no edge checks): ~1 s for 1024 x 1024."""
+    from array import array
+    Q = S + 2
+    ok = bytearray(Q * Q)
+    for z in range(S):
+        o = (z + 1) * Q + 1
+        ok[o:o + S] = bytes(0 if c == BLOCKED else 1 for c in cost[z * S:(z + 1) * S])
+    lab = array("i", bytes(4 * Q * Q))
+    nbr = (-1, 1, -Q, Q, -Q - 1, -Q + 1, Q - 1, Q + 1)
+    best, best_n, n = 0, 0, 0
+    for s in range(Q * Q):
+        if not ok[s] or lab[s]:
+            continue
+        n += 1
+        lab[s], st, k = n, [s], 0
+        while st:
+            i = st.pop()
+            k += 1
+            for d in nbr:
+                j = i + d
+                if ok[j] and not lab[j]:
+                    lab[j] = n
+                    st.append(j)
+        if k > best_n:
+            best, best_n = n, k
+    out = bytearray(S * S)
+    for z in range(S):
+        row = lab[(z + 1) * Q + 1:(z + 1) * Q + 1 + S]
+        out[z * S:(z + 1) * S] = bytes(255 if q == best else 0 for q in row)
+    return out
 
 
 def road_rasters(dst, mw):
@@ -925,7 +1069,7 @@ def road_rasters(dst, mw):
             flat = ImageChops.lighter(ImageChops.difference(r, g), ImageChops.difference(g, b))
             rock = ImageChops.multiply(flat.point(lambda v_: 255 if v_ < 14 else 0),
                                        lum.point(lambda v_: 255 if v_ > 110 else 0)).filter(ImageFilter.MaxFilter(3))
-            S = ROAD_GRID
+            S = ROAD_GRID if box[2] - box[0] > 3000 else ROAD_GRID // 2
             rp = road.filter(ImageFilter.MaxFilter(3)).resize((S, S), Image.NEAREST).tobytes()
             kp = rock.resize((S, S), Image.NEAREST).tobytes()
             wp = sea.resize((S, S), Image.NEAREST).tobytes()
@@ -933,7 +1077,48 @@ def road_rasters(dst, mw):
             cost = bytearray(S * S)
             for i in range(S * S):
                 cost[i] = 1 if rp[i] else (250 if wp[i] else (60 if kp[i] else (30 if dp[i] else 8)))
-            _roads[dst] = (bytes(cost), box, road, rock, (W, H))
+            # 13 Dec: the game's navmesh (the mesh AI tank moves drive on). Where it is dense - towns, a factory,
+            # Breslau's whole centre - it is the only way through: off it = blocked (Sweden: routes went through
+            # blocks of houses and across the harbour). Elsewhere it is a few lanes over open ground the AI also
+            # drives on (Eastern Europe has it only in its town), so off it the picture's guess still counts.
+            # On it: a lane (costs as a road), also over "water" (a bridge), "rock" or "woods".
+            # 13 Dec: the real buildings, walls and trees (placed objects) instead of the picture's guess where
+            # we have them: a building blocks, a wall or fence costs like rock (a tank can push through some),
+            # trees like woods. The navmesh below still wins (it knows the gaps).
+            ob = obstacles(dst, mw)
+            if ob and ob[2] == S and [round(v) for v in ob[3]] == [round(v) for v in box]:
+                ocls = ob[0]
+                for i in range(S * S):
+                    k = ocls[i]
+                    if k == 3:
+                        cost[i] = BLOCKED
+                    elif k == 2 and cost[i] != 250:
+                        cost[i] = 60
+                    elif k == 1 and cost[i] in (1, 8):
+                        cost[i] = 30
+            nav, reach, raw = nav_mask(dst, mw, box, S, S), None, bytes(cost)  # raw: picture + objects, no mesh
+            if nav:
+                from PIL import ImageFilter
+                npx = nav.tobytes()
+                cell = (box[2] - box[0]) / S
+                dense = _enclosed(npx, S, max(2, round(NAV_AREA / cell)))
+                for i in range(S * S):
+                    if npx[i]:
+                        cost[i] = 1
+                    elif dense[i]:
+                        cost[i] = BLOCKED
+                # only the main part: bits of mesh inside yards or on roofs aren't joined to it (Abandoned
+                # Factory: a base set down on one got no route at all)
+                main = _main_part(cost, S)
+                for i in range(S * S):
+                    if not main[i]:
+                        cost[i] = BLOCKED
+                strict = bytes(255 if npx[i] and main[i] else 0 for i in range(S * S))
+                k = 2 * max(1, round(NAV_REACH / cell)) + 1
+                near = Image.frombytes("L", (S, S), strict).filter(ImageFilter.MaxFilter(min(k, 25))).tobytes()
+                # reach: drivable to - near the mesh, or off it where it isn't dense (open ground)
+                reach = (bytes(255 if near[i] or not dense[i] else 0 for i in range(S * S)), strict, dense)
+            _roads[dst] = (bytes(cost), box, road, rock, (W, H), reach, raw, S)
     except Exception:
         _roads[dst] = None
     return _roads[dst]
@@ -952,7 +1137,7 @@ def style_cost(dst, cost, style):
     """The cost raster with a style's prices (water stays 250)."""
     if (dst, style) not in _styled:
         rd, op, rk, wd = STYLES[style]
-        tbl = {1: rd, 8: op, 60: rk, 30: wd, 250: 250}
+        tbl = {1: rd, 8: op, 60: rk, 30: wd, 250: 250, BLOCKED: None}
         _styled[(dst, style)] = [tbl[c] for c in cost]
     return _styled[(dst, style)]
 
@@ -967,19 +1152,22 @@ def drive_field(dst, mw, src):
     rr = road_rasters(dst, mw)
     if not rr:
         return None
-    S2, box = ROAD_GRID // 2, rr[1]
+    S2, box = rr[7] // 2, rr[1]
     key = (dst, int((src[0] - box[0]) / (box[2] - box[0]) * S2), int((box[3] - src[1]) / (box[3] - box[1]) * S2))
     if key in _fields:
         return _fields[key]
     import heapq
     c5 = style_cost(dst, rr[0], "mixed")
-    S = ROAD_GRID
+    S = rr[7]
     cost = []
-    for z in range(S2):  # 2x2 cells into one: the cheapest of them (a road stays a road), water if half is
-        for x in range(S2):
+    for z in range(S2):  # 2x2 cells into one: the cheapest of them (a road stays a road), water if half is,
+        for x in range(S2):  # off the navmesh if all four are
             q = [c5[(2 * z + a_) * S + 2 * x + b_] for a_ in (0, 1) for b_ in (0, 1)]
-            cost.append(250 if sum(v_ == 250 for v_ in q) >= 2 else min(v_ for v_ in q if v_ != 250))
-    start = min(S2 - 1, max(0, key[2])) * S2 + min(S2 - 1, max(0, key[1]))
+            q = [v_ for v_ in q if v_ is not None]
+            cost.append(None if not q else (250 if sum(v_ == 250 for v_ in q) >= 2 else min(v_ for v_ in q if v_ != 250)))
+    start = snap_cell(cost, S2, min(S2 - 1, max(0, key[1])), min(S2 - 1, max(0, key[2])))
+    if start is None:
+        return None
     dist, metres = [1e18] * (S2 * S2), [1e18] * (S2 * S2)
     cell = (box[2] - box[0]) / S2
     dist[start], metres[start], pq = 0.0, 0.0, [(0.0, start)]
@@ -992,6 +1180,8 @@ def drive_field(dst, mw, src):
             jx, jz = x + dx, z + dz
             if 0 <= jx < S2 and 0 <= jz < S2:
                 j = jz * S2 + jx
+                if cost[j] is None:
+                    continue
                 nd = d + cost[j] * w
                 if nd < dist[j]:
                     dist[j], metres[j] = nd, metres[i] + w * cell
@@ -1002,11 +1192,34 @@ def drive_field(dst, mw, src):
     return out
 
 
+def snap_cell(cost, S, x, z, r=40):
+    """The nearest routable cell to grid cell (x, z) (itself if it is one), within r cells; None if none."""
+    if cost[z * S + x] is not None:
+        return z * S + x
+    for d in range(1, r + 1):
+        best = None
+        for i in range(-d, d + 1):
+            for jx, jz in ((x + i, z - d), (x + i, z + d), (x - d, z + i), (x + d, z + i)):
+                if 0 <= jx < S and 0 <= jz < S and cost[jz * S + jx] is not None:
+                    e = (jx - x) ** 2 + (jz - z) ** 2
+                    if best is None or e < best[0]:
+                        best = (e, jz * S + jx)
+        if best:
+            return best[1]
+    return None
+
+
 def field_at(f, x, z):
     dist, box, S2 = f
     i = int((x - box[0]) / (box[2] - box[0]) * S2)
     j = int((box[3] - z) / (box[3] - box[1]) * S2)
-    return dist[j * S2 + i] if 0 <= i < S2 and 0 <= j < S2 else 1e18
+    if not (0 <= i < S2 and 0 <= j < S2):
+        return 1e18
+    if dist[j * S2 + i] < 1e17:
+        return dist[j * S2 + i]
+    r = max(1, int(NAV_REACH / ((box[2] - box[0]) / S2)))  # 13 Dec: off the navmesh - its nearest drivable cell
+    near = [dist[v * S2 + u] for v in range(max(0, j - r), min(S2, j + r + 1)) for u in range(max(0, i - r), min(S2, i + r + 1))]
+    return min(near)
 
 
 def pick_route(dst, mw, a, b, wear, n, branch=None):
@@ -1018,6 +1231,37 @@ def pick_route(dst, mw, a, b, wear, n, branch=None):
         if not r or r[2] <= LIMIT[st]:
             break
     return r
+
+
+def _search(cost, used, S, start, goal_, box):
+    """A* over the route grid from cell start to cell goal_ inside box (x0, x1, z0, z1, cells): the cheapest way
+    by cost + used (the wear), 8 directions. Returns prev (cell -> the cell before it, -1 = not reached)."""
+    import heapq
+    x0, x1, z0, z1 = box
+    gz, gx = divmod(goal_, S)
+    hyp, push, pop = math.hypot, heapq.heappush, heapq.heappop
+    dist, prev = [1e18] * (S * S), [-1] * (S * S)
+    dist[start] = 0.0
+    pq = [(hyp(start % S - gx, start // S - gz), 0.0, start)]
+    while pq:
+        _, d, i = pop(pq)
+        if i == goal_:
+            break
+        if d > dist[i]:
+            continue
+        z, x = divmod(i, S)
+        for dx, dz, w in _STEPS:
+            jx, jz = x + dx, z + dz
+            if x0 <= jx <= x1 and z0 <= jz <= z1:
+                j = jz * S + jx
+                c = cost[j]
+                if c is None:
+                    continue
+                nd = d + (c + used[j]) * w
+                if nd < dist[j]:
+                    dist[j], prev[j] = nd, i
+                    push(pq, (nd + hyp(jx - gx, jz - gz), nd, j))
+    return prev
 
 
 def route(dst, mw, a, b, wear=None, branch=None, style="road"):
@@ -1036,47 +1280,53 @@ def route(dst, mw, a, b, wear=None, branch=None, style="road"):
     rr = road_rasters(dst, mw)
     if rr:
         cost, box = style_cost(dst, rr[0], style), rr[1]
-        S = ROAD_GRID
+        S = rr[7]
         used = wear if wear is not None else bytes(S * S)
         mx, mz = box[2] - box[0], box[3] - box[1]
         clip = lambda v_: max(0, min(S - 1, v_))
         sx, sz = (clip(int((a[0] - box[0]) / mx * S)), clip(int((box[3] - a[1]) / mz * S)))
         gx, gz = (clip(int((b[0] - box[0]) / mx * S)), clip(int((box[3] - b[1]) / mz * S)))
-        start, goal_ = sz * S + sx, gz * S + gx  # row-major, like the cost bytes
+        # row-major, like the cost bytes; 13 Dec: an end off the navmesh starts / ends at its nearest drivable cell
+        start, goal_ = snap_cell(cost, S, sx, sz, 60), snap_cell(cost, S, gx, gz, 60)
+        if start is None or goal_ is None:
+            start, goal_ = sz * S + sx, gz * S + gx
+        else:
+            sz, sx = divmod(start, S)
+            gz, gx = divmod(goal_, S)
         if start == goal_:
             out = ([(a[0], a[1]), (b[0], b[1])], 1.0, 1.0, [False, False])
         else:
-            import heapq
-            dist, prev = [1e18] * (S * S), [-1] * (S * S)
-            h = lambda i: math.hypot(i % S - gx, i // S - gz)
-            dist[start], pq = 0.0, [(h(start), 0.0, start)]
-            while pq:
-                _, d, i = heapq.heappop(pq)
-                if i == goal_:
-                    break
-                if d > dist[i]:
-                    continue
-                z, x = divmod(i, S)
-                for dx, dz, w in _STEPS:
-                    jx, jz = x + dx, z + dz
-                    if 0 <= jx < S and 0 <= jz < S:
-                        j = jz * S + jx
-                        nd = d + (cost[j] + used[j]) * w
-                        if nd < dist[j]:
-                            dist[j], prev[j] = nd, i
-                            heapq.heappush(pq, (nd + h(j), nd, j))
+            # 15 Dec (Port Novorossiysk deathmatch took over a minute to build: on open 4 km maps the search
+            # spread over most of the map for every route): it looks inside the box round both ends first
+            # (+ half their distance, 300 m at least) - the best route rarely leaves it - and over the whole
+            # map only when the box got in the way ('held'). Same routes as before in 79 of 80 test routes on 8
+            # maps, in about 60 % of the time. Port Novorossiysk stays slow (~50 s): there most routes are long
+            # ways round the harbour and need the whole map. Tried and dropped: a stronger pull to the goal
+            # (little gain, worse routes) and a strip found on a half-size grid (routes up to 2.4 x dearer).
+            m_ = max(int(300 / (mx / S)), int(0.5 * math.hypot(gx - sx, gz - sz)))
+            bx = (max(0, min(sx, gx) - m_), min(S - 1, max(sx, gx) + m_), max(0, min(sz, gz) - m_), min(S - 1, max(sz, gz) + m_))
+            prev = _search(cost, used, S, start, goal_, bx)
+            i, held = goal_, prev[goal_] < 0  # held: the box got in the way - no way inside, the way runs
+            while i >= 0 and not held:        # along its edge (it wanted out), or it wades through water
+                z_, x_ = divmod(i, S)
+                held = cost[i] >= 250 or (bx[0] > 0 and x_ - bx[0] < 3) or (bx[1] < S - 1 and bx[1] - x_ < 3) or \
+                    (bx[2] > 0 and z_ - bx[2] < 3) or (bx[3] < S - 1 and bx[3] - z_ < 3)
+                i = prev[i]
+            if held:
+                prev = _search(cost, used, S, start, goal_, (0, S - 1, 0, S - 1))
             if prev[goal_] >= 0:
                 cells, i = [], goal_
                 while i >= 0:
                     cells.append(i)
                     i = prev[i]
                 cells.reverse()
-                pts = [(box[0] + (i % S + 0.5) / S * mx, box[3] - (i // S + 0.5) / S * mz) for i in cells]
-                pts[0], pts[-1] = (a[0], a[1]), (b[0], b[1])
                 on = sum(1 for i in cells if cost[i] == 1) / float(len(cells))
+                kept = straighten(cells, cost, S)
+                pts = [(box[0] + (i % S + 0.5) / S * mx, box[3] - (i // S + 0.5) / S * mz) for i in kept]
+                pts[0], pts[-1] = (a[0], a[1]), (b[0], b[1])
                 length = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(pts, pts[1:]))
                 out = (pts, on, length / max(1.0, math.hypot(b[0] - a[0], b[1] - a[1])),
-                       [cost[i] == 1 for i in cells])  # which points are on a road
+                       [cost[i] == 1 for i in kept])  # which points are on a road
                 if wear is not None:  # +3 on the route and the cells beside it (a road costs 1, open ground 8)
                     for i in cells:
                         for j in (i, i - 1, i + 1, i - S, i + S):
@@ -1089,13 +1339,41 @@ def route(dst, mw, a, b, wear=None, branch=None, style="road"):
     return out
 
 
-def noise_wear(rnd, amp=14):
+def straighten(cells, cost, S, most=24):
+    """13 Dec: the grid path without its staircase - keeps a cell only where the straight line from the last
+    kept one would leave drivable ground (off the navmesh, water) or run longer than 'most' cells."""
+    def clear(i, j):
+        z0, x0 = divmod(i, S)
+        z1, x1 = divmod(j, S)
+        n = 2 * max(abs(x1 - x0), abs(z1 - z0))
+        for k in range(1, n):
+            c = cost[int(z0 + (z1 - z0) * k / n + 0.5) * S + int(x0 + (x1 - x0) * k / n + 0.5)]
+            if c is None or c >= 250:
+                return False
+        return True
+    out, a = [cells[0]], 0
+    while a < len(cells) - 1:
+        b = min(len(cells) - 1, a + most)
+        while b > a + 1 and not clear(cells[a], cells[b]):
+            b -= 1
+        out.append(cells[b])
+        a = b
+    return out
+
+
+def road_grid(dst, mw):
+    """The size of a map's route grid (cells a side)."""
+    rr = road_rasters(dst, mw)
+    return rr[7] if rr else ROAD_GRID
+
+
+def noise_wear(rnd, S=ROAD_GRID, amp=14):
     """8 Dec: a smooth random price over the whole map (0..amp a step; a road costs 1, open ground 8), new for every
     battle and team: the cheapest roads and valleys change, so the same map never gets the same routes."""
     from PIL import Image
     n = rnd.randint(5, 14)  # how big its hills are: a few wide ones or many small
     img = Image.frombytes("L", (n, n), bytes(rnd.randrange(256) for _ in range(n * n)))
-    return bytearray(v_ * amp // 255 for v_ in img.resize((ROAD_GRID, ROAD_GRID), Image.BICUBIC).tobytes())
+    return bytearray(v_ * amp // 255 for v_ in img.resize((S, S), Image.BICUBIC).tobytes())
 
 
 # 8 Dec: how a slot's tanks get there, drawn per battle. style = how much it keeps to roads; vias = detours as
@@ -1136,7 +1414,7 @@ def tactic_route(dst, mw, lay, a, b, wear, tac):
     rr = road_rasters(dst, mw)
     d = math.hypot(b[0] - a[0], b[1] - a[1])
     if rr and d > 300 and tac.get("vias"):
-        cost, box, S = rr[0], rr[1], ROAD_GRID
+        cost, box, S = rr[0], rr[1], rr[7]
 
         def free(x, z):
             i, j = int((x - box[0]) / (box[2] - box[0]) * S), int((box[3] - z) / (box[3] - box[1]) * S)
@@ -1165,6 +1443,124 @@ def tactic_route(dst, mw, lay, a, b, wear, tac):
         if not r or r[2] <= LIMIT[st]:
             break
     return r and r + (False,)
+
+
+_clear = {}
+
+
+def clearance(dst, mw):
+    """13 Dec: (clearance, wide): how far (route-grid cells, up to CLEAR_MAX) each cell is from anything a tank
+    can't drive through - a building, the edge of the navmesh in a town, water - and the most of that within 3
+    cells. Both small = a narrow street, a gap, a bridge."""
+    if dst not in _clear:
+        _clear[dst] = None
+        rr = road_rasters(dst, mw)
+        if rr:
+            from PIL import Image, ImageChops, ImageFilter
+            S = rr[7]
+            grown = Image.frombytes("L", (S, S), bytes(255 if c == BLOCKED or c == 250 else 0 for c in rr[0]))
+            acc = Image.new("L", (S, S), 0)
+            for r in range(CLEAR_MAX):  # grow the walls a cell at a time: +1 for every step a cell isn't reached yet
+                acc = ImageChops.add(acc, grown.point(lambda q: 0 if q else 1))
+                grown = grown.filter(ImageFilter.MaxFilter(3))
+            # wide: the most open cell within 3 cells - next to one wall with open ground on the other side is
+            # wide; between two walls (a street, a gap, a bridge) both stay small
+            _clear[dst] = (acc.tobytes(), acc.filter(ImageFilter.MaxFilter(7)).tobytes())
+    return _clear[dst]
+
+
+CLEAR_MAX = 8  # cells (32 m): wider than this is open ground
+NARROW = 4  # cells: a passage no more than ~2 x 16 m wide counts as a chokepoint
+
+
+def chokepoints(dst, mw, groups, avoid=(), n=4, apart=150.0):
+    """13 Dec: where a side has no way round - a narrow street, a gap between buildings, a bridge, a pass between
+    lakes. groups: [[route, route, ...], ...] - the routes to one goal (each route [(x, z), ...]), spread apart
+    by the route wear; a cell 2/3 of a group's routes cross (within 2 cells, ~8 m) where the drivable ground is
+    narrow is a chokepoint on the way to that goal. avoid: spots (bases, capture points) - nothing within 120 m counts.
+    [(score, x, z, width m)], best first, at least 'apart' metres apart; score = goals it is on x narrowness."""
+    rr, cw = road_rasters(dst, mw), clearance(dst, mw)
+    if not rr or not cw:
+        return []
+    cl, wide = cw
+    S, box = rr[7], rr[1]
+    mx, mz = box[2] - box[0], box[3] - box[1]
+    cell = mx / S
+    score = {}
+    for routes in groups:
+        if len(routes) < 2:
+            continue
+        seen = {}  # cell -> routes of this group through it (within 1 cell)
+        for pts in routes:
+            mine = set()
+            for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+                steps = max(1, int(math.hypot(bx - ax, bz - az) / cell))
+                for t in range(steps + 1):
+                    i = int((ax + (bx - ax) * t / steps - box[0]) / mx * S)
+                    j = int((box[3] - az - (bz - az) * t / steps) / mz * S)
+                    for dj in (-2, -1, 0, 1, 2):
+                        for di in (-2, -1, 0, 1, 2):
+                            if 0 <= i + di < S and 0 <= j + dj < S:
+                                mine.add((j + dj) * S + i + di)
+            for c in mine:
+                seen[c] = seen.get(c, 0) + 1
+        need = max(2, int(math.ceil(len(routes) * 2 / 3.0)))
+        for c, cnt in seen.items():
+            if cnt >= need and cl[c] > 0 and wide[c] <= NARROW:  # cl 0 = the wall itself
+                score[c] = score.get(c, 0) + (NARROW + 1 - wide[c])
+    cands = []
+    for c, sc in score.items():
+        j, i = divmod(c, S)
+        x, z = box[0] + (i + 0.5) * cell, box[3] - (j + 0.5) * mz / S
+        if not any(math.hypot(x - p[0], z - p[1]) < 120 for p in avoid):
+            cands.append((sc, x, z, 2 * wide[c] * cell))
+    cands.sort(reverse=True)
+    out = []
+    for c in cands:
+        if all(math.hypot(c[1] - o[1], c[2] - o[2]) >= apart for o in out):
+            out.append(c)
+        if len(out) == n:
+            break
+    return out
+
+
+WHEEL_ARRIVE = 30  # m: how close a wheeled vehicle has to get to a spot (it can't turn on the spot)
+SCOUT_ARRIVE = 70  # m: the same on a scout's rounds
+
+
+def water_m(dst, mw, a, b):
+    """Metres of water (route cost 250) on the straight line a -> b."""
+    rr = road_rasters(dst, mw)
+    if not rr:
+        return 0.0
+    cost, box, S = rr[0], rr[1], rr[7]
+    mx, mz = box[2] - box[0], box[3] - box[1]
+    n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 4.0))
+    wet = 0
+    for t in range(n + 1):
+        i, j = int((a[0] + (b[0] - a[0]) * t / n - box[0]) / mx * S), int((box[3] - a[1] - (b[1] - a[1]) * t / n) / mz * S)
+        wet += 0 <= i < S and 0 <= j < S and cost[j * S + i] == 250
+    return wet * math.hypot(b[0] - a[0], b[1] - a[1]) / n
+
+
+def dry_waypoints(dst, mw, pts, wps, limit=12):
+    """15 Dec (Dani's Poland recording: "AI are submarines in the lake"): the planned route goes round the water,
+    but between two waypoints the game drives its own way - and 10 of that battle's 97 legs ran straight
+    through 50-200 m of lake. So where the straight line from one waypoint to the next crosses water, a point of
+    the route in between becomes a waypoint too, until no leg does (or 'limit' waypoints).
+    pts: the route; wps: its waypoints. Returns (waypoints, the ones added - their circle is tighter)."""
+    near = [min(range(len(pts)), key=lambda j: math.hypot(pts[j][0] - w[0], pts[j][1] - w[1])) for w in wps]
+    stops = [(0, pts[0])] + sorted(zip(near, wps)) + [(len(pts) - 1, pts[-1])]
+    added, k = set(), 0
+    while k < len(stops) - 1 and len(stops) - 2 < limit:
+        (i, a), (j, b) = stops[k], stops[k + 1]
+        if j - i > 1 and water_m(dst, mw, a, b) >= 12:
+            m = (i + j) // 2
+            stops.insert(k + 1, (m, pts[m]))
+            added.add(pts[m])
+        else:
+            k += 1
+    return [p for _, p in stops[1:-1]], added
 
 
 def route_waypoints(pts, keep=2, apart=120.0, road=None):
@@ -1293,11 +1689,12 @@ class Layout:
         cands = [(x, z) for x, z in cands if (x - sx) * ux + (z - sz) * uz <= 30 and self.ok(x, z)]
         rnd.shuffle(cands)
         out = []
-        for need_clear in (True, False):  # clear of buildings first (26 Nov), then any good ground if short
+        # clear of buildings first (26 Nov), then any good ground if short; 13 Dec: near the navmesh first
+        for need_clear, need_nav in ((True, True), (True, False), (False, False)):
             for x, z in cands:
                 if len(out) == n:
                     break
-                if (not need_clear or self.clear(x, z)) and all(math.hypot(x - p[0], z - p[1]) >= 30 for p in out):
+                if (not need_clear or self.clear(x, z)) and (not need_nav or self.reachable(x, z)) and all(math.hypot(x - p[0], z - p[1]) >= 30 for p in out):
                     out.append((x, z))
         return out
 
@@ -1313,8 +1710,9 @@ class Layout:
                  [2 * math.pi * k / 8 for k in range(8 if r else 1)]]
         good = [(self.t.height(x, z), x, z) for x, z in cands if self.ok(x, z) and not self.rocky(x, z)]
         clear = [c for c in good if self.clear(c[1], c[2])]  # not right by a wall (26 Nov: tanks stuck in buildings)
-        if clear or good:
-            return max(clear or good)[1:]
+        driven = [c for c in clear if self.reachable(c[1], c[2])]  # 13 Dec: by the navmesh, if any is
+        if driven or clear or good:
+            return max(driven or clear or good)[1:]
         return self.near(cx, cz, 200) or (sx + ux * self.gap * frac, sz + uz * self.gap * frac)
 
     def aa_spots(self, army, n=3):
@@ -1346,9 +1744,38 @@ class Layout:
         return h is not None and h > t.water + 0.5 and t.slope(x, z) < 0.2 and \
             bx[0] < x < bx[2] and bx[1] < z < bx[3] and not self.wet(x, z) and not self.built(x, z)
 
+    @property
+    def nav(self):
+        """13 Dec: True when the map's navmesh is in our data - then it, not the picture's guess, says where
+        the streets are (no building on it) and what is a bridge."""
+        rr = road_rasters(self.dst, self.mw)
+        return bool(rr and rr[5])
+
+    def _nav_at(self, k, x, z):
+        """rr[5][k] (0 reach, 1 on the mesh) at a spot; off the route grid (Rheinland's picture covers less than its
+        battle area) nothing is known: reachable, not on the mesh."""
+        rr = road_rasters(self.dst, self.mw)
+        if not rr or not rr[5]:
+            return True
+        b, S = rr[1], rr[7]
+        i, j = int((x - b[0]) / (b[2] - b[0]) * S), int((b[3] - z) / (b[3] - b[1]) * S)
+        if not (0 <= i < S and 0 <= j < S):
+            return k == 0
+        return rr[5][k][j * S + i] > 0
+
+    def reachable(self, x, z):
+        """Within NAV_REACH of the navmesh's main part, or where the mesh isn't dense (open ground AI tanks drive
+        on too), or the map has no navmesh in our data."""
+        return self._nav_at(0, x, z)
+
+    def on_nav(self, x, z):
+        """On the navmesh's main network itself."""
+        return self._nav_at(1, x, z)
+
     def clear(self, x, z, r=10):
         """No building or water within r metres (the map picture's masks). 26 Nov: AI tanks sent to a spot right
-        by a wall pushed into the building and got stuck inside it - shells and bombs couldn't reach them."""
+        by a wall pushed into the building and got stuck inside it - shells and bombs couldn't reach them.
+        13 Dec: built() / wet() know the navmesh (a street, a bridge is clear)."""
         for d in (r / 2, r):
             for k in range(8):
                 a = math.pi * k / 4
@@ -1356,15 +1783,28 @@ class Layout:
                     return False
         return True
 
+    def covered(self, x, z, tx, tz):
+        """13 Dec: something solid (a wall, a building, sandbags - 1.5 m+) or trees 3-14 m from (x, z) towards
+        (tx, tz) (+-20 deg): a tank there is behind cover from that side. False without the obstacle layer."""
+        a = math.atan2(tz - z, tx - x)
+        for r in (3, 5, 7, 9, 11, 14):
+            for off in (0.0, 0.35, -0.35):
+                ob = self.obstacle_at(x + r * math.cos(a + off), z + r * math.sin(a + off))
+                if ob and ob[0] and ob[1] >= 1.5:
+                    return True
+        return False
+
     def hold_spot(self, x, z, ang, used=()):
         """A holding spot by a capture point, near this direction: good open ground 20-45 m out, clear of buildings,
-        8 m from the spots already taken. None if there's none. 8 Dec: first away from trenches and woods."""
-        for strict in (True, False):
+        8 m from the spots already taken. None if there's none. 8 Dec: first away from trenches and woods.
+        13 Dec: first of all behind cover from outside (where attackers come from)."""
+        for strict in (2, 1, 0):
             for r in (25, 30, 20, 35, 40, 45):
                 for off in (0, 0.26, -0.26, 0.52, -0.52, 0.79, -0.79):
                     hx, hz = x + r * math.cos(ang + off), z + r * math.sin(ang + off)
                     if self.ok(hx, hz) and self.clear(hx, hz) and all(math.hypot(hx - u[0], hz - u[1]) >= 8 for u in used) \
-                            and (not strict or self.parkable(hx, hz)):
+                            and (not strict or self.parkable(hx, hz) and self.reachable(hx, hz)) \
+                            and (strict < 2 or self.covered(hx, hz, hx + (hx - x) * 4, hz + (hz - z) * 4)):
                         return hx, hz
         return None
 
@@ -1372,10 +1812,10 @@ class Layout:
         """No trench or wall within 8 m, and not woods or rock on the route map (8 Dec)."""
         rr = road_rasters(self.dst, self.mw)
         if rr:
-            b, S = rr[1], ROAD_GRID
+            b, S = rr[1], rr[7]
             i, j = int((x - b[0]) / (b[2] - b[0]) * S), int((b[3] - z) / (b[3] - b[1]) * S)
-            if not (0 <= i < S and 0 <= j < S) or rr[0][j * S + i] not in (1, 8):
-                return False
+            if not (0 <= i < S and 0 <= j < S) or rr[6][j * S + i] not in (1, 8):
+                return False  # 13 Dec: the picture's own guess (the navmesh says nothing of woods off it)
         if getattr(self, "ditch_px", None) is None:
             return True
         b, (w, h) = self.rock_box, self.rock_wh
@@ -1393,8 +1833,12 @@ class Layout:
             ang = a0 + 2 * math.pi * k / n + rnd.uniform(-0.3, 0.3)
             tries = [(x + r * math.cos(ang + o), z + r * math.sin(ang + o)) for r in (rnd.uniform(60, 130), 70, 100, 125)
                      for o in (0, 0.2, -0.2)]
-            good = [(self.t.height(px, pz), px, pz) for px, pz in tries
-                    if self.ok(px, pz) and self.clear(px, pz) and self.parkable(px, pz)] or \
+            # 13 Dec: + near the navmesh; behind cover from outside first, then the highest
+            good = [(self.covered(px, pz, px + (px - x) * 2, pz + (pz - z) * 2), self.t.height(px, pz), px, pz) for px, pz in tries
+                    if self.ok(px, pz) and self.clear(px, pz) and self.parkable(px, pz) and self.reachable(px, pz)]
+            good = [g_[1:] for g_ in good if g_[0]] or [g_[1:] for g_ in good] or \
+                [(self.t.height(px, pz), px, pz) for px, pz in tries
+                 if self.ok(px, pz) and self.clear(px, pz) and self.parkable(px, pz)] or \
                 [(self.t.height(px, pz), px, pz) for px, pz in
                  [(x + r * math.cos(ang + o), z + r * math.sin(ang + o)) for r in range(50, 161, 15) for o in (0, 0.25, -0.25, 0.5, -0.5)]
                  if self.ok(px, pz) and self.clear(px, pz)]
@@ -1419,14 +1863,51 @@ class Layout:
         if not self.ok(x, z):
             return False
         ring = [(x + dx, z + dz) for dx in range(-40, 41, 10) for dz in range(-40, 41, 10) if dx * dx + dz * dz <= 1600]
+        if not self.reachable(x, z):  # 13 Dec: AI tanks must be able to drive in (they move on the navmesh)
+            return False
         return sum(self.built(*q) or self.wet(*q) for q in ring) < 0.2 * len(ring)
 
     def wet(self, x, z):
-        """Lake or river on the map picture (the height data only knows the sea level)."""
-        return self.mask_at(0, x, z)
+        """Lake or river on the map picture (the height data only knows the sea level). 13 Dec: not where the
+        navmesh runs (a bridge)."""
+        return self.mask_at(0, x, z) and not (self.nav and self.on_nav(x, z))
 
     def built(self, x, z):
-        return self.mask_at(1, x, z)
+        """A building on the map picture. 13 Dec: not where the navmesh runs (Sweden's light grey streets); in a
+        town the mesh covers, anything well off it (a block of houses, a yard behind walls)."""
+        if self.nav and self.on_nav(x, z):
+            return False
+        ob = self.obstacle_at(x, z)  # 13 Dec: the real buildings where the level has objects, else the picture's guess
+        solid = ob[0] == 3 if ob and ob[2] else self.mask_at(1, x, z)
+        return solid or (self.nav and not self.reachable(x, z))
+
+    def top_near(self, x, z, half):
+        """The tallest object (m) within half metres of a spot, or None where the level has no objects round
+        here (then only the picture can say). For sight lines: buildings, walls and trees block the view."""
+        ob = obstacles(self.dst, self.mw)
+        if not ob:
+            return None
+        cls, top, S, b, some = ob
+        cx, cz = (b[2] - b[0]) / S, (b[3] - b[1]) / S
+        i0, i1 = int((x - half - b[0]) / cx), int((x + half - b[0]) / cx)
+        j0, j1 = int((b[3] - z - half) / cz), int((b[3] - z + half) / cz)
+        ic, jc = int((x - b[0]) / cx), int((b[3] - z) / cz)
+        if not (0 <= ic < S and 0 <= jc < S) or not some[jc * S + ic]:
+            return None
+        return max((top[j * S + i] for j in range(max(0, j0), min(S, j1 + 1)) for i in range(max(0, i0), min(S, i1 + 1))),
+                   default=0)
+
+    def obstacle_at(self, x, z):
+        """(cls, top m, populated) of the obstacle layer at a spot (see obstacles()), or None outside it /
+        without one. populated: the level places objects round here at all."""
+        ob = obstacles(self.dst, self.mw)
+        if not ob:
+            return None
+        cls, top, S, b, some = ob
+        i, j = int((x - b[0]) / (b[2] - b[0]) * S), int((b[3] - z) / (b[3] - b[1]) * S)
+        if not (0 <= i < S and 0 <= j < S):
+            return None
+        return cls[j * S + i], top[j * S + i], some[j * S + i]
 
     def mask_at(self, k, x, z):
         if not self.water_px:
@@ -1569,7 +2050,7 @@ def cover_wear(dst, mw, lay, wear, threats, pts, keep=None):
     rr = road_rasters(dst, mw)
     if not rr:
         return {}
-    sight, box, S, C = sl_.Sight(lay, pts, dst=dst, mw=mw), rr[1], ROAD_GRID, sl_.CELL
+    sight, box, S, C = sl_.Sight(lay, pts, dst=dst, mw=mw), rr[1], rr[7], sl_.CELL
     mx, mz = box[2] - box[0], box[3] - box[1]
     out = {}
     if keep is not None:  # 9 Dec: kept for the adaptive AI's cover spots - {"sight": Sight, army: {cell: enemies seeing it}}
@@ -1725,6 +2206,25 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
     areas.append(area("MW_Blue_Base", x0, g(x0, z0), z0, face))
     areas.append(area("MW_Red_Base", ex, g(ex, ez), ez, back))
     spaa = {n for n in blue + red if anti_air(cls_of[n])}
+    # 15 Dec (Dani: the EBRC Jaguar and Centauros "drive in circles most of the time"; his recording: wheeled
+    # vehicles circled 23 % of their time, tracked ones under 1 %). A wheeled vehicle can't turn on the spot, so it
+    # orbits a spot it has to reach within 10-15 m. From here on every drive order gives the wheeled ones at
+    # least WHEEL_ARRIVE m to count as there.
+    wheeled = {n for n in blue + red if TANKS.get(cls_of[n], {}).get("wheeled")}
+    move_ = globals()["move"]
+    # 15 Dec, later (Dani: "they still drive in circles ... They should use their mobility to their advantage, and
+    # try to make their own routes for scouting, and weeding out easy targets"): his second recording showed the
+    # circles at route waypoints, 23 m wide - a wheeled AI vehicle that has arrived never stands, it orbits. So the
+    # wheeled ones that aren't SPAA are SCOUTS: no waiting (no holding or patrol
+    # orders at a point, no deathmatch push steps); after their first route they drive from one far spot to the
+    # next for the whole battle - the enemy's ways in, both flanks, the capture points (MW_ScoutGo_ below).
+    scouts = {n for n in wheeled if n not in spaa} if cfg.get("scout_ai", True) else set()
+
+    def move(objects, target, arrive=30, how="navmesh"):
+        if how != "navmesh" or arrive >= WHEEL_ARRIVE or not any(o in wheeled for o in objects):
+            return move_(objects, target, arrive, how)
+        return move_([o for o in objects if o not in wheeled], target, arrive, how) + \
+            move_([o for o in objects if o in wheeled], target, WHEEL_ARRIVE, how)
     zones, patrol = [], {}
     # 9 Dec, point-phase reactions (see MW_PtDodge_): a circle round each point (where its tanks are, holders and
     # goers), radius below half the closest two points' distance so a tank is in one circle only
@@ -1837,7 +2337,8 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
     # One counter per route: +1 per waypoint reached, +100 when a later order takes the route over (no more kicks).
     leg_vars, road_vars, planned = [], {}, {}  # leg_vars: (name, start value)
     road_back = {}  # tank -> its routes' 'back on the road' triggers (see MW_Back below)
-    wear = {1: noise_wear(rnd), 2: noise_wear(rnd)}  # per team: each tank takes its own branch; 8 Dec: on a random price
+    grid_n = road_grid(dst, mw)
+    wear = {1: noise_wear(rnd, grid_n), 2: noise_wear(rnd, grid_n)}  # per team: each tank takes its own branch; 8 Dec: on a random price
     fav = {1: rnd.choice((1, -1)), 2: rnd.choice((1, -1))}  # each team's favourite flank this battle
     tac = {}  # slot's first tank -> its fireteam's tactic
     for a_ in (1, 2):
@@ -1900,12 +2401,15 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
         wps = route_waypoints(r[0], keep=max(3, min(7, int(length / 200))), apart=90.0, road=r[3])  # short legs
         if not wps:
             return None
+        wps, tight = dry_waypoints(dst, mw, r[0], wps)  # 15 Dec: no leg straight through a lake
         ways = ["MW_Way%s_%s_%d" % (tag, names[0], k + 1) for k in range(len(wps))]  # the areas to drive to
         trigs = ["MW_Road%s_%s_%d" % (tag, names[0], k + 1) for k in range(len(wps))]  # the triggers handing on
         for n in names:
             road_on.setdefault(n, []).extend(trigs)
         for nm, (wx, wz) in zip(ways, wps):
-            areas.append(area(nm, wx, g(wx, wz), wz, face, "Cylinder", 80.0, 60.0))  # wide: next leg before it brakes
+            # wide: next leg before it brakes (15 Dec: half as wide where the waypoint keeps the tank off water)
+            areas.append(area(nm, wx, g(wx, wz), wz, face, "Cylinder", 40.0 if (wx, wz) in tight else 80.0, 60.0))
+            where[nm] = (wx, wz)
         # 9 Dec (adaptive AI): a side spot per leg, out of the enemy's sight where possible - cover when shot
         # at by someone it can't see, and the way round when it's stuck on that leg
         covs = []
@@ -1986,6 +2490,8 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
                                  "".join(move([n], goal, radius) for n in names) + off(backs[-1]), off(backs[-1]), enabled=False))
         return "".join(move([n], ways[0], 40) for n in names) + ("" if live else var_add(var, 1) + on(trigs[0]) + on(arms[0]))
 
+    for names_ in groups.values():  # capture: scouts take no orders from their point's group
+        names_[:] = [n for n in names_ if n not in scouts]
     for army in (1, 2):
         for sl in slots_[army]:
             n = sl[0]
@@ -2028,8 +2534,11 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
             rnd.shuffle(order)
             step = ""
             def onward(i, sl, frm, to):  # a slot's tanks move on: their own road branch if there is one
+                who_, sl = "MW_Sl_" + sl[0], [n for n in sl if n not in scouts]  # (15 Dec: scouts go their own way)
+                if not sl:
+                    return ""
                 stop = road_off(sl)  # before the new route exists: its own counter must stay in range (18 Nov fix)
-                go = chain(army, sl, "MW_Sl_" + sl[0], where[pos[(army, frm, i)]], pos[(army, to, i)], to[0], 30, False)
+                go = chain(army, sl, who_, where[pos[(army, frm, i)]], pos[(army, to, i)], to[0], 30, False)
                 return stop + (go or "".join(move([n], pos[(army, to, i)], 30) for n in sl))
             for third in range(3):
                 step += wait(90 if third == 0 else 75) + "".join(
@@ -2044,6 +2553,41 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
             step += f'      triggerEnable{{\n        target:t="MW_Hunt_{army}"\n      }}\n'
             late.append(trigger("MW_Advance_%d" % army, INIT, "", step))
             late.append(trigger("MW_Hunt_%d" % army, every(1), "", hunt, enabled=False, repeat=True))
+
+    # 15 Dec: the scouts' rounds. From 2 min in, each drives to 4 far spots in turn, 40-60 s apart, again and again,
+    # with a wide arrival circle (SCOUT_ARRIVE): the middle of the enemy's routes, five spots across both flanks
+    # and the front, and in capture the points themselves. The first order takes it off its starting route.
+    scout_n = 0
+    for army in (1, 2):
+        mine_ = [n for sl in slots_[army] for n in sl if n in scouts]
+        if not mine_:
+            continue
+        pool = list(approach.get(3 - army, [])) + (list(zones) if capture else [])
+        for k, (f_, ac_) in enumerate(((0.45, -0.5), (0.45, 0.5), (0.62, -0.45), (0.62, 0.45), (0.75, 0.0))):
+            sx_, sz_ = lay.battle_spot(army, f_, ac_)
+            pool.append("MW_Scout_%d_%d" % (army, k + 1))
+            areas.append(area(pool[-1], sx_, g(sx_, sz_), sz_, face if army == 1 else back))
+            where[pool[-1]] = (sx_, sz_)
+        on_ = []
+        for n in mine_:
+            on_.append("MW_ScoutGo_" + n)
+            # a round of 4: each next spot one the straight way to which stays dry, if there is one (the game
+            # picks its own way between two spots - on Poland half the legs crossed the lake)
+            rnd_ = [rnd.choice(pool)]
+            while len(rnd_) < min(4, len(pool)):
+                rest = [t_ for t_ in pool if t_ not in rnd_]
+                dry = [t_ for t_ in rest if rnd_[-1] in where and t_ in where and water_m(dst, mw, where[rnd_[-1]], where[t_]) < 12]
+                rnd_.append(rnd.choice(dry or rest))
+            late.append(trigger(on_[-1], every(1), killed(n).replace("isKilled", "isAlive"), road_off([n]) + "".join(
+                move_([n], t_, SCOUT_ARRIVE) + wait(rnd.randint(40, 60)) for t_ in rnd_),
+                enabled=False, repeat=True))
+        late.append(trigger("MW_Scout_On_%d" % army, INIT, "", wait(120) + switch(True, on_)))
+        scout_n += len(mine_)
+    try:
+        import applog
+        applog.log("Ground Battle scouts: %d wheeled vehicles on scouting rounds" % scout_n)
+    except Exception:
+        pass
 
     # aircraft: close air support (bombs / rockets on the other side's tanks, rearmed in the air every 2.5 min)
     # and interceptors (only against the other side's aircraft). CAS shoots only at the ground, so the air war
@@ -2604,13 +3148,8 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
             f'      triggerEnable{{\n        target:t="MW_Yield_{n}"\n      }}\n' for n in yield_start)))
     key = int(cfg.get("repair_key", 8))
     if key:  # your repair button: a full repair on a radio-message key, then 60 s cooldown
-        ctl = "ID_VOICE_MESSAGE_%d" % key
-        ours.append(trigger("MW_Repair_Key_On", INIT, "",
-                            f'      playerControls{{\n        setStatus:t="enable"\n        control:t="{ctl}"\n      }}\n'))
-        ours.append(trigger("MW_Repair_Key", every(0.1), f'      playerShortcutPressed{{\n        control:t="{ctl}"\n      }}\n',
-                            f'      unitRestore{{\n        target_marking:i=0\n        ressurectIfDead:b=no\n'
-                            f'        fullRestore:b=yes\n        target:t="You"\n        ammoRestore:b=yes\n      }}\n' +
-                            hint("Repaired - next repair in 60 s", 3) + wait(60) + hint("Repair ready", 3), repeat=True))
+        # 15 Dec (Dani): "realistic repair" - the repair only comes REPAIR_TIME seconds after the press
+        ours += air_battle.repair_key(key, air_battle.REPAIR_TIME if cfg.get("repair_real") else 0)
     slow = int(cfg.get("slow_key", 7))
     if slow and slow != key:
         ours += slow_motion(slow)
@@ -2799,6 +3338,7 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
     respawn = tk.BooleanVar(value=v("respawn", True))
     td, spaa = tk.BooleanVar(value=v("td", True)), tk.BooleanVar(value=v("spaa", True))
     fair_v = tk.BooleanVar(value=v("fair", True))
+    scout_v = tk.BooleanVar(value=v("scout_ai", True))
     bar_v = tk.BooleanVar(value=v("ticket_bar", False))
     allies, enemies, line = tk.IntVar(value=v("allies", 8)), tk.IntVar(value=v("enemies", 8)), tk.IntVar(value=v("lineup", 4))
     distance, n_points, n_tickets = tk.IntVar(value=v("distance", 1200)), tk.IntVar(value=v("points", 3)), tk.IntVar(value=v("tickets", 300))
@@ -2815,7 +3355,7 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
             "its Time / Weather. Your tank and loadout come from Ask3lad's app (Ground mission)."
             ).pack(anchor="w", padx=12, pady=(0, 6))
     gor = ui.bottom_bar(parent)
-    left, side = ui.body(parent, 312)
+    left, side = ui.body(parent, 372)  # 13 Dec: 360 px preview (was 300)
     tabs = ui.steps(left, ["Teams", "Battle", "Aircraft & you"])
     chk = lambda p, var, cmd=None: ttk.Checkbutton(p, variable=var, style=ui.on_card("check"), command=cmd)
 
@@ -2867,6 +3407,8 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
                        "lower, after 20 s.\nWhen its lineup is used up it's out - the side with no vehicles left loses."),
                 from_=1, to=5, textvariable=line, width=4).pack()
     ttk.Label(ui.row(p, "AI skill", "Fixed"), text="Ace", style=ui.on_card()).pack()
+    chk(ui.row(p, "Wheeled scouts", "Wheeled vehicles (not SPAA) keep moving: they scout the flanks and the enemy's ways "
+               "in instead of holding a spot"), scout_v).pack()
     cap = ttk.Frame(p)  # point capture only (sync_state shows it)
     ui.section(cap, "Point capture")
     ttk.Spinbox(ui.row(cap, "Points"), from_=1, to=5, textvariable=n_points, width=4,
@@ -2907,23 +3449,43 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
     chk(ui.row(p, "I respawn when destroyed"), respawn).pack()
     repair_key = tk.IntVar(value=v("repair_key", 8))
     slow_key = tk.IntVar(value=v("slow_key", 7))
+    repair_real = tk.BooleanVar(value=v("repair_real", False))
     for title, help_, var in (("Repair key", "Full repair and rearm, then 60 s cooldown. 0 = off", repair_key),
                               ("Slow motion key", "Press again for normal speed. 0 = off", slow_key)):
         slot = ui.row(p, title, help_)
         ttk.Label(slot, text="Radio message", style=ui.on_card()).pack(side="left", padx=(0, 4))
         ttk.Spinbox(slot, from_=0, to=8, textvariable=var, width=3).pack(side="left")
+    chk(ui.row(p, "Realistic repair", "The repair takes %d s after you press the key (\"Repairing...\")" % air_battle.REPAIR_TIME),
+        repair_real).pack()
 
     # preview: both bases and the capture points (drag them; Reset puts them back)
     ui.section(side, "Preview", first=True)
     pv = ttk.Frame(side); pv.pack(fill="x")
-    SIZE = 300
+    SIZE = 360  # 13 Dec (Dani): bigger, with zoom and a pop-out window for fine placing
     cv = tk.Canvas(pv, width=SIZE, height=SIZE, bg="#10141a", highlightthickness=0)
     cv.pack(anchor="w")
     pv_txt = tk.StringVar(value="")
     ttk.Label(pv, textvariable=pv_txt, foreground="#8d9099", wraplength=SIZE).pack(anchor="w")
-    ttk.Button(pv, text="Reset", command=lambda: preview(True, reset=True)).pack(anchor="w", pady=(2, 0))
+    pv_btns = ttk.Frame(pv); pv_btns.pack(anchor="w", pady=(2, 0))
+    ttk.Button(pv_btns, text="Reset", width=6, command=lambda: preview(True, reset=True)).pack(side="left")
+    ttk.Button(pv_btns, text="Fit", width=4, command=lambda: fit_views()).pack(side="left", padx=(4, 0))
+    ttk.Button(pv_btns, text="Pop out", width=8, command=lambda: pop_out()).pack(side="left", padx=(4, 0))
+    show_nav = tk.BooleanVar(value=v("show_nav", True))
+    ttk.Checkbutton(pv_btns, text="Drivable", variable=show_nav, style=ui.on_card("check"),
+                    command=lambda: (mw.save_app_settings(ground_battle=dict(mw.load_app_settings().get("ground_battle", {}),
+                                                                             show_nav=show_nav.get())),
+                                     redraw_all(bg=True))).pack(side="left", padx=(8, 0))
+    show_choke = tk.BooleanVar(value=v("show_choke", True))
+    ttk.Checkbutton(pv, text="Chokepoints", variable=show_choke,
+                    style=ui.on_card("check"),
+                    command=lambda: (mw.save_app_settings(ground_battle=dict(mw.load_app_settings().get("ground_battle", {}),
+                                                                             show_choke=show_choke.get())),
+                                     redraw_all(bg=False))).pack(anchor="w", pady=(2, 0))
     # bases / points moved here are kept per map (until Reset) and win over the Map Writer spot
-    P = {"key": None, "lay": None, "pts": [], "bases": None, "view": None, "img": None, "drag": None}
+    P = {"key": None, "lay": None, "pts": [], "bases": None, "pic": None, "drag": None, "pan": None, "routes": [],
+         "box": None, "fitkey": None}
+    # each preview canvas (the side one, the pop-out window) has its own zoom and centre over the same layout
+    VIEWS = [{"cv": cv, "w": SIZE, "h": SIZE, "zoom": 1.0, "c": None, "photo": None, "bgkey": None}]
 
     go = ttk.Button(gor, text="Create ground battle")
     go.pack(side="left")
@@ -2976,13 +3538,21 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
     def say(msg):
         log.configure(state="normal"); log.delete("1.0", "end"); log.insert("end", msg); log.configure(state="disabled")
 
-    def w2c(x, z):
+    def view_box(V):
+        """The world box a preview canvas shows: P["box"] (the square round both bases and the points) at its zoom,
+        round its centre, stretched to the canvas' shape."""
         b = P["box"]
-        return (x - b[0]) / (b[2] - b[0]) * SIZE, (b[3] - z) / (b[3] - b[1]) * SIZE
+        cx, cz = V["c"] or ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+        m = (b[2] - b[0]) / V["zoom"] / min(V["w"], V["h"])  # metres a pixel
+        return cx - V["w"] / 2 * m, cz - V["h"] / 2 * m, cx + V["w"] / 2 * m, cz + V["h"] / 2 * m
 
-    def c2w(cx, cy):
-        b = P["box"]
-        return b[0] + cx / SIZE * (b[2] - b[0]), b[3] - cy / SIZE * (b[3] - b[1])
+    def w2c(V, x, z):
+        b = view_box(V)
+        return (x - b[0]) / (b[2] - b[0]) * V["w"], (b[3] - z) / (b[3] - b[1]) * V["h"]
+
+    def c2w(V, px, py):
+        b = view_box(V)
+        return b[0] + px / V["w"] * (b[2] - b[0]), b[3] - py / V["h"] * (b[3] - b[1])
 
     def saved_layout(dst):  # 2 Dec: was saved(), shadowed by the saved = [] list below (preview crashed)
         return mw.load_app_settings().get("ground_layout", {}).get(dst, {})
@@ -2992,9 +3562,105 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
         all_[dst] = {"bases": P["bases"], "pts": [list(p) for p in P["pts"]]}
         mw.save_app_settings(ground_layout=all_)
 
+    def picture(dst):
+        """The map's pictures, sharpest first: [(box, PIL image)] (read once per map)."""
+        if not P["pic"] or P["pic"][0] != dst:
+            views = sorted(mw.MAPS[dst].get("views", []), key=lambda v_: (v_["box"][2] - v_["box"][0]))
+            P["pic"] = (dst, [(v_["box"], Image.open(io.BytesIO(mw.read_pack(v_["img"]))).convert("RGB")) for v_ in views])
+        return P["pic"][1]
+
+    def draw_bg(V):
+        """The map under the canvas: cut from the sharpest picture that covers its middle (sub-pixel exact, so a
+        zoomed-in view lines up), with the game's navmesh drawn over it in green (where AI tanks can drive)."""
+        dst = P["key"][0]
+        vb = view_box(V)
+        key = (dst, tuple(round(q, 2) for q in vb), V["w"], V["h"], show_nav.get())
+        if key != V["bgkey"]:
+            mx, mz = (vb[0] + vb[2]) / 2, (vb[1] + vb[3]) / 2
+            pics = picture(dst)
+            box, img = next(((b_, i_) for b_, i_ in pics if b_[0] <= mx <= b_[2] and b_[1] <= mz <= b_[3]), pics[-1])
+            W, H = img.size
+            ext = ((vb[0] - box[0]) / (box[2] - box[0]) * W, (box[3] - vb[3]) / (box[3] - box[1]) * H,
+                   (vb[2] - box[0]) / (box[2] - box[0]) * W, (box[3] - vb[1]) / (box[3] - box[1]) * H)
+            out = img.transform((V["w"], V["h"]), Image.EXTENT, ext, Image.BILINEAR)
+            nav = nav_mask(dst, mw, vb, V["w"], V["h"]) if show_nav.get() else None
+            if nav:
+                tint = Image.new("RGB", out.size, (70, 230, 110))
+                out = Image.composite(tint, out, nav.point(lambda q: 70 if q else 0))
+            V["photo"], V["bgkey"] = ImageTk.PhotoImage(out), key
+        V["cv"].delete("bg")
+        V["cv"].create_image(0, 0, anchor="nw", image=V["photo"], tags="bg")
+        V["cv"].tag_lower("bg")
+
+    def draw_route(V, r_):
+        crossed, pts = r_[0], r_[1]
+        c_ = V["cv"]
+        c_.create_line(*[q for p in pts for q in w2c(V, *p)], fill="#ff9f40" if crossed else "#8ecbff", width=2, tags="route")
+        c_.tag_raise("mark")
+
+    def draw_marks(V):
+        """Bases, capture points and the straight lines between them (the direct order a tank is given)."""
+        lay, c_ = P["lay"], V["cv"]
+        c_.delete("mark")
+        bases = P["bases"] or [(lay.x0, lay.z0), (lay.ex, lay.ez)]
+        for b_, goal_ in P["jobs"]:
+            w = P["wet_line"].get((b_, goal_), False)
+            c_.create_line(*w2c(V, *b_), *w2c(V, *goal_), fill="#ff9f40" if w else "#cfd8e3", dash=(4, 3),
+                           width=2 if w else 1, tags="mark")
+        for (x, z), col, lab in zip(bases, ("#4da6ff", "#ff5050"), ("You", "Enemy")):
+            cx, cy = w2c(V, x, z)
+            c_.create_oval(cx - 7, cy - 7, cx + 7, cy + 7, fill=col if P["good"].get((x, z), True) else "#ff2d2d",
+                           outline="black", tags="mark")
+            c_.create_text(cx, cy - 10, text=lab, anchor="s", fill=col, font=("Segoe UI", 9, "bold"), tags="mark")
+        for i, (x, z) in enumerate(P["pts"]):
+            cx, cy = w2c(V, x, z)
+            col = "#ffe14d" if P["good"].get((x, z), True) else "#ff2d2d"
+            c_.create_oval(cx - 9, cy - 9, cx + 9, cy + 9, outline=col, width=2, tags="mark")
+            c_.create_text(cx, cy, text=LETTERS[i], fill=col, font=("Segoe UI", 9, "bold"), tags="mark")
+
+    def redraw(V, bg=True):
+        if not P["lay"] or not P["box"]:
+            return
+        if bg:
+            draw_bg(V)
+        V["cv"].delete("route")
+        for r_ in P["routes"]:
+            draw_route(V, r_)
+        draw_chokes(V)
+        draw_marks(V)
+
+    def draw_chokes(V):
+        """13 Dec: each side's chokepoints (diamonds in its colour), worked out once its routes are all in."""
+        c_ = V["cv"]
+        c_.delete("choke")
+        if not show_choke.get():
+            return
+        for side, (sc, x, z, w) in P.get("chokes", []):
+            cx, cy = w2c(V, x, z)
+            col = "#4da6ff" if side == 0 else "#ff5050"
+            c_.create_polygon(cx, cy - 8, cx + 8, cy, cx, cy + 8, cx - 8, cy, fill="", outline=col, width=2, tags="choke")
+        c_.tag_raise("mark")
+
+    def redraw_all(bg=True):
+        for V in VIEWS:
+            redraw(V, bg)
+
+    def check_marks():
+        """Which bases / points stand on good ground (red when not) - worked out once per move, not per redraw."""
+        lay = P["lay"]
+        bases = P["bases"] or [(lay.x0, lay.z0), (lay.ex, lay.ez)]
+        P["good"] = {b_: lay.near(b_[0], b_[1], 60) is not None for b_ in bases}
+        P["good"].update({p: lay.point_ok(*p) for p in P["pts"]})
+
+    def fit_views():
+        for V in VIEWS:
+            V.update(zoom=1.0, c=None)
+        redraw_all()
+
     def preview(changed=False, reset=False):
         dst, spot = get_map()
-        cv.delete("all")
+        for V in VIEWS:
+            V["cv"].delete("all")
         if not dst:
             pv_txt.set("Pick a map on the Map Writer tab."); return
         try:
@@ -3006,97 +3672,112 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
             elif P["key"] is None or key[0] != P["key"][0]:  # another map: what was set up for it last time
                 sv = saved_layout(dst)
                 P.update(bases=sv.get("bases"), pts=[tuple(p) for p in sv.get("pts", [])])
+            if P["bases"]:  # tuples (saved settings give lists): they are looked up by value
+                P["bases"] = [tuple(b_) for b_ in P["bases"]]
             if key != P["key"] or reset or changed or P["lay"] is None:
                 lay = Layout(dst, spot, key[2], n, mw, P["bases"])
                 P.update(key=key, lay=lay, pts=(list(P["pts"]) + (lay.points[len(P["pts"]):] if len(P["pts"]) < n else []))[:n])
         except (RuntimeError, ValueError, tk.TclError) as ex:
             P.update(key=None, lay=None); pv_txt.set(str(ex)); return
         lay = P["lay"]
+        if not mw.MAPS[dst].get("views"):
+            pv_txt.set("No map picture for this map."); return
         bases = P["bases"] or [(lay.x0, lay.z0), (lay.ex, lay.ez)]
-        if changed or P["img"] is None or P["drag"] is None and P.get("for") != P["key"]:
-            # a square around both bases and the points, cut from the sharpest map picture of its middle
+        if reset or P["fitkey"] != P["key"]:
+            # a square around both bases and the points; zoom and pan start over
             xs = [b[0] for b in bases] + [p[0] for p in P["pts"]]
             zs = [b[1] for b in bases] + [p[1] for p in P["pts"]]
             half = max(max(xs) - min(xs), max(zs) - min(zs)) / 2 + max(300.0, lay.gap * 0.3)
             mx, mz = (max(xs) + min(xs)) / 2, (max(zs) + min(zs)) / 2
-            box = [mx - half, mz - half, mx + half, mz + half]
-            views = sorted(mw.MAPS[dst].get("views", []), key=lambda v_: (v_["box"][2] - v_["box"][0]))
-            view = next((v_ for v_ in views if v_["box"][0] <= mx <= v_["box"][2] and v_["box"][1] <= mz <= v_["box"][3]),
-                        views[-1] if views else None)
-            if view is None:
-                pv_txt.set("No map picture for this map."); return
-            img = Image.open(io.BytesIO(mw.read_pack(view["img"]))).convert("RGB")
-            vb, (W, H) = view["box"], img.size
-            crop = (int((box[0] - vb[0]) / (vb[2] - vb[0]) * W), int((vb[3] - box[3]) / (vb[3] - vb[1]) * H),
-                    int((box[2] - vb[0]) / (vb[2] - vb[0]) * W), int((vb[3] - box[1]) / (vb[3] - vb[1]) * H))
-            P.update(box=box, img=ImageTk.PhotoImage(img.crop(crop).resize((SIZE, SIZE), Image.BILINEAR)), view=view,
-                     **{"for": P["key"]})
-        cv.create_image(0, 0, anchor="nw", image=P["img"])
-        # the AI's way there: over the map's roads (the straight line stays as the direct order the tank would
+            P.update(box=[mx - half, mz - half, mx + half, mz + half], fitkey=P["key"])
+            for V in VIEWS:
+                V.update(zoom=1.0, c=None)
+        # the AI's way there: over the game's navmesh (the straight line stays as the direct order the tank would
         # take); orange = that route runs through water, which AI tanks still cross
-        wet = 0
-        jobs = [(b_, goal_) for b_ in bases
-                for goal_ in (P["pts"] or [bases[1] if b_ is bases[0] else bases[0]])]
-        for b_, goal_ in jobs:
-            w = lay.crosses_water(b_, goal_)
-            wet += w
-            cv.create_line(*w2c(*b_), *w2c(*goal_), fill="#ff9f40" if w else "#cfd8e3", dash=(4, 3), width=2 if w else 1)
-        P["gen"], P["wet"] = P.get("gen", 0) + 1, wet
-        todo = [(b_, goal_, k, w_) for b_, goal_ in jobs for w_ in [bytearray(ROAD_GRID ** 2)] for k in range(3)]
+        P["jobs"] = [(b_, goal_) for b_ in bases for goal_ in (P["pts"] or [bases[1] if b_ is bases[0] else bases[0]])]
+        P["wet_line"] = {j: lay.crosses_water(*j) for j in P["jobs"]}
+        wet = sum(P["wet_line"].values())
+        check_marks()
+        P["gen"], P["wet"], P["routes"], P["chokes"] = P.get("gen", 0) + 1, wet, [], []
+        redraw_all()
+        todo = [(b_, goal_, k, w_) for b_, goal_ in P["jobs"] for w_ in [bytearray(road_grid(dst, mw) ** 2)] for k in range(3)]
         gen = P["gen"]
 
         def draw_routes():  # one route per go, so the window stays usable while the router catches up
             if gen != P["gen"] or not todo:
                 return
+            if P.get("busy"):  # 15 Dec: a battle is being created in the background - the router is taken
+                parent.after(200, draw_routes); return
             b_, goal_, k, w_ = todo.pop(0)  # three branches per way: the team spreads over them
             r = None if P["drag"] else pick_route(dst, mw, b_, goal_, w_, k, branch=k)  # not while a base is dragged
             if r and gen == P["gen"]:
                 crossed = any(lay.wet(x, z) for x, z in r[0][::8])
                 P["wet"] = P.get("wet", 0) or crossed
-                cv.create_line(*[c for p in r[0] for c in w2c(*p)], fill="#ff9f40" if crossed else "#8ecbff", width=2)
+                P["routes"].append((crossed, r[0], 0 if b_ == bases[0] else 1, goal_))
+                for V in VIEWS:
+                    draw_route(V, P["routes"][-1])
+            if not todo and gen == P["gen"]:  # all in: each side's chokepoints, from its routes to each goal
+                P["chokes"] = []
+                for side in (0, 1):
+                    goals = {}
+                    for r_ in P["routes"]:
+                        if r_[2] == side:
+                            goals.setdefault(r_[3], []).append(r_[1])
+                    P["chokes"] += [(side, c) for c in chokepoints(dst, mw, list(goals.values()), bases + list(P["pts"]))]
+                for V in VIEWS:
+                    draw_chokes(V)
             if not todo and P.get("wet") and "Orange" not in pv_txt.get():
                 pv_txt.set(pv_txt.get() + " Orange = that route runs through water (AI tanks drive across it).")
             if todo and gen == P["gen"]:
                 parent.after(1, draw_routes)
-        if jobs:
+        if P["jobs"]:
             parent.after(1, draw_routes)
-        for (x, z), col, lab in zip(bases, ("#4da6ff", "#ff5050"), ("You", "Enemy")):
-            cx, cy = w2c(x, z)
-            cv.create_oval(cx - 7, cy - 7, cx + 7, cy + 7, fill=col if lay.near(x, z, 60) else "#ff2d2d", outline="black")
-            cv.create_text(cx, cy - 10, text=lab, anchor="s", fill=col, font=("Segoe UI", 9, "bold"))
-        for i, (x, z) in enumerate(P["pts"]):
-            cx, cy = w2c(x, z)
-            col = "#ffe14d" if lay.point_ok(x, z) else "#ff2d2d"
-            cv.create_oval(cx - 9, cy - 9, cx + 9, cy + 9, outline=col, width=2)
-            cv.create_text(cx, cy, text=LETTERS[i], fill=col, font=("Segoe UI", 9, "bold"))
         gap = math.hypot(bases[1][0] - bases[0][0], bases[1][1] - bases[0][1])
-        pv_txt.set("%.1f km apart. Drag the bases%s (red = can't go there).%s%s" %
+        pv_txt.set("%.1f km apart. Drag the bases%s (red = can't go there). Wheel = zoom, drag the map = move it. "
+                   "Diamonds = chokepoints (a team's routes squeeze through), in its colour.%s%s" %
                    (gap / 1000, " and points" if P["pts"] else "", " Moved bases win over the spot until Reset." if P["bases"] else "",
                     " Orange = the route runs through water (AI tanks drive across it)." if wet else ""))
 
-    def handles():  # what can be dragged: ("base", 0/1) and ("pt", i), with their canvas positions
+    def handles(V):  # what can be dragged: ("base", 0/1) and ("pt", i), with their canvas positions
         lay = P["lay"]
         bases = P["bases"] or [(lay.x0, lay.z0), (lay.ex, lay.ez)]
-        return [(("base", i), w2c(*b)) for i, b in enumerate(bases)] + [(("pt", i), w2c(*p)) for i, p in enumerate(P["pts"])]
+        return [(("base", i), w2c(V, *b)) for i, b in enumerate(bases)] + [(("pt", i), w2c(V, *p)) for i, p in enumerate(P["pts"])]
 
-    def press(e):
-        P["drag"] = None
-        if P["lay"] and P.get("box"):
-            P["drag"] = next((h for h, (cx, cy) in handles() if math.hypot(cx - e.x, cy - e.y) < 12), None)
+    def press(V, e):
+        P["drag"] = P["pan"] = None
+        if P["lay"] and P["box"] and not P.get("busy"):  # (no dragging while a battle is being created)
+            P["drag"] = next((h for h, (cx, cy) in handles(V) if math.hypot(cx - e.x, cy - e.y) < 12), None)
             if P["drag"] and P["drag"][0] == "base" and not P["bases"]:
                 P["bases"] = [(P["lay"].x0, P["lay"].z0), (P["lay"].ex, P["lay"].ez)]
+            if P["drag"]:  # the routes are out of date from here: gone until the drop
+                P["gen"], P["routes"], P["chokes"] = P.get("gen", 0) + 1, [], []
+                for V_ in VIEWS:
+                    V_["cv"].delete("route")
+                    V_["cv"].delete("choke")
+            else:  # not on a base or point: move the map
+                P["pan"] = (V, e.x, e.y, e.x, e.y)
 
-    def drag(e):
+    def motion(V, e):
         if P["drag"]:
             kind, i = P["drag"]
-            p = c2w(min(max(e.x, 0), SIZE), min(max(e.y, 0), SIZE))
+            p = c2w(V, min(max(e.x, 0), V["w"]), min(max(e.y, 0), V["h"]))
             if kind == "base":
+                old = P["bases"][i]
                 P["bases"][i] = p
+                P["jobs"] = [(p if b_ == old else b_, g_) for b_, g_ in P["jobs"]]
             else:
+                old = P["pts"][i]
                 P["pts"][i] = p
-            preview()
+                P["jobs"] = [(b_, p if g_ == old else g_) for b_, g_ in P["jobs"]]
+            P["good"][p] = P["lay"].near(p[0], p[1], 60) is not None if kind == "base" else P["lay"].point_ok(*p)
+            for V_ in VIEWS:
+                draw_marks(V_)
+        elif P["pan"] and P["pan"][0] is V:  # slide what's drawn; the map is cut again on release
+            _, x0, y0, lx, ly = P["pan"]
+            V["cv"].move("all", e.x - lx, e.y - ly)
+            P["pan"] = (V, x0, y0, e.x, e.y)
 
-    def release(e):
+    def release(V, e):
         if P["drag"]:
             moved_base = P["drag"][0] == "base"
             P["drag"] = None
@@ -3106,7 +3787,71 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
                     P["bases"] = [(P["lay"].x0, P["lay"].z0), (P["lay"].ex, P["lay"].ez)]
             save(P["key"][0] if P["key"] else get_map()[0])
             preview()
-    cv.bind("<ButtonPress-1>", press); cv.bind("<B1-Motion>", drag); cv.bind("<ButtonRelease-1>", release)
+        elif P["pan"] and P["pan"][0] is V:
+            _, x0, y0, _, _ = P["pan"]
+            P["pan"] = None
+            if (x0, y0) != (e.x, e.y):
+                b = view_box(V)
+                m = (b[2] - b[0]) / V["w"]
+                cx, cz = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+                V["c"] = (cx - (e.x - x0) * m, cz + (e.y - y0) * m)
+                redraw(V)
+
+    def wheel(V, e, up=None):
+        """Zoom in / out by a quarter, keeping the ground under the mouse where it is (up to 0.25 m a pixel)."""
+        if not P["lay"] or not P["box"] or P["drag"]:
+            return
+        up = (e.delta > 0) if up is None else up
+        b = P["box"]
+        z = max(1.0, min(V["zoom"] * (1.25 if up else 0.8), (b[2] - b[0]) / min(V["w"], V["h"]) / 0.25))
+        wx, wz = c2w(V, e.x, e.y)
+        V["zoom"] = z
+        nb = view_box(V)  # same centre, new zoom: shift so (wx, wz) is back under the mouse
+        m = (nb[2] - nb[0]) / V["w"]
+        V["c"] = (wx - (e.x - V["w"] / 2) * m, wz + (e.y - V["h"] / 2) * m)
+        if z == 1.0:
+            V["c"] = None
+        redraw(V)
+
+    def bind_view(V):
+        c_ = V["cv"]
+        c_.bind("<ButtonPress-1>", lambda e: press(V, e))
+        c_.bind("<B1-Motion>", lambda e: motion(V, e))
+        c_.bind("<ButtonRelease-1>", lambda e: release(V, e))
+        c_.bind("<MouseWheel>", lambda e: wheel(V, e))  # Windows / macOS
+        c_.bind("<Button-4>", lambda e: wheel(V, e, True))  # Linux
+        c_.bind("<Button-5>", lambda e: wheel(V, e, False))
+    bind_view(VIEWS[0])
+
+    def pop_out():
+        """The preview in its own window - as big as you make it, with its own zoom - for placing things exactly."""
+        if len(VIEWS) > 1:
+            VIEWS[1]["top"].lift()
+            return
+        top = tk.Toplevel(parent)
+        top.title("Ground Battle preview")
+        top.geometry("820x820")
+        top.configure(bg="#10141a")
+        c_ = tk.Canvas(top, width=820, height=820, bg="#10141a", highlightthickness=0)
+        c_.pack(fill="both", expand=True)
+        V = {"cv": c_, "w": 820, "h": 820, "zoom": 1.0, "c": None, "photo": None, "bgkey": None, "top": top}
+        VIEWS.append(V)
+        bind_view(V)
+
+        def resized(e):
+            if (e.width, e.height) != (V["w"], V["h"]) and e.width > 50 and e.height > 50:
+                V.update(w=e.width, h=e.height)
+                if V.get("after"):
+                    top.after_cancel(V["after"])
+                V["after"] = top.after(120, lambda: redraw(V))
+        c_.bind("<Configure>", resized)
+
+        def closed():
+            if V in VIEWS:
+                VIEWS.remove(V)
+            top.destroy()
+        top.protocol("WM_DELETE_WINDOW", closed)
+        redraw(V)
 
     def show_me():
         try:
@@ -3128,7 +3873,9 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
                    "br": BR_STEPS[br_cb.current() - 1] if br_cb.current() > 0 else None, "allies": max(1, int(allies.get())),
                    "enemies": max(1, int(enemies.get())), "skill": ACE, "respawn": respawn.get(),
                    "lineup": max(1, min(5, int(line.get()))), "td": td.get(), "spaa": spaa.get(), "fair": fair_v.get(),
+                   "scout_ai": bool(scout_v.get()),
                    "repair_key": max(0, min(8, int(repair_key.get()))), "slow_key": max(0, min(8, int(slow_key.get()))),
+                   "repair_real": bool(repair_real.get()),
                    "sam_red": max(0, min(2, int(sam_red.get()))), "sam_blue": max(0, min(2, int(sam_blue.get()))),
                    "distance": min(5000, max(300, int(distance.get()))), "mode": mode_cb.current(),
                    "points": max(1, min(5, int(n_points.get()))), "tickets": max(10, int(n_tickets.get())), "ticket_bar": bar_v.get(),
@@ -3149,21 +3896,40 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
         cfg.update(get_sky())
         preview()
         pts, bases = (P["pts"], P["bases"]) if P["key"] and P["key"][0] == dst else (None, None)
+        # 15 Dec (Dani: "I don't want them thinking that the app froze"): the battle is built in the background,
+        # with a turning circle on the preview(s) meanwhile (ui.busy_run). One build at a time; the preview takes
+        # no dragging and plans no routes meanwhile (P["busy"]), so the two don't share the router.
+        import applog, time
+        t0, folder = time.time(), wt.get()
+        saved_cfg = dict(cfg, custom_nations=custom.get(), my_nations=my_n, enemy_nations=en_n)
+        applog.log("Ground Battle build: map %s, spot %s, bases %s, points %s, settings %s" % (dst, spot, bases, pts, json.dumps(cfg, default=str)))
+        P["busy"] = True
+        go.configure(state="disabled")
+        say("Creating the battle...")
         try:
-            out, label, a, e = build_battle(wt.get(), dst, spot, cfg, mw, pts or None, bases)
+            out, label, a, e = ui.busy_run(parent, [V["cv"] for V in VIEWS],
+                                           lambda: build_battle(folder, dst, spot, cfg, mw, pts or None, bases))
+        except tk.TclError:
+            return  # the program was closed meanwhile
         except Exception as ex:
-            say("Nothing written: %s" % ex); return False
+            applog.error("Ground Battle build (%s)" % dst)
+            say("Nothing written: %s" % ex); return
+        finally:
+            P["busy"] = False
+            try:
+                go.configure(state="normal")
+            except tk.TclError:
+                pass
+        applog.log("Ground Battle build: done in %.1f s -> %s" % (time.time() - t0, out))
         try:  # how it was made, for "Load a ground battle I made"
             with open(out[:-4] + SAVED_EXT, "w", encoding="utf-8") as fh:
-                json.dump({"map": dst, "spot": spot, "bases": P["bases"], "pts": P["pts"],
-                           "cfg": dict(cfg, custom_nations=custom.get(), my_nations=my_n, enemy_nations=en_n)}, fh)
+                json.dump({"map": dst, "spot": spot, "bases": P["bases"], "pts": P["pts"], "cfg": saved_cfg}, fh)
         except OSError:
             pass
         list_saved()
         say("Saved: %s\n%s\n\nYour team: %s\n\nEnemies: %s\n\n"
             'In game: Single missions > User missions > "Map Writer - Ground Battle (%s)"\n'
             "Each Create picks a new random mix of tanks and aircraft." % (out, label, a, e, mw.MAPS[dst]["label"]))
-        return True
     go.configure(command=create)
 
     saved = []
@@ -3198,11 +3964,11 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
         st_, c = saved[i], saved[i].get("cfg", {})
         match_cb.current(1 if c.get("match") == 1 else 0)
         for var, key in ((auto, "auto"), (custom, "custom_nations"), (respawn, "respawn"), (td, "td"), (spaa, "spaa"),
-                         (fair_v, "fair"), (bar_v, "ticket_bar"),
+                         (fair_v, "fair"), (bar_v, "ticket_bar"), (scout_v, "scout_ai"),
                          (allies, "allies"), (enemies, "enemies"), (line, "lineup"), (distance, "distance"),
                          (n_points, "points"), (n_tickets, "tickets"), (cas_blue, "cas_blue"), (cas_red, "cas_red"),
                          (interceptors_blue, "interceptors_blue"), (interceptors_red, "interceptors_red"),
-                         (repair_key, "repair_key"), (slow_key, "slow_key"),
+                         (repair_key, "repair_key"), (slow_key, "slow_key"), (repair_real, "repair_real"),
                          (sam_red, "sam_red"), (sam_blue, "sam_blue")):
             if key in c:
                 var.set(c[key])
