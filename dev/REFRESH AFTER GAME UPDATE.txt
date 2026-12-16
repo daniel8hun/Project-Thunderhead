@@ -23,7 +23,10 @@ STEP 0 - QUICK CHECK FIRST (30 Nov 2026; costs 1 staged file + 1 folder listing)
         ui\atlases.vromfs -> make_shell_icons (pictures)
         regional.vromfs.bin -> make_air_camos (support aircraft camos). Take the newest copy: the game hot-updates
                               into cache\binary.<version>\ (10 Dec 2026: that folder was newer than the game folder)
-        levels\*.bin      -> compare map names with map_writer.MAPS
+        levels\*.bin      -> compare map names with map_writer.MAPS; a NEW map: "NEW OR REWORKED MAP" below.
+                             Changed Ground levels (size / date): rerun make_navmesh and objdump + make_obstacles,
+                             and compare the heights (wt-unpack level --heightmap) and the tank picture with ours -
+                             2.63 reworked American Desert (new picture, heights up to 52 m off)
         new tanks          -> make_tank_years prints them: add years to tank_years_curated.txt
         new aircraft       -> make_plane_years prints them: add years to plane_years_curated.txt
       Then log the result (version, what changed, what was rebuilt) in the handoff's UPDATE CHECK LOG.
@@ -65,7 +68,9 @@ STEPS (Claude: stage this folder + the game archives into the workspace, run the
                                                                 (see its README).
      make_sensor_tuning.py G V D/sensor_tuning.json             Support Tuning: radars
      make_weapon_tuning.py G V D/weapon_tuning.json             Support Tuning: missiles / bombs
-     make_ground_weapons.py G V "<Ask3lad>\database\ground.json" D/ground_weapons.json L/units_weaponry.csv
+     make_ground_weapons.py G V "<Ask3lad>\database\ground.json" D/ground_weapons.json L/units_weaponry.csv D/battle.json
+                                                                (without battle.json as the 6th: no aircraft weapons,
+                                                                an EMPTY air_rockets.pack - 16 Dec 2026)
                                                                 Customization > Weapons
      make_shell_icons.py G gui.txt mods.txt atl V D/shell_icons.json D/shell_icons
                                                                 Customization > Shell icons (27 Nov 2026). Needs:
@@ -91,6 +96,13 @@ STEPS (Claude: stage this folder + the game archives into the workspace, run the
    Hard-coded game files: every "gameData/...blk" in ..\data\*.py must still be in aces.vromfs.bin (wt-unpack list) -
    27 Nov 2026: counterMeasures/us_dircm.blk vanished in 2.61 (Support Tuning's IR jammer -> circm_b_kit.blk).
    The ones not in the game are ours / Ask3lad's (ndx_support_custom, ask3lad_light_d+).
+   NEW OR REWORKED MAP (16 Dec 2026, game 2.63: Christmas Cologne, Northern Islands, American Desert):
+     generators\make_mapdata.py puts its maps.json entry, heights and pictures into D/mapdata1.pack - its header
+     says where each input comes from (level .blk, wt-unpack level --heightmap, tools\level_tools texdump, the
+     map's missions for capture points and spawns). Then, Ground maps: make_navmesh, objdump + make_obstacles
+     (new models need sizes: tools\level_tools risize). Check with tests\watercheck.py <map> and by drawing the
+     navmesh over the new picture - they must line up.
+   AFTER ANY REFRESH: python tests\watercheck.py (water by picture vs by heights, odd heights, every Ground map).
 3. Compare old vs new (counts, removed ids) before deploying; copy to ..\data\ and the list to ..\
    Device copies can land stale: commit, then check the size in a folder listing.
 4. To check a camera point in a 3D model:

@@ -22,9 +22,10 @@ BR_STEPS = [b for b in (round(i + f, 1) for i in range(1, 16) for f in (0.0, 0.3
 PLANES = air_battle.ai_planes(DATA.get("aircraft", {}))
 try:  # 27 Nov: service year per tank, for Historical matching (dev/generators/make_tank_years.py)
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tank_years.json"), encoding="utf-8") as _f:
-        YEARS = json.load(_f).get("tanks", {})
+        _y = json.load(_f)
+        YEARS, YEAR_BY_EQUIPMENT = _y.get("tanks", {}), set(_y.get("by_equipment", []))
 except (OSError, ValueError):
-    YEARS = {}  # no nuclear event copies (see air_battle.ai_planes)
+    YEARS, YEAR_BY_EQUIPMENT = {}, set()  # no nuclear event copies (see air_battle.ai_planes)
 try:  # 30 Nov: service year per aircraft, for Historical matching (dev/generators/make_plane_years.py)
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "plane_years.json"), encoding="utf-8") as _f:
         PLANE_YEARS = json.load(_f).get("planes", {})
@@ -101,8 +102,10 @@ def era_for(cfg, me, me_id=None):
     if year:
         sides = WW2_SIDES if year <= 1945 else POSTWAR_SIDES
         mine, theirs = sides.get(me["nation"], ([me["nation"]], None))
-        label = "Historical: %s (%d), %s vs %s" % (me["name"], year, "/".join(NAME.get(n, n) for n in mine),
-                                                  "/".join(NAME.get(n, n) for n in theirs or ["anyone"]))
+        # 16 Dec (Dani): a vehicle with no known service year is ranked by its equipment - and the label says so
+        label = "Historical: %s (%d%s), %s vs %s" % (
+            me["name"], year, ", based on its equipment" if me_id in YEAR_BY_EQUIPMENT else "",
+            "/".join(NAME.get(n, n) for n in mine), "/".join(NAME.get(n, n) for n in theirs or ["anyone"]))
         return label, mine, theirs, (br - 1.0, br + 1.0), year
     sides = WW2_SIDES if br < 7.0 else POSTWAR_SIDES
     mine, theirs = sides.get(me["nation"], ([me["nation"]], None))
@@ -482,7 +485,13 @@ LOG_FAMILIES = (
     ("Pull", r"MW_Unstick2_%s" % UNIT_RX, "stuck (useless): put back at its spawn", "start", "unit"),
     ("Rescue", r"MW_Rescue_%s" % UNIT_RX, "rescue: put back at its spawn", "start", "unit"),
     ("Evade", r"MW_Evade_((?:Blue|Red)_Flyby_\d+)", "flyby: missile in the air, breaking", "start", "unit"),
-    ("Sweep", r"MW_Sweep_(\d)_(\d)", "all points held: goers sweep out (detail: army*10 + clock)", "start", "code"),
+    ("Hop", r"MW_Hop_%s_\d{1,2}" % UNIT_RX, "replacement / rescued / unstuck tank: reached a waypoint of its drive in", "start", "unit"),
+    ("HopGo", r"MW_Hop_%s_1\d\d" % UNIT_RX, "capture: reached a waypoint on the way to the next point", "start", "unit"),
+    ("HopBack", r"MW_Hop_%s_2\d\d" % UNIT_RX, "capture: reached a waypoint on the way back to its own point", "start", "unit"),
+    ("TakeGo", r"MW_Take_Go_%s" % UNIT_RX, "capture: its point is held - set off for the next one", "start", "unit"),
+    ("TakeBack", r"MW_Take_Back_%s" % UNIT_RX, "capture: its point is lost - set off back to it", "start", "unit"),
+    ("Hunt", r"MW_Hunt_%s_\d" % UNIT_RX, "deathmatch: hunt order (an enemy position)", "start", "unit"),
+    ("Sweep", r"MW_Sweep_(\d)_(\d)(?:_\w+)?", "all points held: goers sweep out (detail: army*10 + clock)", "start", "code"),
     ("SweepEnd", r"MW_SweepEnd_(\d)_(\w)", "enemy took a point: sweep over (detail: army*10 + point)", "start", "code"),
     ("Point", r"MW_PtHeld_(\d)_(\w)", "point taken (detail: army*10 + point A=0)", "start", "code"),
     ("SamLost", r"(MW_SAM_\w+)_Lost", "SAM site unit destroyed", "start", "unit"),
@@ -783,6 +792,33 @@ DARK_ROOFS = {"avg_abandoned_town", "avg_abandoned_factory", "avg_soviet_suburba
               "avg_berlin"}  # maps whose picture draws buildings dark grey (checked 27 Nov, scratchpad roofsheet2.png)
 
 
+WATER_PRICE = 100000  # a route's price for one step through water (road 1, open ground 8, wear up to 200): more
+#                       than any way round, worn or not - a route wades only where there is no other way at all
+WADE = 1.2  # metres: ground this far below the map's water level is water no tank drives through
+
+
+def deep_water(dst, mw, box, size):
+    """16 Dec (Dani's Poland test: a red tank under water in the lake's west bay): the picture's colour rule misses
+    water that isn't dark or blue enough - that bay, Kursk's river, Ireland's lake, Container Port's harbour (15 of
+    the 60 maps had some). The height data knows better: a map has ONE water level, and ground more than WADE
+    below it is under water. Returns that as a mask image (the picture's size), or None without height data."""
+    try:
+        from PIL import Image
+        g, level = mw.terrain(dst).fine, mw.terrain(dst).water
+        S = 512
+        out = bytearray(S * S)
+        for j in range(S):
+            r = int((box[3] - (j + 0.5) / S * (box[3] - box[1]) - g.oz) / g.cell)
+            if 0 <= r < g.n:
+                for i in range(S):
+                    c = int((box[0] + (i + 0.5) / S * (box[2] - box[0]) - g.ox) / g.cell)
+                    if 0 <= c < g.n and mw.NODATA != g.h[r * g.n + c] < (level - WADE) * 4:  # heights are in 0.25 m
+                        out[j * S + i] = 255
+        return Image.frombytes("L", (S, S), bytes(out)).resize(size, Image.NEAREST) if any(out) else None
+    except Exception:
+        return None
+
+
 def water_mask(dst, mw):
     """(water, buildings, box) masks from the map's sharpest picture. Water = dark bluish pixels, or wide areas of
     blue-green-grey (AI tanks drive straight across lakes); buildings = light grey pixels (a point inside a town
@@ -824,6 +860,9 @@ def water_mask(dst, mw):
                     deep = ImageChops.multiply(grey.point(lambda v_: 255 if v_ < 14 else 0),
                                                img.convert("L").point(lambda v_: 255 if v_ < 62 else 0))
                     wet = ImageChops.lighter(wet, deep.filter(ImageFilter.MinFilter(15)).filter(ImageFilter.MaxFilter(15)))
+                deep = deep_water(dst, mw, views[0]["box"], wet.size)
+                if deep:
+                    wet = ImageChops.lighter(wet, deep)
                 _water[dst] = (wet, built, views[0]["box"])
         except Exception:
             _water[dst] = None
@@ -1134,10 +1173,12 @@ _styled = {}
 
 
 def style_cost(dst, cost, style):
-    """The cost raster with a style's prices (water stays 250)."""
+    """The cost raster with a style's prices. Water: WATER_PRICE a step (16 Dec: was 250 - a route waded through
+    25 m of pond rather than drive 800 m round it, and across Eastern Europe's river rather than over a bridge its
+    team had worn)."""
     if (dst, style) not in _styled:
         rd, op, rk, wd = STYLES[style]
-        tbl = {1: rd, 8: op, 60: rk, 30: wd, 250: 250, BLOCKED: None}
+        tbl = {1: rd, 8: op, 60: rk, 30: wd, 250: WATER_PRICE, BLOCKED: None}
         _styled[(dst, style)] = [tbl[c] for c in cost]
     return _styled[(dst, style)]
 
@@ -1164,7 +1205,7 @@ def drive_field(dst, mw, src):
         for x in range(S2):  # off the navmesh if all four are
             q = [c5[(2 * z + a_) * S + 2 * x + b_] for a_ in (0, 1) for b_ in (0, 1)]
             q = [v_ for v_ in q if v_ is not None]
-            cost.append(None if not q else (250 if sum(v_ == 250 for v_ in q) >= 2 else min(v_ for v_ in q if v_ != 250)))
+            cost.append(None if not q else (WATER_PRICE if sum(v_ == WATER_PRICE for v_ in q) >= 2 else min(v_ for v_ in q if v_ != WATER_PRICE)))
     start = snap_cell(cost, S2, min(S2 - 1, max(0, key[1])), min(S2 - 1, max(0, key[2])))
     if start is None:
         return None
@@ -1543,19 +1584,25 @@ def water_m(dst, mw, a, b):
     return wet * math.hypot(b[0] - a[0], b[1] - a[1]) / n
 
 
-def dry_waypoints(dst, mw, pts, wps, limit=12):
+def dry_waypoints(dst, mw, pts, wps, limit=30):
     """15 Dec (Dani's Poland recording: "AI are submarines in the lake"): the planned route goes round the water,
     but between two waypoints the game drives its own way - and 10 of that battle's 97 legs ran straight
     through 50-200 m of lake. So where the straight line from one waypoint to the next crosses water, a point of
-    the route in between becomes a waypoint too, until no leg does (or 'limit' waypoints).
+    the route in between becomes a waypoint too, until no leg does (or 'limit' waypoints; 16 Dec: 30, a route along Poland's lake shore needed 20).
     pts: the route; wps: its waypoints. Returns (waypoints, the ones added - their circle is tighter)."""
     near = [min(range(len(pts)), key=lambda j: math.hypot(pts[j][0] - w[0], pts[j][1] - w[1])) for w in wps]
     stops = [(0, pts[0])] + sorted(zip(near, wps)) + [(len(pts) - 1, pts[-1])]
     added, k = set(), 0
+    rr = road_rasters(dst, mw)
+
+    def dry(p):  # a waypoint in the water is no help (a route that has to wade: its wet stretch stays one leg)
+        i_, j_ = int((p[0] - rr[1][0]) / (rr[1][2] - rr[1][0]) * rr[7]), int((rr[1][3] - p[1]) / (rr[1][3] - rr[1][1]) * rr[7])
+        return not (0 <= i_ < rr[7] and 0 <= j_ < rr[7]) or rr[0][j_ * rr[7] + i_] != 250
     while k < len(stops) - 1 and len(stops) - 2 < limit:
         (i, a), (j, b) = stops[k], stops[k + 1]
-        if j - i > 1 and water_m(dst, mw, a, b) >= 12:
-            m = (i + j) // 2
+        m = rr and j - i > 1 and water_m(dst, mw, a, b) >= 12 and \
+            next((m_ for d_ in range((j - i) // 2 + 1) for m_ in ((i + j) // 2 - d_, (i + j) // 2 + d_) if i < m_ < j and dry(pts[m_])), None)
+        if m:
             stops.insert(k + 1, (m, pts[m]))
             added.add(pts[m])
         else:
@@ -2193,10 +2240,12 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
                 units.append(tank(names[-1], cls, army, x, g(x, z), z, head, skill, delayed=k > 0))
             slots_[army].append(names)
             areas.append(area("MW_Spawn_" + slot, x, g(x, z), z, head))
+            where["MW_Spawn_" + slot] = (x, z)
         # respawn spots: the k-th replacement of slot i uses spot (i + 7k) - spread out, different each time
         spots = lay.spawn_spots(army, max(10, 2 * len(slots_[army])), rnd)
         for j, (x, z) in enumerate(spots):
             areas.append(area("MW_Respawn_%s_%02d" % (side, j + 1), x, g(x, z), z, head))
+            where["MW_Respawn_%s_%02d" % (side, j + 1)] = (x, z)
         for i, names in enumerate(slots_[army]):
             for k, n in enumerate(names):
                 respawn_at[n] = ("MW_Respawn_%s_%02d" % (side, (i + 7 * k) % len(spots) + 1)) if spots \
@@ -2332,6 +2381,7 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
     # on from one waypoint to the next - one move order per tank at a time, as a shared order makes a group that
     # waits for its slowest member. Later orders (push, zone hopping) stop the chain, see road_off below.
     road_trig, road_go, road_on, slot_sq = [], [], {}, ""
+    first_way = {}  # 16 Dec: slot's first tank -> (its first route's waypoint areas, their spots), see hop_go
     # the kick (tested 12 Nov: "teleport" moves a living AI tank): a tank that hasn't reached its next waypoint in
     # time is stuck - in a rock, behind a wreck, in a queue - and is put on that waypoint, from where it drives on.
     # One counter per route: +1 per waypoint reached, +100 when a later order takes the route over (no more kicks).
@@ -2395,7 +2445,9 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
         r = tactic_route(dst, mw, lay, a, where[goal], wear[army], tc)
         if r:
             planned.setdefault(army, []).append(r[0])  # for the sightline picture (cfg sight_png)
-        if not r or (not r[4] and ((r[1] < 0.15 and r[2] < 1.15) or r[2] > 2.5)):  # no road worth it / far round
+        # no road worth it / far round -> drive direct. 16 Dec: not when straight on is through water (a long way
+        # round a river is still the way)
+        if not r or (not r[4] and water_m(dst, mw, a, where[goal]) < 12 and ((r[1] < 0.15 and r[2] < 1.15) or r[2] > 2.5)):
             return None
         length = r[2] * math.hypot(where[goal][0] - a[0], where[goal][1] - a[1])
         wps = route_waypoints(r[0], keep=max(3, min(7, int(length / 200))), apart=90.0, road=r[3])  # short legs
@@ -2410,6 +2462,8 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
             # wide: next leg before it brakes (15 Dec: half as wide where the waypoint keeps the tank off water)
             areas.append(area(nm, wx, g(wx, wz), wz, face, "Cylinder", 40.0 if (wx, wz) in tight else 80.0, 60.0))
             where[nm] = (wx, wz)
+        if not tag:
+            first_way[names[0]] = (ways, wps)
         # 9 Dec (adaptive AI): a side spot per leg, out of the enemy's sight where possible - cover when shot
         # at by someone it can't see, and the way round when it's stuck on that leg
         covs = []
@@ -2526,6 +2580,96 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
                        for n_ in names for r_ in road_on.get(n_, [])) + \
             "".join(var_add(v, 100) for v in dict.fromkeys(v for n_ in names for v in road_vars.get(n_, [])))
 
+    # 16 Dec (Dani: "tanks still drive through water on poland"). His recording laid over the game's road mesh:
+    # fans of dead-straight tracks from the base across the lake. Off the mesh (Poland's is the roads only) the
+    # game drives a straight line, and only a slot's FIRST tank had a routed drive - every replacement, rescued and
+    # unstuck tank got one order straight to its point, and so did every move between two points. Capture now:
+    # - those tanks take the slot's first route too, waypoint by waypoint (MW_Hop_, started by hop_go);
+    # - a group whose straight line to its next point crosses water goes there and back over waypoints (MW_Xing_);
+    # - MW_Trip_<slot>: 0 = no trip; k = heading for waypoint k of its first route; 100 + k / 200 + k = of the way
+    #   to the next point / back. MW_At_<slot>: 0 = belongs at its own point, 1 = at the next one. The point
+    #   orders (MW_Push_ ... below) are per slot and leave a slot alone while it is on a trip or its first route.
+    trip_var = lambda L_: "MW_Trip_" + L_
+    xings = {}  # (army, zone index) -> the waypoint areas from its point to the next
+    scout_pool = {}  # army -> its scouts' spots (filled with the rounds below)
+    hop_backs = {}  # slot -> its MW_HopBack_ triggers
+
+    def hops(L_, sl_, base, ways_, end):
+        """The triggers handing a slot's tanks on along ways_ (trip values base + 1 ...); end: the last one's orders."""
+        who_ = "MW_Sl_" + L_
+        alive_ = killed(who_).replace("isKilled", "isAlive")
+        for k_, w_ in enumerate(ways_):
+            nxt_ = end if k_ + 1 == len(ways_) else \
+                "".join(move([n_], ways_[k_ + 1], 30) for n_ in sl_) + var_set(trip_var(L_), base + k_ + 2)
+            road_trig.append(trigger("MW_Hop_%s_%d" % (L_, base + k_ + 1), every(2),
+                                     tickets_at(trip_var(L_), "equal", base + k_ + 1) + in_area(who_, w_), nxt_, repeat=True))
+            nm_ = "MW_HopBack_%s_%d" % (L_, base + k_ + 1)  # after a fight: on to the waypoint it was heading for
+            road_trig.append(trigger(nm_, every(1), tickets_at(trip_var(L_), "equal", base + k_ + 1) + alive_,
+                                     "".join(move([n_], w_, 30) for n_ in sl_) + switch(False, [nm_]),
+                                     switch(False, [nm_]), enabled=False))
+            hop_backs.setdefault(L_, []).append(nm_)
+            for n_ in sl_:
+                road_back.setdefault(n_, []).append(nm_)
+
+    def hop_go(n_, L_):
+        """A replacement / rescued / unstuck tank's first order: onto its slot's first route, from the first
+        waypoint it reaches from its respawn spot without crossing water."""
+        a_ = where.get(respawn_at.get(n_))
+        if n_ in scouts and a_ and water_m(dst, mw, a_, where[home[n_]]) >= 12:  # its rounds take over within a minute
+            dry_ = [t_ for t_ in scout_pool.get(2 if n_ in red else 1, []) if water_m(dst, mw, a_, where[t_]) < 12]
+            if dry_:
+                return move([n_], min(dry_, key=lambda t_: math.hypot(where[t_][0] - a_[0], where[t_][1] - a_[1])), SCOUT_ARRIVE)
+        if n_ in scouts or L_ not in first_way:
+            return move([n_], home[n_], arrive(n_))
+        ways_, wps_ = first_way[L_]
+        k_ = next((j_ for j_, w_ in enumerate(wps_) if a_ and water_m(dst, mw, a_, w_) < 12), 0)
+        return road_off([L_]) + var_set("MW_At_" + L_, 0) + move([n_], ways_[k_], 30) + var_set(trip_var(L_), k_ + 1)
+
+    for army in (1, 2):  # (deathmatch too: its replacements, see MW_Hunt_ below)
+        if True:
+            for sl in slots_[army]:
+                L = sl[0]
+                if L in spaa:
+                    continue
+                ai_vars.extend([(trip_var(L), 0), ("MW_At_" + L, 0)])
+                mem = [n for n in sl if n not in scouts]
+                if L not in first_way and mem and L in spawn_of and home.get(L) in where and \
+                        water_m(dst, mw, spawn_of[L], where[home[L]]) >= 12:
+                    # no first route (no road worth it), but straight on is through water: plain waypoints round it
+                    r = route(dst, mw, spawn_of[L], where[home[L]])
+                    wps = r and dry_waypoints(dst, mw, r[0], [])[0]
+                    if wps:
+                        first_way[L] = (["MW_Way0_%s_%d" % (L, k + 1) for k in range(len(wps))], wps)
+                        for nm, (wx, wz) in zip(first_way[L][0], wps):
+                            areas.append(area(nm, wx, g(wx, wz), wz, face, "Cylinder", 50.0, 60.0))
+                            where[nm] = (wx, wz)
+                if L in first_way and mem:
+                    hops(L, mem, 0, first_way[L][0],
+                         "".join(move([n], home[n], arrive(n)) for n in mem) + var_set(trip_var(L), 0))
+                    if not capture:  # on a trip: its current waypoint again every 45 s (capture: MW_Push_Again_)
+                        road_trig.append(trigger("MW_HopAgain_" + L, every(45), tickets_at(trip_var(L), "notEqual", 0),
+                                                 switch(True, hop_backs[L]), repeat=True))
+    if capture:
+        for (army, i), names in sorted(groups.items()):
+            nxt = zones[(i + 1) % len(zones)]
+            a, b = where[zones[i]], where[nxt]
+            ai_vars.append(("MW_Want_%d_%s" % (army, LETTERS[i]), -1))
+            r = route(dst, mw, a, b) if nxt != zones[i] and water_m(dst, mw, a, b) >= 12 else None
+            wps = r and dry_waypoints(dst, mw, r[0], [])[0]
+            if not wps:
+                continue
+            xings[(army, i)] = ["MW_Xing_%d_%s_%d" % (army, LETTERS[i], k + 1) for k in range(len(wps))]
+            for nm, (wx, wz) in zip(xings[(army, i)], wps):
+                areas.append(area(nm, wx, g(wx, wz), wz, face, "Cylinder", 50.0, 60.0))
+                where[nm] = (wx, wz)
+            for sl in slots_[army]:
+                mem = [n for n in sl if n in names and not stays[n]]
+                if mem:
+                    L = sl[0]
+                    hops(L, mem, 100, xings[(army, i)], spread(mem, nxt) + var_set("MW_At_" + L, 1) + var_set(trip_var(L), 0))
+                    hops(L, mem, 200, xings[(army, i)][::-1],
+                         spread(mem, zones[i]) + var_set("MW_At_" + L, 0) + var_set(trip_var(L), 0))
+
     late = []  # the advance's triggers; built here, as its routes add areas
     if not capture:  # the battle develops: from 1:30, every 75 s another third of each side pushes up, then all go deep
         for army in (1, 2):
@@ -2537,7 +2681,7 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
                 who_, sl = "MW_Sl_" + sl[0], [n for n in sl if n not in scouts]  # (15 Dec: scouts go their own way)
                 if not sl:
                     return ""
-                stop = road_off(sl)  # before the new route exists: its own counter must stay in range (18 Nov fix)
+                stop = road_off(sl) + var_set(trip_var(who_[6:]), 0)  # (16 Dec: and off a replacement's trip) before the new route exists: its own counter must stay in range (18 Nov fix)
                 go = chain(army, sl, who_, where[pos[(army, frm, i)]], pos[(army, to, i)], to[0], 30, False)
                 return stop + (go or "".join(move([n], pos[(army, to, i)], 30) for n in sl))
             for third in range(3):
@@ -2547,12 +2691,29 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
             # then hunt: every 100 s each tank heads for one of the enemy's own positions (where they fight from),
             # so nobody waits at its deep spot for the rest of the match (2026-11-11 recording)
             other = [v for (a_, ph, _), v in pos.items() if a_ == 3 - army and ph in ("Hold", "Push")]
-            hunt = "".join(wait(100) + road_off([n for sl in lines for n in sl]) +
-                           "".join(move([n], rnd.choice(other), 30) for sl in lines for n in sl)
-                           for _ in range(3))  # 3 rounds with different targets, repeated until the match ends
-            step += f'      triggerEnable{{\n        target:t="MW_Hunt_{army}"\n      }}\n'
+            # 16 Dec (water): one order every 100 s for the whole side were straight lines from wherever a tank
+            # stood. Now 3 clocks per slot (250-350 s each, so again an order every ~100 s), each to one enemy
+            # position; a slot's positions have dry straight lines to its own Hold and Deep spots and to each
+            # other (none such -> 3 random ones, as before), and a replacement first finishes its trip (MW_Trip_).
+            hunts, first_ = [], ""
+            for i, sl in enumerate(lines):
+                mem = [n for n in sl if n not in scouts]
+                if not mem or not other:
+                    continue
+                mine_ = []
+                for t_ in rnd.sample(other, len(other)):
+                    if len(mine_) < 3 and all(water_m(dst, mw, where[t_], q_) < 12 for q_ in
+                                              [where[pos[(army, "Hold", i)]], where[pos[(army, "Deep", i)]]] + [where[s_] for s_ in mine_]):
+                        mine_.append(t_)
+                mine_ = mine_ or rnd.sample(other, min(3, len(other)))
+                first_ += road_off(mem) + "".join(move([n], mine_[0], 30) for n in mem)
+                for k in range(3):
+                    hunts.append("MW_Hunt_%s_%d" % (sl[0], k))
+                    late.append(trigger(hunts[-1], every(rnd.randint(250, 350)), tickets_at(trip_var(sl[0]), "equal", 0),
+                                        road_off(mem) + "".join(move([n], mine_[k % len(mine_)], 30) for n in mem),
+                                        enabled=False, repeat=True))
+            step += wait(100) + first_ + switch(True, hunts)  # the first round here: 100 s after the last push step
             late.append(trigger("MW_Advance_%d" % army, INIT, "", step))
-            late.append(trigger("MW_Hunt_%d" % army, every(1), "", hunt, enabled=False, repeat=True))
 
     # 15 Dec: the scouts' rounds. From 2 min in, each drives to 4 far spots in turn, 40-60 s apart, again and again,
     # with a wide arrival circle (SCOUT_ARRIVE): the middle of the enemy's routes, five spots across both flanks
@@ -2568,6 +2729,19 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
             pool.append("MW_Scout_%d_%d" % (army, k + 1))
             areas.append(area(pool[-1], sx_, g(sx_, sz_), sz_, face if army == 1 else back))
             where[pool[-1]] = (sx_, sz_)
+        # 16 Dec: a round is timed, so a scout is anywhere on its last leg when the next order comes - and a
+        # replacement starts at its base. The pool is cut down to spots with dry straight lines to the base and to
+        # each other (the largest such set of 6 random tries; fewer than 3 spots -> the whole pool, as before).
+        base_, best_ = (x0, z0) if army == 1 else (ex, ez), []
+        for _ in range(6):
+            set_ = []
+            for t_ in rnd.sample(pool, len(pool)):
+                if all(water_m(dst, mw, where[t_], q_) < 12 for q_ in [base_] + [where[s_] for s_ in set_]):
+                    set_.append(t_)
+            best_ = max(best_, set_, key=len)
+        if len(best_) >= 3:
+            pool = [t_ for t_ in pool if t_ in best_]
+        scout_pool[army] = pool
         on_ = []
         for n in mine_:
             on_.append("MW_ScoutGo_" + n)
@@ -2864,7 +3038,8 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
                 # back (cover too - no hiding spots out there) to its side's rally spot, push on to its own point. Any
                 # near circle or still on its route -> the point / route reactions have it: just switch off.
                 busy = "".join(in_area("MW_Sl_" + L, "MW_Near_" + LETTERS[i]) for i in range(len(zones))) + \
-                    "".join(tickets_at(v_, "notMore", 99) for v_ in road_vars.get(L, [])[:1])
+                    "".join(tickets_at(v_, "notMore", 99) for v_ in road_vars.get(L, [])[:1]) + \
+                    tickets_at(trip_var(L), "notEqual", 0)  # 16 Dec: or on a trip
                 for kind_, go_, reg in (("Fall", rally.get(army) and move(sl, rally[army], 20), any_fall),
                                         ("Push", "".join(move([n], home[n], 10) for n in sl if n in home), any_push)):
                     if not go_:
@@ -2880,38 +3055,73 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
             # come back. Switched on only 2.5 min in (MW_Push_On) - from the start, its "go to your point" order
             # replaced every tank's road route after 20 s, so they drove straight there after all, and with the
             # whole group leaving a held point they went back and forth (2026-11-12 recording)
-            go, stay = [n for n in names if not stays[n]], [n for n in names if stays[n]]
-            gos[army] += go
             # 8 Dec (Dani: tanks sat on a point doing nothing): held -> the stayers patrol round it, the others patrol
             # round the next point and push into it while the enemy has it; lost -> all back in, as before
+            # 16 Dec (water, see MW_Trip_ above): the group's trigger only keeps MW_Want_ (1 = its point is held);
+            # the orders are one set per slot, given only to a slot that is where the order starts from and not on
+            # a trip or still on its first route (which is no longer cut off at 2.5 min).
             L = "%d_%s" % (army, LETTERS[i])
-            ours.append(trigger("MW_Push_" + L, every(30), zone_held(zones[i], army), road_off(names),
-                                road_off(names) + spread(names, zones[i]), enabled=False, repeat=True))
-            if nxt != zones[i]:
-                ours.append(trigger("MW_Take_" + L, every(30), zone_held(zones[i], army) + zone_held(nxt, 3 - army),
-                                    spread(go, nxt), enabled=False, repeat=True))
-            for who, zn, cond in ((stay, zones[i], zone_held(zones[i], army)),
-                                  (go, nxt, zone_held(zones[i], army))):
-                spots_ = patrol.get(zn) or []
-                for k in range(3 if who and spots_ else 0):  # 3 clocks of different periods: irregular moves
-                    if who is go:
-                        gpat[army].append("MW_Patrol_%s_G_%d" % (L, k))
-                    ours.append(trigger("MW_Patrol_%s_%s_%d" % (L, "S" if who is stay else "G", k), every(rnd.randint(35, 75)),
-                                        cond, "".join(move([n], sp_[j % len(sp_)], 12) for sp_ in [rnd.sample(spots_, len(spots_))]
-                                                      for j, n in enumerate(who)), enabled=False, repeat=True))
+            want = "MW_Want_" + L
+            ours.append(trigger("MW_Push_" + L, every(30), zone_held(zones[i], army), var_set(want, 1), var_set(want, 0),
+                                enabled=False, repeat=True))
+            gos[army] += [n for n in names if not stays[n]]
+            held, lost, xn = tickets_at(want, "equal", 1), tickets_at(want, "equal", 0), xings.get((army, i))
+            for sl in slots_[army]:
+                mem = [n for n in sl if n in names]
+                if not mem:
+                    continue
+                S = sl[0]
+                trip, at = trip_var(S), "MW_At_" + S
+                idle = tickets_at(trip, "equal", 0)
+                here, there = idle + tickets_at(at, "equal", 0), idle + tickets_at(at, "equal", 1)
+                if S in first_way and road_vars.get(S):  # its first route is done (or a replacement took over)
+                    here += tickets_at(road_vars[S][0], "notLess", len(first_way[S][0]))
+                    # ...and then it is retired like any taken-over route (+100): its "back on the road" order
+                    # would send the tank to its first goal after every later fight
+                    ours.append(trigger("MW_Push_End_" + S, every(5), tickets_at(road_vars[S][0], "notLess", len(first_way[S][0])),
+                                        road_off([S]), enabled=False))
+                clock = lambda nm_, sec, cond, acts: ours.append(trigger(nm_, every(sec), cond, acts, enabled=False, repeat=True))
+                clock("MW_Push_" + S, 30, lost + here, spread(mem, zones[i]))
+                if hop_backs.get(S):  # on a trip: its current waypoint again every 45 s (an order lost in a fight)
+                    clock("MW_Push_Again_" + S, 45, tickets_at(trip, "notEqual", 0), switch(True, hop_backs[S]))
+                goer = nxt != zones[i] and not stays[S]
+                if goer:
+                    clock("MW_Take_Go_" + S, 30, held + here, "".join(move([n], xn[0], 30) for n in mem) + var_set(trip, 101)
+                          if xn else spread(mem, nxt) + var_set(at, 1))
+                    clock("MW_Take_Back_" + S, 30, lost + there, "".join(move([n], xn[-1], 30) for n in mem) + var_set(trip, 201)
+                          if xn else spread(mem, zones[i]) + var_set(at, 0))
+                    clock("MW_Take_" + S, 30, held + there + zone_held(nxt, 3 - army), spread(mem, nxt))
+                spots_ = patrol.get(nxt if goer else zones[i]) or []
+                for k in range(3 if spots_ else 0):  # 3 clocks of different periods: irregular moves
+                    if goer:
+                        gpat[army].append("MW_Patrol_%s_%d" % (S, k))
+                    clock("MW_Patrol_%s_%d" % (S, k), rnd.randint(35, 75), held + (there if goer else here),
+                          "".join(move([n], rnd.choice(spots_), 12) for n in mem))
         # 9 Dec (Dani: the side holding every point camped on them): the sweep - while a side holds all points, its
         # goers leave their patrol (clocks off: one owner of their moves) for spots on the enemy's way in (the middle of
         # the enemy's routes), 3 clocks with their own random picks; the enemy taking any point switches the goers'
         # patrol back on, and the push / retake orders above take over again. The stayers keep patrolling throughout.
+        # 16 Dec (water): per slot now, like the point orders - only a slot at the next point and not on a trip, and
+        # only to spots with a dry straight line from that point and from each other (none -> it keeps patrolling).
         for army in (1, 2):
             spots_ = approach.get(3 - army, [])
             if not (spots_ and gos[army]):
                 continue
             all_held = "".join(zone_held(z, army) for z in zones)
-            for k in range(3):
-                ours.append(trigger("MW_Sweep_%d_%d" % (army, k), every(rnd.randint(40, 75)), all_held,
-                                    switch(False, gpat[army]) + "".join(move([n], rnd.choice(spots_), 30) for n in gos[army]),
-                                    enabled=False, repeat=True))
+            for (a_, i), names in sorted(groups.items()):
+                for sl in slots_[army] if a_ == army else ():
+                    mem = [n for n in sl if n in names and not stays[n]]
+                    at_ = where[zones[(i + 1) % len(zones)]]
+                    mine_ = []
+                    for t_ in rnd.sample(spots_, len(spots_)) if mem else ():
+                        if all(water_m(dst, mw, where[t_], q_) < 12 for q_ in [at_] + [where[s_] for s_ in mine_]):
+                            mine_.append(t_)
+                    for k in range(3 if mine_ else 0):
+                        S = sl[0]
+                        ours.append(trigger("MW_Sweep_%d_%d_%s" % (army, k, S), every(rnd.randint(40, 75)),
+                                            all_held + tickets_at(trip_var(S), "equal", 0) + tickets_at("MW_At_" + S, "equal", 1),
+                                            switch(False, [p_ for p_ in gpat[army] if p_.startswith("MW_Patrol_%s_" % S)]) +
+                                            "".join(move([n], rnd.choice(mine_), 30) for n in mem), enabled=False, repeat=True))
             for i, z in enumerate(zones):
                 ours.append(trigger("MW_SweepEnd_%d_%s" % (army, LETTERS[i]), every(10), zone_held(z, 3 - army),
                                     switch(True, gpat[army]), enabled=False, repeat=True))
@@ -2971,6 +3181,7 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
                 busy = "".join(tickets_at(v_, "notMore", 99) for v_ in dict.fromkeys(v for n in sl for v in road_vars.get(n, [])))
                 if not busy or not other:
                     continue
+                busy += tickets_at(trip_var(L), "notEqual", 0)  # 16 Dec: or a replacement on its trip
                 rejoin = "".join(move([n], rnd.choice(other), 30) for n in sl)
                 for kind_, go_, reg in (("Fall", move(sl, pos[(army, "Push", i)], 20) + wait(rnd.randint(20, 30)) + rejoin, any_fall),
                                         ("Push", "".join(move([n], rnd.choice(other), 30) for n in sl), any_push)):
@@ -3040,13 +3251,13 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
                 ours.append(trigger("MW_Rescue_" + n, every(240), tickets_at(var + "Left", "notMore", few if few else -1),
                                     f'      unitRespawn{{\n        delay:r=1\n        offset:p3=0, 0, 0\n'
                                     f'        object:t="{n}"\n        target:t="{respawn_at.get(n, "MW_Spawn_" + sl[0])}"\n      }}\n' +
-                                    wait(2) + tank_ai([n], skill, spaa) + move([n], home[n], arrive(n)),
+                                    wait(2) + tank_ai([n], skill, spaa) + hop_go(n, sl[0]),
                                     enabled=k == 0, repeat=True))
                 if k + 1 < len(sl):
                     nx = sl[k + 1]
                     act += wait(20) + f'      unitRespawn{{\n        delay:r=1\n        offset:p3=0, 0, 0\n' \
                         f'        object:t="{nx}"\n        target:t="{respawn_at[nx]}"\n      }}\n' + \
-                        wait(2) + tank_ai([nx], skill, spaa) + move([nx], home[nx], arrive(nx)) + \
+                        wait(2) + tank_ai([nx], skill, spaa) + hop_go(nx, sl[0]) + \
                         f'      triggerEnable{{\n        target:t="MW_Lost_{nx}"\n      }}\n' + \
                         f'      triggerEnable{{\n        target:t="MW_Rescue_{nx}"\n      }}\n' + \
                         f'      triggerEnable{{\n        target:t="MW_Unstick_{nx}"\n      }}\n' + \
@@ -3074,7 +3285,7 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
                 # that's only immobilised for a moment (it repairs) isn't moved.
                 pull = f'      unitRespawn{{\n        delay:r=1\n        offset:p3=0, 0, 0\n        object:t="{n}"\n' \
                     f'        target:t="{respawn_at.get(n, "MW_Spawn_" + sl[0])}"\n      }}\n' + wait(2) + \
-                    tank_ai([n], skill, spaa) + move([n], home[n], arrive(n))  # quietly (Dani: no hint)
+                    tank_ai([n], skill, spaa) + hop_go(n, sl[0])  # quietly (Dani: no hint)
                 again = f'      triggerEnable{{\n        target:t="MW_Unstick_{n}"\n      }}\n'
                 ours.append(trigger("MW_Unstick_" + n, every(20), useless(n),  # then 40 s, then look again
                                     wait(40) + f'      triggerEnable{{\n        target:t="MW_Unstick2_{n}"\n      }}\n',

@@ -20,7 +20,7 @@ It is for solo, offline play only and has no online functionality.
 
 | Page | What you get |
 |---|---|
-| **Map Writer** | Your Ground, Air or Naval test drive on any of 166 maps. Click the minimap to place your spawn, drag any unit, pick time of day, weather and respawns. |
+| **Map Writer** | Your Ground, Air or Naval test drive on any of 168 maps. Click the minimap to place your spawn, drag any unit, pick time of day, weather and respawns. |
 | **Ground Battle** | You and AI tanks against an AI team: team deathmatch or point capture, AI lineups with respawns, close air support, SPAA, fair matchmaking by role and battle rating. The AI drives on roads, takes cover, falls back and pushes. |
 | **Air Battle** | You and AI allies against an AI air force, 1 to 32 aircraft per side, matched to your aircraft's era, with optional bombers, attackers and ground targets. |
 | **Customization** | For the vehicle you drive in these missions: a camo (including other tanks' patterns), any ground radar with tuning and extra sensors, other weapons, and any shell of any gun in your main gun, with a hover card showing each shell's stats and the game's penetration clip. One button puts everything back to stock. |
@@ -108,8 +108,12 @@ the newest file from the `Battle logs` folder there.
 
 ## Status
 
-Tested with War Thunder 2.61. After a game update some vehicle data can be out of date until this
-repository is updated; the tool tells you when its data is older than your game.
+Tested with War Thunder 2.63 ("Spectre 35"). After a game update some vehicle data can be out of date until
+this repository is updated; the tool tells you when its data is older than your game. Create your battles
+again after a game update: a saved battle keeps the routes and vehicle data of the day it was made.
+
+Creating a battle takes a while, depending on the mode and the map: usually 5 to 15 seconds, on a few maps
+with a lot of water up to two minutes.
 
 ## Licence
 

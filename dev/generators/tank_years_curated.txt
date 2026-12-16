@@ -1251,3 +1251,16 @@ ussr_zsu_37 1945  # ZSU-37
 ussr_zsu_37_2 1962  # ZSU-37-2
 ussr_zsu_57_2 1955  # ZSU-57-2
 ussr_zut_37 1942  # ZUT-37
+# ---- update 2.63 "Spectre 35" (16 Dec 2026; researched 4 Dec, see pending_years_2.62.txt; EST = estimate)
+us_m1134 2003  # M1134
+germ_leopard_1a3 1986  # Leopard A3A1 (EST 1983-1990)
+cn_vn_20 2020  # VN20
+it_c1_ariete_hitfact_mk2 2020  # C1 Hitfact Mk.2 (EST)
+fr_vbci_philoctetes 2019  # VBCI/T40 (EST)
+us_himag 1980  # HIMAG (EST, test-bed)
+jp_mmpm 2011  # MMPM
+ussr_aero_nkl_26 1941  # NKL-26 (EST)
+ussr_aero_nkl_26_42 1942  # NKL-26-42 (EST)
+sw_aero_mr_vp 1941~  # MR-VP (no service year found: an aerosled like the NKL-26 - the year of its equipment)
+ussr_t_80bv_rm 2023~  # T-80BV-RM (no service year found, the name is in no source: Relikt armour + a radar system on a
+#                        T-80BV, BR 13.3 like the T-80BVM - the year of its equipment)

@@ -1,6 +1,6 @@
 Project Thunderhead  (NDX Map Writer)
 =====================================
-Puts Ask3lad's Ground, Air and Naval test drives on any War Thunder map (166 maps, solo / offline),
+Puts Ask3lad's Ground, Air and Naval test drives on any War Thunder map (168 maps, solo / offline),
 exactly where you want to spawn.
 
 FOLDER LAYOUT
@@ -54,8 +54,8 @@ CONTROLS ON THE MAP
 ANY VEHICLE, ANY MAP (WITHIN REASON)
 - The vehicle comes from the mission: Ground = your tank, Air = your plane/heli, Naval = your ship.
   Any mission can go on any map where it makes sense:
-    Ground: all 166 maps.   Air: 150 maps (not the tiny ones like Hangar Field).
-    Naval: 77 maps with real open sea (naval maps, coastal tank/air maps).
+    Ground: all 168 maps.   Air: 152 maps (not the tiny ones like Hangar Field).
+    Naval: 79 maps with real open sea (naval maps, coastal tank/air maps).
 - The list only shows maps that suit the chosen mission. Tick "Also show maps that don't suit this
   mission" to see the rest anyway (marked "unsuitable", with the reason shown when you pick one).
 - Tank maps include the terrain around the battle area too, so planes can fly the whole map.
@@ -139,6 +139,9 @@ You + AI tanks against an AI enemy tank team (1-24 per side, 8 by default), on G
    weapon (ATGM, SAM; for SPAA also radar or not), similar gun calibre, BR within 1.7 (the closer the better;
    e.g. their M163 VADS -> your ZSU-23-4). Aircraft are mirrored the same way (role, jet or not, BR within 2).
 4. "Create ground battle". In game: Single missions > User missions > "Map Writer - Ground Battle (map)".
+   Creating takes 5 to 15 seconds on most maps, up to two minutes on a few with a lot of water (Eastern Europe,
+   Port Novorossiysk); a circle turns on the preview meanwhile. After a game update, create your battles again:
+   a saved battle keeps the routes and vehicle data of the day it was made.
    "Load a ground battle I made…" (next to Create) puts a battle back in the tab - its settings, bases
    and points, and its map, spot and sky on the Map Writer tab. Create then updates it (one per map).
 The AI always plays on Ace: 4x accuracy, 0.5 s between shots, it stops to aim and its aim doesn't stray.
@@ -148,8 +151,8 @@ stuck for good). Every 5 s each AI tank looks around (1000 m): an enemy in range
 tanks and tank destroyers, then SPAA - and only then its point or its position. Tank destroyers (0-30 %) and SPAA
 (0-2 per side) vary from match to match. SPAA work from the three highest open
 spots within 300 m of their own base (never more than 50 m towards the enemy) and move to another one
-every 90 s; spawns and points avoid lakes and rivers (AI tanks drive straight across
-water, so the preview shows routes through water in orange); SAM systems split over two vehicles (TEL + TADS) are left out, the AI
+every 90 s; spawns and points avoid lakes and rivers (off the roads AI tanks drive
+straight at their target, so every order is planned round the water; the preview shows a route through water in orange); SAM systems split over two vehicles (TEL + TADS) are left out, the AI
 can't use them. Close air support: era-matched attackers, fighter-bombers and light bombers (helicopters
 from the Cold War on), each with a random bomb / rocket loadout of that aircraft,
 rearmed in the air every 2.5 minutes so they keep making runs; they only shoot at the ground, each

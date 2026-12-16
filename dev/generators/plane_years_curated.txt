@@ -1371,3 +1371,24 @@ osprey_mk4                         1932  # Osprey Mk IV
 p_108a_serie2                      1943  # P.108A serie 2
 ro_43                              1935  # Ro.43
 tempest_mkv_vikkers                1944  # Tempest Mk V (Vickers P)
+
+# ---- update 2.63 "Spectre 35" (16 Dec 2026; researched 4 Dec, see pending_years_2.62.txt; EST = estimate)
+p_35a                              1940  # P-35A
+f_35a                              2016  # F-35A (USAF)
+f_35a_germany                      2026  # F-35A (Germany)
+f_35a_raaf                         2018  # F-35A (Australia)
+f_35a_japan                        2018  # F-35A (Japan)
+f_35a_italy                        2016  # F-35A (Italy)
+f_35a_netherlands                  2019  # F-35A (Netherlands)
+f_35a_finland                      2026  # F-35A (Finland)
+f_35i_adir                         2016  # F-35I
+j_35                               2025  # J-35
+j_15                               2013  # J-15
+su_35s                             2014  # Su-35S
+mig_29m2_egypt                     2017  # MiG-29M2 (Egypt)
+mig_29k_india                      2010  # MiG-29K (India)
+f_16bm_indonesia                   2020  # F-16BM (Indonesia)
+mirage_2000_9ead_uae               2003  # Mirage 2000-9EAD
+f_4f_kws_lv_wtd61                  1992  # F-4F KWS LV (EST 1990-1992)
+su_22m4_iriaf                      1991  # Su-22M4 (Iran) (EST)
+r_38_belgium                       1939  # R.38

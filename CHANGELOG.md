@@ -1,5 +1,52 @@
 # Changelog
 
+## v0.2.1-alpha
+
+Tested with War Thunder 2.63 ("Spectre 35") and Ask3lad Test Drive 3.0. Build it the same way as before: get
+the files, then run `Build EXE.bat`.
+
+**After a game update, create your battles again.** A saved battle keeps the routes and vehicle data of the
+day it was made.
+
+**New**
+
+- **Data for War Thunder 2.63 "Spectre 35"**: the new aircraft, tanks, radars, weapons, shells and camos are in
+  the tool's lists. Driving a new vehicle yourself still needs it in Ask3lad Test Drive.
+- **New maps**: Christmas Cologne (ground) and Northern Islands (air). American Desert follows the game's
+  rework of that map.
+- **Ground Battle: AI tanks keep out of the water.**
+  - Replacement tanks, and tanks put back after getting stuck, drive in over the roads instead of straight
+    from their base.
+  - In point capture, tanks moving between two points with water in between go round it. The orders at the
+    points are given tank by tank, once a tank has arrived.
+  - Deathmatch's late hunt and capture's sweep only send a tank where it gets without crossing water.
+  - Water is now also read from the map's height data. Lakes, rivers and harbours the map picture did not
+    show clearly (on about 15 maps) are known now.
+  - Routes no longer wade through a pond or a river to save a detour.
+
+**Fixed**
+
+- Carentan: the eastern half of the map was read with wrong ground heights.
+- The Python 3 and Python 4 missiles, whose files the game renamed.
+- The tool kept reading the database in Ask3lad's install folder after his app had downloaded a newer one
+  with its own update. It now reads the newest one, the same one his app uses.
+
+**Good to know**
+
+- **Creating a battle takes a while**, depending on the mode and the map: usually 5 to 15 seconds, longer on
+  maps with a lot of water to route around (Eastern Europe: up to two minutes). The circle on the preview turns
+  while it works. Battle files are also about a third bigger than before.
+- **Vehicles with no clear service year.** Historical matching needs a year for every vehicle. Where no service
+  year could be found, the vehicle is ranked by the equipment it carries, and a battle built around it says so:
+  "T-80BV-RM (2023, based on its equipment)". In this release that applies to the T-80BV-RM and the MR-VP. A few
+  other new vehicles have an estimated year (prototypes and upgrades without a firm date); the lists in
+  `dev\generators` name them.
+
+**Known issues**
+
+- American Desert has lakes above the map's water level; the tool does not see all of them as water yet.
+- Creating a ground battle on Eastern Europe or Port Novorossiysk is slow.
+
 ## v0.2.0-alpha
 
 Tested with War Thunder 2.61 and Ask3lad Test Drive 3.0. Build it the same way as before: get the files,

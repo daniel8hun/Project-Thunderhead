@@ -66,12 +66,16 @@ line the boxes up with the game's ammo boxes. If they don't line up at your reso
 
 **AI tanks get stuck or take odd routes.**
 War Thunder's ground AI has limits. The tool plans routes for the tanks and frees ones that stay stuck,
-but it cannot make them drive like players. In point capture they can still drive through water on some
-maps.
+but it cannot make them drive like players. Routes and orders keep the tanks out of lakes and rivers; if
+you still see one under water, say which map and where.
+
+**Creating a battle takes long.**
+It depends on the mode and the map: usually 5 to 15 seconds, on maps with a lot of water to route around
+(Eastern Europe, Port Novorossiysk) up to two minutes. The circle on the preview turns while it works.
 
 **The tool warns that its data is older than my game.**
-A game update added or changed vehicles. Existing missions keep working; wait for an update of this
-repository for the new vehicles.
+A game update added or changed vehicles. Wait for an update of this repository for the new vehicles, then
+create your battles again: a saved battle keeps the routes and vehicle data of the day it was made.
 
 **How do I undo everything?**
 See [Uninstalling](INSTALL.md#uninstalling).

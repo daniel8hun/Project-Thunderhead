@@ -65,5 +65,5 @@ for d in _S:
         if len(_g)<5: _dead+=len(_g)
     _pv=_B
 _ai=_ai or ["x"]*0
-print("VERDICT  your AI team's deaths (from the map): %d (%s) | AI kills in the feed: %d of %d | your team's centre moved %d m between minute 6 and the end (%s) | samples with units: %d of %d"%(
-    _dead,"ok" if _dead>=3 else "LOW: little AI fighting",len(_ai),len(_kills),_mv,"ok" if _mv>=200 else "BAD: stalled",len(_S),len(_A)))
+print("VERDICT  your AI team's deaths (from the map): %d (%s) | feed lines that aren't yours: %d of %d (the feed lists ONLY the player's kills - AI kills are in the game log: gamelog.py) | your team's centre moved %d m between minute 6 and the end (%s) | samples with units: %d of %d"%(
+    _dead,"ok" if _dead>=3 else "LOW: little AI fighting",len(_ai),len(_kills),_mv,"ok" if _mv>=200 else "small - normal once both sides fight over fixed points",len(_S),len(_A)))

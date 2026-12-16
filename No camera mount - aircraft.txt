@@ -1,6 +1,6 @@
 NO CAMERA MOUNT - laser/TV weapon camera view stays inside the aircraft
 ========================================================================
-359 aircraft (game 2.61.0.64). Their 3D model has no camera mount, no hidden pylon and no free
+361 aircraft (game 2.63.0.9). Their 3D model has no camera mount, no hidden pylon and no free
 external weapon point (a bomb/rocket point under the wing or fuselage that the loaded loadout doesn't use -
 the Fixer hangs the camera there when it can). Most left here only carry guns, or carry their bombs in an
 internal bay. The fixer still adds the laser and camera parts, and the log says 'no safe point'. Laser
@@ -79,7 +79,7 @@ P-66 (p-66)
 PB4Y-2 (pb4y-2_china)
 Tu-4 (tu_4_china)
 
-France (40)
+France (41)
 ------
 Br.693AB2 (br_693_ab2)
 C.R.714 (caudron_cr714)
@@ -114,6 +114,7 @@ NC.900 (fw-190a-8_france)
 Pallier's D.510 (d_510)
 PB4Y-2 (pb4y-2_france)
 Potez 630 (potez_630)
+R-38 (r_38_belgium)
 SB-25J (sb_25j_netherlands)
 SPAD S.XIII (spad_13)
 V-156-F (v_156_f)
@@ -299,7 +300,7 @@ Mörkö-Morane (morko_morane)
 S17BS (saab_b17bs)
 T 2 (he_115a_2_sweden)
 
-USA (41)
+USA (42)
 ---
 A6M2 (a6m2_zero_usa)
 B-17E (b-17e)
@@ -321,6 +322,7 @@ Ki-43-II (ki_43_2_late)
 Ki-61-Ib (ki_61_1a_otsu_usa)
 O3U-1 (o3u_1)
 OS2U-1 (os2u_1_naval)
+P-35A (p_35a)
 P-36A (p-36a)
 P-36C (p-36c)
 P-36C (p-36c_rb)

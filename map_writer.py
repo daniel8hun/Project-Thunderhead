@@ -101,8 +101,9 @@ class Grid:
         raw = array("h", zlib.decompress(blob[cut + 1:]))
         n = hdr["size"]
         h = array("i")
-        for r in range(n):  # undo the per-row delta coding
-            h.extend(accumulate(raw[r * n:(r + 1) * n]))
+        for r in range(n):  # undo the per-row delta coding. The deltas are 16-bit and wrap round (a jump to or
+            # from NODATA): so must the sums - 16 Dec 2026, Carentan's east half read as thousands of metres down
+            h.extend(((v + 32768) & 0xFFFF) - 32768 for v in accumulate(raw[r * n:(r + 1) * n]))
         self.n, self.h = n, h
         self.cell, self.ox, self.oz = hdr["cell"], hdr["ox"], hdr["oz"]
         rows = [r for r in range(0, n, 8) if any(h[r * n + c] != NODATA for c in range(0, n, 8))]

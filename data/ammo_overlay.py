@@ -23,7 +23,10 @@ BLAST = ("damage_small", "damage", "explosion_small", "explosion_middle", "explo
 
 def ask3lad_db(mw):
     """Ask3lad's database folder: the folder picked with "Find Ask3lad's App..." (settings), else an "Ask3lad..."
-    folder next to the Map Writer's folder, or one level further up (a zip unpacked into a folder of its own)."""
+    folder next to the Map Writer's folder, or one level further up (a zip unpacked into a folder of its own).
+    16 Dec 2026 (his database 3.15 for game 2.63): his app's own "Check Now" update does not touch that folder -
+    it puts each database into %APPDATA%\\ask3lad.testdrive3\\databases\\<version>. The newest of all of them
+    (by its manifest's dbVersion) is the one his app uses, so it is the one read here."""
     s = mw.load_app_settings().get("ask3lad_dir")
     near, up = [], os.path.dirname(mw.HERE)
     for d in (up, os.path.dirname(up)):
@@ -31,10 +34,23 @@ def ask3lad_db(mw):
             near += [os.path.join(d, n) for n in sorted(os.listdir(d), reverse=True) if n.lower().startswith("ask3lad")]
         except OSError:
             pass
-    for d in ([s] if s else []) + near:
-        if os.path.isfile(os.path.join(d, "database", "ground.json")):
-            return os.path.join(d, "database")
-    return None
+    found = next((os.path.join(d, "database") for d in ([s] if s else []) + near
+                  if os.path.isfile(os.path.join(d, "database", "ground.json"))), None)
+    if not found:
+        return None  # his app isn't here: nothing of ours should run on a database alone
+    own = os.path.join(os.environ.get("APPDATA", ""), "ask3lad.testdrive3", "databases")
+    try:
+        dbs = [found] + [os.path.join(own, n) for n in os.listdir(own)]
+    except OSError:
+        dbs = [found]
+
+    def version(d):
+        try:
+            with open(os.path.join(d, "manifest.json"), encoding="utf-8") as f:
+                return tuple(int(x) for x in str(json.load(f).get("dbVersion", "0")).split("."))
+        except (OSError, ValueError):
+            return (0,)
+    return max((d for d in dbs if os.path.isfile(os.path.join(d, "ground.json"))), key=version)
 
 
 def pick_ask3lad(mw):

@@ -9,6 +9,7 @@
 "AGM65G": "av_8b_plus_italy",
 "AGM65H": "saab_jas39c_hungary",
 "AGM84H": "f_15ex",
+"AGM_154_C1": "av_8b_na",
 "DELILAH": "f_16i_sufa",
 "DELILAH_IR": "f-4e_kurnass_2000",
 "GBU15V2": "f_111c_raaf",
@@ -20,19 +21,20 @@
 "KAB500KR_1500KR": "mig-21_bison",
 "KD-88 IR": "j_10c",
 "KD-88 TV": "j_10c",
-"KH-29T": "j_11b",
-"KH-38T": "mig_35",
+"KH-29T": "j_10c",
+"KH-38T": "mig_29m2_egypt",
 "KH-59": "su_24m",
+"KH-59MK2": "mig_35",
 "KOSAVA_3": "j_22m1a",
 "LS6_IR": "j_10a",
 "PGM500_2000": "mirage_2000_5eg_mk2_greece",
-"PGM500_2000_IR": "mirage_2000d_rmv",
+"PGM500_2000_IR": "mirage_2000_9ead_uae",
 "RB75": "saab_aj37",
 "RB75T": "saab_aj37",
 "SPICE": "ef_2000_aesa",
 "VRVZ_240": "j_22m1a"
 },
-"game_version": "2.61.0.64",
+"game_version": "2.63.0.9",
 "needs": {
 "gamedata/weapons/bombguns/br_lizard_2.blk": [
 "camera",
@@ -122,6 +124,12 @@
 "gamedata/weapons/bombguns/il_spice_250.blk": [
 "camera"
 ],
+"gamedata/weapons/bombguns/ir_qadr.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/ir_yasin.blk": [
+"camera"
+],
 "gamedata/weapons/bombguns/kr_kggb.blk": [
 "camera"
 ],
@@ -170,6 +178,10 @@
 "camera",
 "laser"
 ],
+"gamedata/weapons/bombguns/su_kab_500l_k.blk": [
+"camera",
+"laser"
+],
 "gamedata/weapons/bombguns/su_kab_500lg.blk": [
 "camera",
 "laser"
@@ -195,6 +207,9 @@
 "camera"
 ],
 "gamedata/weapons/bombguns/su_umpk_500m62.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/su_umpk_rbk_500_shoab.blk": [
 "camera"
 ],
 "gamedata/weapons/bombguns/su_upab_1500b.blk": [
@@ -321,6 +336,12 @@
 "gamedata/weapons/bombguns/us_agm_154a1_jsow.blk": [
 "camera"
 ],
+"gamedata/weapons/bombguns/us_agm_154a_jsow.blk": [
+"camera"
+],
+"gamedata/weapons/bombguns/us_agm_154c1_jsow.blk": [
+"camera"
+],
 "gamedata/weapons/bombguns/us_agm_62a.blk": [
 "camera"
 ],
@@ -442,6 +463,12 @@
 "gamedata/weapons/containers/bru_55_agm_154a1_jsow.blk": [
 "camera"
 ],
+"gamedata/weapons/containers/bru_55_agm_154a_jsow.blk": [
+"camera"
+],
+"gamedata/weapons/containers/bru_55_agm_154c1_jsow.blk": [
+"camera"
+],
 "gamedata/weapons/containers/bru_55_gbu_38.blk": [
 "camera"
 ],
@@ -457,6 +484,12 @@
 "laser"
 ],
 "gamedata/weapons/containers/bru_57_agm_154a1_jsow.blk": [
+"camera"
+],
+"gamedata/weapons/containers/bru_57_agm_154a_jsow.blk": [
+"camera"
+],
+"gamedata/weapons/containers/bru_57_agm_154c1_jsow.blk": [
 "camera"
 ],
 "gamedata/weapons/containers/bru_57_gbu_12.blk": [
@@ -509,6 +542,66 @@
 "gamedata/weapons/containers/cn_90a_fire_snake_pod.blk": [
 "camera",
 "laser"
+],
+"gamedata/weapons/containers/f_35_adapter_gbu_12.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/f_35_adapter_gbu_32.blk": [
+"camera"
+],
+"gamedata/weapons/containers/f_35_adapter_hib_agm_154a.blk": [
+"camera"
+],
+"gamedata/weapons/containers/f_35_adapter_hib_agm_154a1.blk": [
+"camera"
+],
+"gamedata/weapons/containers/f_35_adapter_hib_agm_154c1.blk": [
+"camera"
+],
+"gamedata/weapons/containers/f_35_adapter_hib_gbu_31.blk": [
+"camera"
+],
+"gamedata/weapons/containers/f_35_adapter_hib_gbu_39.blk": [
+"camera"
+],
+"gamedata/weapons/containers/f_35_adapter_hib_gbu_48.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/f_35_adapter_hib_gbu_53.blk": [
+"camera"
+],
+"gamedata/weapons/containers/f_35_adapter_hib_gbu_64.blk": [
+"camera"
+],
+"gamedata/weapons/containers/f_35_adapter_hib_spice_1000.blk": [
+"camera"
+],
+"gamedata/weapons/containers/f_35_adapter_lib_gbu_38.blk": [
+"camera"
+],
+"gamedata/weapons/containers/f_35_adapter_lib_gbu_54.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/f_35_adapter_paveway_4.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/f_35_bru_55_gbu_54_left.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/f_35_bru_55_gbu_54_right.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/containers/f_35_bru_57_gbu_38_left.blk": [
+"camera"
+],
+"gamedata/weapons/containers/f_35_bru_57_gbu_38_right.blk": [
+"camera"
 ],
 "gamedata/weapons/containers/fr_auf2_gbu_12_x2.blk": [
 "camera",
@@ -887,7 +980,19 @@
 "gamedata/weapons/groundmodels_weapons/140mm_akeron_mp_rocket_launchr_user_cannon.blk": [
 "camera"
 ],
+"gamedata/weapons/groundmodels_weapons/140mm_mpm_mr_rocket_launchr_user_cannon.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/140mm_red_arrow_12_rocket_launchr_user_cannon.blk": [
+"camera"
+],
 "gamedata/weapons/groundmodels_weapons/151mm_qn502cdd_rocket_launcher.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/343mm_rgm_84d_rocket_launcher.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/420mm_3k60_bal_rocket_launcher.blk": [
 "camera"
 ],
 "gamedata/weapons/groundmodels_weapons/500mm_9k720_k_rocket_launcher.blk": [
@@ -902,10 +1007,22 @@
 "gamedata/weapons/groundmodels_weapons/650mm_9k79_rocket_launcher.blk": [
 "camera"
 ],
+"gamedata/weapons/groundmodels_weapons/760mm_4k40_rubezh_rocket_launcher.blk": [
+"camera"
+],
+"gamedata/weapons/groundmodels_weapons/880mm_9k72_rocket_launcher.blk": [
+"camera"
+],
 "gamedata/weapons/groundmodels_weapons/920mm_9k720_m_rocket_launcher.blk": [
 "camera"
 ],
 "gamedata/weapons/groundmodels_weapons/combat_track_missile_launcher.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/ch_gb6a_cluster.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/ch_gb6a_penetration.blk": [
 "camera"
 ],
 "gamedata/weapons/rocketguns/ch_kd_88_missile_ir.blk": [
@@ -974,6 +1091,10 @@
 "laser"
 ],
 "gamedata/weapons/rocketguns/il_gatr.blk": [
+"camera",
+"laser"
+],
+"gamedata/weapons/rocketguns/ir_bina.blk": [
 "camera",
 "laser"
 ],
@@ -1088,6 +1209,18 @@
 "camera"
 ],
 "gamedata/weapons/rocketguns/su_kh_59me.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_kh_59mk2.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_kh_59mk2_cluster.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_kh_69.blk": [
+"camera"
+],
+"gamedata/weapons/rocketguns/su_kh_69_cluster.blk": [
 "camera"
 ],
 "gamedata/weapons/rocketguns/su_lmur.blk": [
@@ -1308,6 +1441,15 @@
 "turretNo:i = 0",
 "nvIndex:i = 1"
 ],
+"AGM_154_C1": [
+"pos:p3 = 0.8, -0.2, 0.0",
+"head:t = \"optic2_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -25.0, 25.0, -40.0, 20.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 0",
+"nvIndex:i = 1"
+],
 "DELILAH": [
 "pos:p3 = 2.6, -0.15, 0.0",
 "head:t = \"optic1_turret\"",
@@ -1400,8 +1542,8 @@
 "turretNo:i = 0"
 ],
 "KH-29T": [
-"pos:p3 = 4.2, -0.9, 0.0",
-"head:t = \"optic1_turret\"",
+"pos:p3 = 2.6, -0.15, 0.0",
+"head:t = \"optic2_turret\"",
 "crosshairPreset:t = \"test_crosshair\"",
 "angularLimits:p4 = -30.0, 30.0, -30.0, 30.0",
 "opticType:t = \"tv\"",
@@ -1423,6 +1565,15 @@
 "angularLimits:p4 = -35.0, 35.0, -60.0, 20.0",
 "opticType:t = \"tv\"",
 "turretNo:i = 1"
+],
+"KH-59MK2": [
+"pos:p3 = 3.9, 0.9, 0.0",
+"head:t = \"optic1_turret\"",
+"crosshairPreset:t = \"test_crosshair\"",
+"angularLimits:p4 = -25.0, 25.0, -40.0, 20.0",
+"opticType:t = \"tv\"",
+"turretNo:i = 1",
+"nvIndex:i = 2"
 ],
 "KOSAVA_3": [
 "pos:p3 = 0.8, 0.3, 0.0",
@@ -1499,6 +1650,7 @@
 "gamedata/weapons/bombguns/il_spice_1000.blk": "SPICE",
 "gamedata/weapons/bombguns/il_spice_2000.blk": "SPICE",
 "gamedata/weapons/bombguns/il_spice_250.blk": "SPICE",
+"gamedata/weapons/bombguns/ir_qadr.blk": "GBU8",
 "gamedata/weapons/bombguns/su_kab_1500kr.blk": "KAB500KR_1500KR",
 "gamedata/weapons/bombguns/su_kab_500kr.blk": "KAB500KR_1500KR",
 "gamedata/weapons/bombguns/su_kab_500kr_e.blk": "KAB500KR_1500KR",
@@ -1518,12 +1670,18 @@
 "gamedata/weapons/bombguns/us_2000lb_gbu_15v21.blk": "GBU8",
 "gamedata/weapons/bombguns/us_2000lb_gbu_15v22.blk": "GBU15V2",
 "gamedata/weapons/bombguns/us_2000lb_gbu_8_hobos.blk": "GBU8",
+"gamedata/weapons/bombguns/us_agm_154c1_jsow.blk": "AGM_154_C1",
 "gamedata/weapons/bombguns/us_agm_62a.blk": "AGM62",
 "gamedata/weapons/bombguns/us_agm_62a_2_erdl.blk": "AGM62",
 "gamedata/weapons/bombguns/us_agm_62a_er.blk": "AGM62",
 "gamedata/weapons/bombguns/us_gbu_53.blk": "GBU53",
 "gamedata/weapons/containers/at_730_aasm_250_sbu_64_x3.blk": "HAMMER",
+"gamedata/weapons/containers/bru_55_agm_154c1_jsow.blk": "AGM_154_C1",
+"gamedata/weapons/containers/bru_57_agm_154c1_jsow.blk": "AGM_154_C1",
 "gamedata/weapons/containers/bru_61_bomb_pylon_gbu_53_x4.blk": "GBU53",
+"gamedata/weapons/containers/f_35_adapter_hib_agm_154c1.blk": "AGM_154_C1",
+"gamedata/weapons/containers/f_35_adapter_hib_gbu_53.blk": "GBU53",
+"gamedata/weapons/containers/f_35_adapter_hib_spice_1000.blk": "SPICE",
 "gamedata/weapons/containers/fr_auf2_sbu_64_x2.blk": "HAMMER",
 "gamedata/weapons/containers/is_pylon_kfir_central_3000lb.blk": "SPICE",
 "gamedata/weapons/containers/is_spice_250_sqr_rack.blk": "SPICE",
@@ -1552,6 +1710,8 @@
 "gamedata/weapons/rocketguns/su_kh_59.blk": "KH-59",
 "gamedata/weapons/rocketguns/su_kh_59m.blk": "KH-59",
 "gamedata/weapons/rocketguns/su_kh_59me.blk": "KH-59",
+"gamedata/weapons/rocketguns/su_kh_59mk2.blk": "KH-59MK2",
+"gamedata/weapons/rocketguns/su_kh_59mk2_cluster.blk": "KH-59MK2",
 "gamedata/weapons/rocketguns/swd_rb75.blk": "RB75",
 "gamedata/weapons/rocketguns/swd_rb75t.blk": "RB75T",
 "gamedata/weapons/rocketguns/sws_flz_lwf_lb_82.blk": "LWF_LB_82",

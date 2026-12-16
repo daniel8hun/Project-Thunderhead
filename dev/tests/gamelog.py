@@ -208,7 +208,7 @@ def scorecard(title, path, ev):
         by[e[1]].append(e)
     if not any(k in by for k in ("Leg", "Lost", "Decide")):
         print("   no breadcrumbs / AI rolls (not a Map Writer battle, or built before the flight recorder)")
-    for fam in ("Lost", "Leg", "Clock", "Nudge", "Swing", "Kick", "Pull", "Rescue", "Seen", "Dodge", "Fall", "PtDodge", "PtFall", "PtPush", "PtMiss", "AnyFall", "AnyPush", "Down", "Alone", "Smoke", "Evade",
+    for fam in ("Lost", "Hop", "TakeGo", "HopGo", "TakeBack", "HopBack", "Hunt", "Leg", "Clock", "Nudge", "Swing", "Kick", "Pull", "Rescue", "Seen", "Dodge", "Fall", "PtDodge", "PtFall", "PtPush", "PtMiss", "AnyFall", "AnyPush", "Down", "Alone", "Smoke", "Evade",
                 "Break", "Sweep", "SweepEnd", "Point", "SamLost", "Takeoff", "LastWave", "StuckRoll", "Respawn",
                 "AirRespawn"):
         if by.get(fam):

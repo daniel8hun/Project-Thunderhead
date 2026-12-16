@@ -42,7 +42,7 @@ Puts your Ground, Air or Naval test drive on another map.
 - **Load a mission I made...** puts an earlier mission back in the editor exactly as you left it.
 - Missions rebuild themselves when you change your vehicle or loadout in Ask3lad Test Drive.
 
-**Maps**: Ground works on all 166 maps, Air on 150, Naval on the 77 with real open sea. The list only
+**Maps**: Ground works on all 168 maps, Air on 152, Naval on the 79 with real open sea. The list only
 shows maps that suit the mission unless you tick the box to show the rest.
 
 ## Ground Battle
@@ -53,8 +53,9 @@ You and AI tanks against an AI tank team, 1 to 24 vehicles per side.
 2. Pick a Ground map on the Map Writer page.
 3. On the Ground Battle page choose a preset or **Match my tank**, the nations, team sizes, tank
    destroyers, SPAA, aircraft, the distance between the teams and the game mode.
-4. Drag the two bases on the preview if you like, then press **Create ground battle**. Creating takes a
-   few seconds; a circle spins on the preview meanwhile. The preview can be zoomed and popped out into
+4. Drag the two bases on the preview if you like, then press **Create ground battle**. Creating takes
+   5 to 15 seconds on most maps and up to two minutes on a few with a lot of water; a circle spins on the
+   preview meanwhile. After a game update, create your battles again. The preview can be zoomed and popped out into
    its own window.
 
 **Game modes**
@@ -68,7 +69,8 @@ You and AI tanks against an AI tank team, 1 to 24 vehicles per side.
 
 - Each AI player has a lineup of up to five vehicles and comes back in the next one, like the live game.
 - Tanks plan their routes on the game's own navigation mesh and around buildings, walls and trees, keep
-  off water where a dry way exists, spread over several routes and set off staggered.
+  out of lakes and rivers, spread over several routes and set off staggered. Replacement tanks drive in over
+  the same roads.
 - Wheeled vehicles scout: they drive rounds of their own instead of holding a point. Untick **Wheeled
   scouts** to have them behave like the other tanks.
 - They react to what happens to them: hit by something they can't see, they take cover or fall back;
