@@ -107,7 +107,8 @@ Each Create picks a new random mix of real aircraft for the era.
 Extras for the vehicle you use in these missions. Pick, then press **Apply**.
 
 Pressing Apply in Ask3lad Test Drive is a clean reset: it rewrites your vehicle from scratch, and the
-picks for that vehicle are cleared here. Pick them again and press Apply.
+picks for that vehicle are cleared here. A warning window names the vehicle and what was cleared. Pick
+them again and press Apply.
 
 - **Camo**: one of the game's own camos on your Ground, Air or Naval vehicle. It is applied to the
   missions you already built as well. Ground vehicles can also borrow any other tank's camo pattern.
@@ -120,12 +121,25 @@ picks for that vehicle are cleared here. Pick them again and press Apply.
 - **Radar**: any ground radar set on your ground vehicle, even one that has none, with tuning in real
   values (detection range in km, angles in degrees, scan time in seconds) and extra sensors (radar
   warning, missile approach warning, laser warning, IRST, optical trackers).
-- **Weapons**: other weapons on your ground vehicle, slot by slot.
-- **Ammo**: the test drive loads four ammo slots. Select a slot, then put in one of your tank's own
-  shells or any real shell from another gun; the tabs sort them into same calibre, tank and artillery
-  guns, autocannons and machine guns, and ship guns. A shell keeps its own power and fuzes, and the gun
-  is made to hold what you load. Rest the mouse on any shell for its card: the game's own penetration
-  clip, and its penetration by distance, muzzle velocity, explosive, fuze, ricochet angles and guidance.
+  - **Radar control screen** adds the target list, turret view and vertical view that modern anti-air
+    vehicles have.
+  - **Count as an anti-air vehicle**: a tank needs this for the control screen to open and for
+    radar-guided missiles to fire.
+- **Weapons**: other weapons on your ground vehicle, slot by slot, or added on the main gun.
+  - Cannons and machine guns keep the key of the mount you put them in.
+  - A missile or rocket launcher keeps the mount but fires on the ATGM key; a second launcher fires on
+    the secondary-weapon key. Give "fire secondary weapon" its own key in the game's controls, or it
+    fires together with the main gun. A third launcher has no key left.
+  - A radar-guided missile fires with the main gun's key. It needs a radar set and **Count as an
+    anti-air vehicle** on the Radar page; lock the target with the radar, then fire.
+- **Ammo**: the test drive loads four ammo slots. Select a slot on the left, then put in a shell from
+  the list on the right: the gun's own shells are the first tab, the others sort real shells of other
+  guns into same calibre, tank guns, autocannons and ship guns. Double-click a shell, or press **Put in
+  the selected slot**. A shell keeps its own power and fuzes, and the gun is made to hold what you load.
+  Rest the mouse on any shell for its card, laid out like the game's own: the penetration clip, muzzle
+  velocity, penetration, explosive, fuze, ricochet angles and guidance. For the gun's own shells the
+  card and the list also show the game's role for your vehicle (Recommended, Anti-tank, Special,
+  Anti-infantry, Anti-air).
   - **Custom values** shows the numbers of the shell you selected and lets you change them:
     penetration, muzzle velocity, mass, calibre, explosive filler and type, fuze delay, drag and range,
     and for gun-launched missiles the motor's thrust, burn time and flight time. Only the values that

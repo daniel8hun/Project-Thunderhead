@@ -238,6 +238,8 @@ ZSU-57-2 with the Shilka's and the Tor's radars - screen, lock, gun lead and tar
 uses your own gun's ballistics, so every radar works with every calibre; the radars differ in range, in how
 precisely they track and in whether they keep searching while locked ("search + track" sets). The vehicle's
 other sensors (laser warning etc.) stay. The antenna on the model doesn't change.
+"Count as an anti-air vehicle" on the Radar page: a tank needs it for the radar control screen to open and
+for radar-guided missiles to fire. Those missiles fire with the main gun's key, once the radar has the target.
 
 Borrowed camos (ground vehicles): the entries starting with "Borrowed:" at the end of the Ground list are
 the camo patterns of every other tank in the game, any nation (tested: German CARC on a ZSU-57-2). The

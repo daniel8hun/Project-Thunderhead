@@ -1,5 +1,58 @@
 # Changelog
 
+## v0.2.2-alpha
+
+Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0 (database 3.15). Build it the same way as before: get
+the files, then run `Build EXE.bat`.
+
+**New**
+
+- **Launchers in coaxial and machine-gun slots.** A missile or rocket launcher can now be swapped into any
+  coaxial or machine-gun mount, not only added on the main gun. The game never fires missiles on the coaxial or
+  machine-gun key, so the tool moves such a slot to the ATGM key.
+- **Two launchers at once.** The first launcher fires on the ATGM key, the second on the secondary-weapon key.
+  Bind "fire secondary weapon" to a key of its own in the game's controls, or the second launcher goes off
+  together with the main gun. A third launcher has no key left and does not fire; the tool says so.
+- **Radar-guided missiles on a tank.** Three things are needed, and the Weapons page names them:
+  - a radar set (Customization > Radar);
+  - **Count as an anti-air vehicle** ticked on the Radar page. This also makes the radar control screen open
+    on a tank;
+  - lock the target with the radar, then fire with the main gun's key. Radar-guided missiles are put on that
+    key automatically, as on the game's own launchers, so the main gun fires with them.
+- **Shell cards as the game shows them.** On the Ammo page, a card now has the shell's full type name, the
+  game's own role line for your vehicle ("Recommended - most effective anti-tank shell available", "Anti-tank -
+  inferior to ...", "Special", "Anti-infantry", "Anti-air"), and the same layout as the game's card. The list of
+  the gun's own shells shows the role in its last column.
+- **Ammo page tidied.** Left: what is loaded (the main gun's four slots, then the other weapons). Right: one
+  shell list, with the gun's own shells as its first tab. Double-click a shell to put it in the selected slot.
+- **A warning window when your picks are cleared.** Pressing Apply in Ask3lad Test Drive still resets the
+  vehicle and clears its picks here, but the tool now says so in a window, with the vehicle and what was
+  cleared (radar, radar options, weapons, ammo, camo).
+
+**Fixed**
+
+- A new vehicle showed the previous vehicle's ammo on the Ammo page after Apply in Ask3lad Test Drive.
+- "Cannot find modification block ... for bullets", with the main gun left without ammo: an ammo slot still
+  named a shell of a weapon you had swapped out. Such a slot is now left empty, and the page warns about it.
+- The Rounds box: clicking another slot gave the typed number to that slot.
+- The Weapons list showed a swapped-in launcher's old key and ammo count instead of the ones it really gets.
+- Slots that share a name are told apart ("Machine gun - 12.7 mm", "Coaxial - 7.62 mm").
+- Aircraft missiles with an active radar seeker (AIM-120, R-77 and the like) were built as ground weapons with
+  the seeker switched off.
+
+**Removed**
+
+- "Lock targets from third person view" on the Radar page. It never worked; the lock works through the sight.
+
+**Known issues**
+
+- A radar-guided missile shares the fire button with the main gun.
+- "Count as an anti-air vehicle" changes how the game classes your tank. No side effects were seen in testing,
+  but it is new.
+- The role line counts every shell of the gun; the game only counts the shells you have researched.
+- A shell card's penetration table has the 0 degree row only.
+- American Desert's lakes and the long battle creation on Eastern Europe are unchanged from v0.2.1-alpha.
+
 ## v0.2.1-alpha
 
 Tested with War Thunder 2.63 ("Spectre 35") and Ask3lad Test Drive 3.0. Build it the same way as before: get

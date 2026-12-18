@@ -286,6 +286,11 @@ def recommend(e, v, plane=True):
     return out
 
 
+# 18 Dec (Dani's tests on a T-90M): what a radar-guided missile needs on a TANK besides a radar
+AA_TIP = (". On a tank also tick 'Count as an anti-air vehicle' on the Radar tab; the missile fires with the main "
+          "gun's key once the radar has the target")
+
+
 def needs(e, v, radars, others, plane=False):
     """What the launcher must have for this missile's guidance (after a swap): tips naming the fix. radars: the radar
     files the vehicle will have, others: its other sensor files (lower-case names)."""
@@ -297,7 +302,7 @@ def needs(e, v, radars, others, plane=False):
     has = lambda word: any(word in x for x in others)
     if e.get("g") == "radar":
         if not radars:
-            out.append("Radar-guided: give your vehicle a radar to lock with (Radar tab)")
+            out.append("Radar-guided: give your vehicle a radar to lock with (Radar tab)" + AA_TIP)
         elif not e.get("act") and not any(st_.get(r, {}).get("il") for r in radars):
             out.append("Semi-active: it homes on a target your radar lights up, and none of the ground radars you can pick "
                        "here has an illuminator - it may not guide (check in game). 'Radar, active' guidance avoids this")

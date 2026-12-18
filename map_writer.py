@@ -1957,6 +1957,8 @@ def gui():
         try:  # 8 Dec (Dani): his Apply is a clean reset - the Customization extras it wiped are forgotten, not put back
             import skins
             put_back = skins.check_reset(wt.get(), sys.modules[__name__])
+            if put_back:  # 18 Dec (Dani): warn clearly - the status line alone was missed
+                root.after(200, lambda t=put_back: messagebox.showwarning("NDX Map Writer - picks cleared", t))
         except Exception as e:
             _note_error("Customization reset check")
             extra_problems = ["Customization reset check failed: %s" % e]

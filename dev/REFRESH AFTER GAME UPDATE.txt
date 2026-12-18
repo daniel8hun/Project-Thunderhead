@@ -61,6 +61,12 @@ STEPS (Claude: stage this folder + the game archives into the workspace, run the
      make_fm_tuning.py   G V D/fm_tuning.json                   Support Tuning: flight models
      make_shell_edit.py  ax/gamedata/weapons D                  Ammo page: the changeable values of every ground gun's
                                                                 own shells (D/shell_edit.pack). Needs D/shell_edit.py.
+     make_ammo_role.py   ax/config/ammo_role.blk L/units_weaponry.csv D/ammo_role.json
+                                                                Ammo page: the shell card's role line ("Recommended",
+                                                                "Anti-tank - inferior to ...") and a bullet type's long
+                                                                name. If the game changes the rule or the words: its
+                                                                gui scripts/weaponry/ammoRoleTooltip.nut + ammoRole.nut
+                                                                and lang menu.csv "weaponry/ammoRole/" -> shell_card.py.
      make_navmesh.py     <game>/levels D/mapdata6.pack          Ground Battle: each Ground map's navigation mesh.
      make_obstacles.py   <objects csv folder> tools/level_tools/model_sizes.tsv D/mapdata7.pack
                                                                 Ground Battle: buildings, walls, trees per map. The csv

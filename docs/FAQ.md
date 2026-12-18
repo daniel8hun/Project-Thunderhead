@@ -77,6 +77,14 @@ It depends on the mode and the map: usually 5 to 15 seconds, on maps with a lot 
 A game update added or changed vehicles. Wait for an update of this repository for the new vehicles, then
 create your battles again: a saved battle keeps the routes and vehicle data of the day it was made.
 
+**My radar-guided missile will not fire from my tank.**
+Three things are needed. Pick a radar set on Customization > Radar. Tick **Count as an anti-air vehicle**
+on the same page. Then lock the target with the radar and fire with the main gun's key, not the ATGM key.
+
+**My second missile launcher fires together with the main gun.**
+The second launcher is on the secondary-weapon key. Bind "fire secondary weapon" to a key of its own in the
+game's controls. A third launcher has no key left and does not fire.
+
 **How do I undo everything?**
 See [Uninstalling](INSTALL.md#uninstalling).
 

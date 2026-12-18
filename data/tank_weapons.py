@@ -102,6 +102,11 @@ def air_wrapper(fn, e):
     rk = air_rocket(name)
     if not rk or not _tpl:
         return None
+    # 18 Dec (Dani: an AIM-120D on a T-90M with a radar that held its lock would not launch - "radar lock required").
+    # Every ground launcher of the game with an active radar seeker has permanentlyActivated in its guidance (NASAMS,
+    # SLAMRAAM, CAMM, SPYDER, Type 03 ...); the aircraft files have not - in an aircraft the pilot wakes the seeker.
+    if re.search(r"semiActive:b\s*=\s*no", rk) and "permanentlyActivated" not in rk:
+        rk = re.sub(r"(?m)^(\s*)guidance\s*\{\s*$", lambda m: m.group(0) + "\n%s  permanentlyActivated:b=yes" % m.group(1), rk, count=1)
     bullet = []
     for l in _tpl["bullet"]:
         if not e.get("aam"):  # ground attack: an ATGM to the game, not a SAM
@@ -218,6 +223,40 @@ def fires_missiles(fn):
     return any(p.startswith(("atgm", "sam")) for s in sets.values() for p in s[:-1])
 
 
+def launcher_keys(ws, changes):
+    """({index of a change: fire key (trigger group)}, {indexes with no key of their own}) for the launchers among
+    the changes. 17 Dec: missiles and rockets fire on the main, ATGM ("special") or secondary key - never on the
+    coaxial / MG key - and two different launchers sit on two different keys (what every vehicle in 2.63 does:
+    cn_vn_20, cn_qn506, us_sl_amraam_launcher). So a launcher takes the first of the ATGM / secondary keys no
+    weapon of the tank is on. In game (Dani, EMBT): TOW in the coaxial slot on the ATGM key works; a Spike on the
+    secondary key fires and tracks, together with the main gun's shot unless that key is bound on its own."""
+    taken = {s[3] for s in ws if s[3] in ("special", "secondary")}
+    keys, shared = {}, set()
+    for i, c in enumerate(changes):
+        e = weapons().get(c.get("w", ""))
+        if not e or e["k"] not in ("missile", "rocket"):
+            continue
+        if e.get("g") == "radar":
+            # 18 Dec (Dani: AIM-120s on the ATGM key - "Radar lock is required" / "No self-homing missiles", whatever
+            # the radar): every radar-guided launcher of the game (21 vehicles, active and semi-active) is on the
+            # MAIN fire key, none on the ATGM / secondary key - that key's weapon lock is for heat / TV seekers.
+            keys[i] = "primary"
+            continue
+        if c.get("slot") != "add":
+            slot = next((s for s in ws if s[2] == c.get("slot")), None)
+            if slot is None or not swappable(slot, e):
+                continue
+            if slot[3] in ("special", "secondary"):  # a launcher's own slot keeps its key
+                keys[i] = slot[3]
+                continue
+        g = next((x for x in ("special", "secondary") if x not in taken), None)
+        if g is None:
+            shared.add(i)
+        keys[i] = g or "special"
+        taken.add(keys[i])
+    return keys, shared
+
+
 def patch(text, wt, changes, write):
     """text (already without our lines) with the changes [{"w", "slot"}] -> (new text, notes)."""
     lines = text.split("\n")
@@ -228,7 +267,17 @@ def patch(text, wt, changes, write):
     nums = [int(s[2][6:]) for s in ws if re.fullmatch(r"gunner\d+", s[2])]
     main = next((s for s in ws if s[2] == "gunner0"), None)
     notes, added = [], []
-    for c in changes:
+    keys, shared = launcher_keys(ws, changes)
+    launcher = lambda fn: weapons().get(fn, {}).get("k") in ("missile", "rocket")
+    guided = sum(1 for s in ws if weapons().get(s[4], {}).get("k") == "missile"
+                 and not any(c.get("slot") == s[2] for c in changes))
+
+    def key_of(ci):
+        if ci in shared:  # a third launcher: no key of its own left
+            notes.append("Both launcher keys (ATGM, secondary) are taken - the next launcher shares the ATGM key and "
+                         "may not fire or guide (take one off)")
+        return keys.get(ci, "special")
+    for ci, c in enumerate(changes):
         fn, where = c.get("w", ""), c.get("slot", "")
         e = weapons().get(fn)
         if not e:
@@ -255,7 +304,8 @@ def patch(text, wt, changes, write):
                 emitter = (coax and value(lines, coax[0], coax[1], "emitter")) or value(lines, w0, w1, "gun") or "bone_gun"
             nums.append(max(nums or [0]) + 1)
             # 5 Dec: added cannons fire with the main gun - the secondary key locked the T-90M's turret (see top)
-            group = "special" if e["k"] in ("missile", "rocket") else "machinegun" if e["k"] == "mg" else "primary"
+            group = key_of(ci) if e["k"] in ("missile", "rocket") else "machinegun" if e["k"] == "mg" else "primary"
+            guided += e["k"] == "missile"
             blk_ = (["Weapon {", '\ttrigger:t = "gunner%d"' % nums[-1], '\ttriggerGroup:t = "%s"' % group,
                      '\tblk:t = "%s"' % weapon_ref(wt, fn, e, write, c.get("tune")),
                      '\temitter:t = "%s"' % emitter]
@@ -269,13 +319,32 @@ def patch(text, wt, changes, write):
                     + (['\t\tgunnerDm:t = "%s"' % crew] if crew else []) + ["\t}", "\tlimits {"]
                     + ["\t\t" + l for l in limits] + ["\t}", "}"])
             added.append("\n".join("\t" + l + MARK for l in blk_))
-            notes.append("%s added on the main gun (%s key)" % (nice(fn), group))
+            notes.append("%s added on the main gun (%s key)" % (nice(fn), group) + (
+                " - radar-guided: tick 'Count as an anti-air vehicle' on the Radar tab, lock the target with the radar, "
+                "then fire with the main gun's key"
+                if group == "primary" and e.get("g") == "radar" else ""))
             continue
         slot = next((s for s in ws if s[2] == where), None)
         if slot is None or not swappable(slot, e):
             notes.append("%s: can't go into the %s slot (skipped)" % (nice(fn), where))
             continue
         w0, w1 = slot[0], slot[1]
+        moved = ""
+        if launcher(fn) and not any(WAS in l for l in lines[w0:w1 + 1]):
+            guided += e["k"] == "missile"
+            g = keys.get(ci)
+            if g and g != slot[3] and (slot[3] not in ("primary", "special", "secondary") or g == "primary"):
+                g = key_of(ci)  # off the coaxial / MG key (a radar missile: onto the main fire key)
+                for i in range(w0, w1 + 1):
+                    m = re.match(r"(\s*)triggerGroup:t\s*=", lines[i])
+                    if m:
+                        lines[i] = WAS + lines[i] + "\n" + '%striggerGroup:t = "%s"%s' % (m.group(1), g, MARK)
+                        moved = " - fires on the %s key" % KEYS[g] + (
+                            " (radar-guided: tick 'Count as an anti-air vehicle' on the Radar tab, lock the target "
+                            "with the radar, then fire)" if g == "primary" else "")
+                        break
+            if not c.get("n") and not launcher(slot[4]):  # an MG's thousands of rounds are no missile count
+                c = dict(c, n=COUNT[e["k"]])
         for i in range(w0, w1 + 1):
             m = re.match(r'(\s*)blk:t\s*=\s*"([^"]+)"', lines[i])
             if m:
@@ -292,7 +361,16 @@ def patch(text, wt, changes, write):
                 if m:
                     lines[i] = WAS + lines[i] + "\n" + "%sbullets:i = %d%s" % (m.group(1), int(c["n"]), MARK)
                     break
-        notes.append("%s slot: %s -> %s" % (slot[3], nice(slot[4]), nice(fn)))
+        notes.append("%s slot: %s -> %s%s" % (slot[3], nice(slot[4]), nice(fn), moved))
+    if guided > 1:  # how many missiles the tank guides at once (cn_vn_20 with its two kinds: 2)
+        for i in range(a + 1, b):
+            m = re.match(r"(\t| {2})remotelyGuidedWeaponsMax:i\s*=\s*(\d+)", lines[i])
+            if m:
+                if int(m.group(2)) < guided:
+                    lines[i] = WAS + lines[i] + "\n" + "%sremotelyGuidedWeaponsMax:i = %d%s" % (m.group(1), guided, MARK)
+                break
+        else:
+            lines[a] += "\n\tremotelyGuidedWeaponsMax:i = %d%s" % (guided, MARK)
     if added:
         lines[b] = "\n".join(added) + "\n" + lines[b]
     new = "\n".join(lines)
@@ -325,9 +403,9 @@ def ammo(c, e):
 
 
 def swappable(slot, e):
-    """Missiles and rockets only work on the main gun (24 Nov: TOW / Hydra in coaxial or MG slots didn't);
-    the main gun itself and smoke launchers stay."""
-    return e["k"] in ("mg", "cannon") and slot[2] != "gunner0" and slot[3] not in ("primary", "smoke")
+    """The main gun itself and smoke launchers stay. 17 Dec: launchers too (on the coaxial / MG KEY they never worked,
+    24 Nov - patch() moves such a slot to the ATGM or secondary key)."""
+    return e["k"] in ("mg", "cannon", "missile", "rocket") and slot[2] != "gunner0" and slot[3] not in ("primary", "smoke")
 
 
 def nice(fn):
@@ -368,9 +446,10 @@ def build_section(parent, wt, mw):
     ttk.Label(parent, justify="left", wraplength=1000, foreground=DIM, text=(
         "Your own modernisation package: any weapon of any ground vehicle or aircraft (no bombs) on yours. Added "
         "weapons aim with the main gun and fire from its barrel (missiles and rockets: ATGM key, about 10 s reload "
-        "each, one launcher at a time; cannons: fire together with the main gun; machine guns: machine gun key). "
-        "Cannons and machine guns can also replace one of your tank's own (it keeps that mount and key). Press Apply "
-        "at the bottom when done.")).pack(anchor="w", padx=12, pady=(8, 4))
+        "each, two launchers at most; cannons: fire together with the main gun; machine guns: machine gun key). "
+        "Any of them can also replace one of your tank's own weapons: cannons and machine guns keep that mount's key, "
+        "a launcher keeps the mount and fires on the ATGM or secondary key (experimental). Press Apply at the bottom "
+        "when done.")).pack(anchor="w", padx=12, pady=(8, 4))
     cols = ttk.Frame(parent); cols.pack(fill="both", expand=True, padx=12, pady=4)
     cols.columnconfigure(0, weight=1, uniform="c"); cols.columnconfigure(1, weight=1, uniform="c")
     cols.rowconfigure(0, weight=1)
@@ -379,7 +458,7 @@ def build_section(parent, wt, mw):
     left = ttk.LabelFrame(cols, text="Your tank", padding=8); left.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
     # a tree: weapons added on the main gun hang under it (Dani, 24 Nov); the slot name is the tree column
     mine = ttk.Treeview(left, columns=("weapon", "key", "ammo"), show="tree headings", height=12, selectmode="browse")
-    mine.heading("#0", text="Slot", anchor="w"); mine.column("#0", width=125, anchor="w", stretch=False)
+    mine.heading("#0", text="Slot", anchor="w"); mine.column("#0", width=170, anchor="w", stretch=False)
     for c, w, txt in (("weapon", 205, "Weapon"), ("key", 72, "Key"), ("ammo", 50, "Ammo")):
         mine.heading(c, text=txt, anchor="w"); mine.column(c, width=w, anchor="w", stretch=c == "weapon")
     mine.tag_configure("new", foreground=ORANGE)
@@ -493,8 +572,7 @@ def build_section(parent, wt, mw):
         add_b.state(["!disabled"] if fn and st["vehicle"] else ["disabled"])
         ok = bool(fn and slot and swappable(slot, e))
         swap_b.state(["!disabled"] if ok else ["disabled"])
-        why.set("" if not fn else "Missiles and rockets only work on the main gun - use 'Add on the main gun' (one "
-                "launcher at a time)." if e["k"] in ("missile", "rocket") else "Pick one of your tank's slots on the "
+        why.set("" if not fn else "Pick one of your tank's slots on the "
                 "left to swap it in." if not slot else "The main gun and smoke launchers can't be swapped - pick a "
                 "coaxial or machine gun slot." if not ok else "")
         fwarn.set("\n".join("\u26a0 " + x for x in finder_tips(fn, e)) if fn else "")
@@ -520,19 +598,25 @@ def build_section(parent, wt, mw):
     def show(keep=None):
         mine.delete(*mine.get_children())
         by_slot = {c["slot"]: c for c in st["changes"] if c["slot"] != "add"}
+        keys = launcher_keys(st["slots"], st["changes"])[0]  # 17 Dec: the key a launcher really gets
 
         def added(parent):  # weapons added on the main gun: nested under it
             for i, c in enumerate(st["changes"]):
                 if c["slot"] == "add":
                     e = weapons().get(c["w"], {"k": "cannon"})
                     mine.insert(parent, "end", iid="add%d" % i, text="Added", tags=("new",),
-                                values=(nice(c["w"]), added_key(e), ammo(c, e)))
+                                values=(nice(c["w"]), KEYS[keys[i]] if i in keys else added_key(e), ammo(c, e)))
         for s in st["slots"]:
             c = by_slot.get(s[2])
             label, key = GROUPS.get(s[3], s[3].title()), KEYS.get(s[3], s[3])
+            if sum(1 for x in st["slots"] if x[3] == s[3]) > 1:  # 17 Dec (Dani, M1A2 SEP v2: two "Machine gun", two
+                label += " - " + " ".join(nice(s[4]).split()[:2])  # "Coaxial" rows): say which - the mount's own calibre
             if c:
+                ci, e = st["changes"].index(c), weapons().get(c["w"], {})
+                own = weapons().get(s[4], {}).get("k") in ("missile", "rocket")
+                n = c.get("n") or (COUNT[e["k"]] if ci in keys and not own else st["ammo"].get(s[2], ""))
                 mine.insert("", "end", iid=s[2], text=label, tags=("new",), open=True, values=(
-                    "%s  (was %s)" % (nice(c["w"]), nice(s[4])), key, c.get("n") or st["ammo"].get(s[2], "")))
+                    "%s  (was %s)" % (nice(c["w"]), nice(s[4])), KEYS[keys[ci]] if ci in keys else key, n))
             else:
                 mine.insert("", "end", iid=s[2], text=label, open=True, values=(nice(s[4]), key, st["ammo"].get(s[2], "")))
             if s[2] == "gunner0":
@@ -541,7 +625,9 @@ def build_section(parent, wt, mw):
             added("")
         if keep and mine.exists(keep):
             mine.selection_set(keep)
-        tip.set(st["note"] or ("Orange = your changes. Select one to set its ammo or undo it." if st["changes"] else
+        tip.set(st["note"] or ("Orange = your changes. Select one to set its ammo or undo it." + (
+            " The 2nd gun key fires together with the main gun unless it has its own key in the game's controls."
+            if "secondary" in keys.values() else "") if st["changes"] else
                 "Pick a weapon on the right and add it on the main gun, or select a coaxial / machine gun slot here "
                 "and swap one in."))
         on_mine()
@@ -633,14 +719,16 @@ def build_section(parent, wt, mw):
         if not fn or not st["vehicle"]:
             return
         if how == "add":
-            if e["k"] in ("missile", "rocket"):  # one launcher only (5 Dec: two -> R found no homing missile)
-                old = [c for c in st["changes"] if c["slot"] == "add"
+            old = []
+            if e["k"] in ("missile", "rocket"):  # 5 Dec: two on one key -> R found no homing missile. 17 Dec: two
+                old = [c for c in st["changes"] if c["slot"] == "add"  # keys (ATGM, secondary), so two launchers
                        and weapons().get(c["w"], {}).get("k") in ("missile", "rocket")]
+                old = old[:-1] if len(old) >= 2 else []
                 st["changes"] = [c for c in st["changes"] if c not in old]
             st["changes"].append({"w": fn, "slot": "add"})
             show("add%d" % (len(st["changes"]) - 1))
             if e["k"] in ("missile", "rocket") and old:
-                tip.set("%s replaced %s - only one added missile / rocket launcher works." % (nice(fn), nice(old[0]["w"])))
+                tip.set("%s replaced %s - two added launchers at most (ATGM key + secondary key)." % (nice(fn), nice(old[0]["w"])))
         else:
             slot = mine.selection()[0]
             new = {"w": fn, "slot": slot}

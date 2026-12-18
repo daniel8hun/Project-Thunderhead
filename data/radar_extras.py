@@ -7,12 +7,14 @@ targets), written to gameData/sensors/ndx_ground/<radar> and the tank's sensor l
 top-level radar values other ground radars have (sensor_tuning.json "f": overridden where the radar has them, added where
 not). Extra sensors are sensor{} entries of their own in the tank's sensors block, every line ending with MARK.
 Remembered per vehicle in mapwriter_settings.json "radar_tune": {vehicle: {"on", r_km, r_angle, r_wdeg, r_time,
-r_targets, "lz", "lead", "pred", "cam", "extras": [sensor files], "screen", "tpv"}}. Put in by skins.apply_radar.
+r_targets, "lz", "lead", "pred", "cam", "extras": [sensor files], "screen", "aa"}}. Put in by skins.apply_radar.
 
 Radar screen and controls (8 Dec, Dani: "the C+R radar view, search and track, that kind of stuff"): 79 SPAAs of the
 game have an antiAirComplexMenu{} block in their tank file - the radar control screen (target list, turret view,
-vertical view); "screen" adds the fullest one they use. "tpv": radarCanLockTargetFromTPV - 115 vehicles say no
-(locking only from the sight), "tpv" says yes. A tank line we change is kept behind WAS and comes back on strip."""
+vertical view); "screen" adds the fullest one they use. A tank line we change is kept behind WAS and comes back on
+strip. "tpv" (radarCanLockTargetFromTPV = yes, lock from third person) was an option until 18 Dec 2026: Dani tested
+it on a T-90M, also as an anti-air vehicle - Alt+F from third person never locked. Taken off; an old "tpv" in the
+settings is ignored. "aa": see controls()."""
 import os, re
 import tkinter as tk
 from tkinter import ttk
@@ -21,7 +23,7 @@ MARK = "  // NDX-sensor"
 WAS = "//NDX-sensor-was "
 SCREEN = ["antiAirComplexMenu {", "\tisVerticalViewAvailable:b = yes", "\thasTargetList:b = yes", "\thasTurretView:b = yes",
           "\thasVerticalView:b = yes", "\tverticalViewMaxAltitude:r = 12.0", "}"]
-TPV = re.compile(r"^radarCanLockTargetFromTPV:b\s*=\s*\w+\s*$")
+AA = (("expClass", "exp_SPAA"), ("type", "typeSPAA"), ("onRadarAs", "sam"))
 DIR = "gameData/sensors/ndx_ground/"
 FLAGS = [("lz", "Missile launch zone", (("showMissileLaunchZone", "b", "yes"), ("showMissileDgftLaunchZone", "b", "yes"))),
          ("lead", "Missile aim lead", (("showMissileAimLead", "b", "yes"),)),
@@ -167,18 +169,23 @@ def strip(text):
 
 
 def controls(text, c):
-    """Radar control screen and lock from third person into the tank file (top level)."""
+    """Radar control screen and the anti-air vehicle lines into the tank file (top level)."""
     if c.get("screen") and not re.search(r"(?m)^antiAirComplexMenu\s*\{", text):
         text = text + ("" if text.endswith("\n") else "\n") + "".join(l + MARK + "\n" for l in SCREEN)
-    if c.get("tpv"):
+    if c.get("aa"):
+        # 18 Dec (Dani): on a T-90M the control screen never opened and radar-guided missiles would not launch - on
+        # the real SPYDER the same AIM-120 fired. What an anti-air vehicle says of itself at the top of its file,
+        # and a tank does not. PROVEN in game with all three lines together (C+R opens, AIM-120s launch and track,
+        # SPYDER / HQ11 / Pantsir SM-SV sets); which one the game checks is not known.
         lines = text.split("\n")
-        i = next((i for i, l in enumerate(lines) if TPV.match(l)), None)
-        new = "radarCanLockTargetFromTPV:b = yes" + MARK
-        if i is None:
-            text = text + ("" if text.endswith("\n") else "\n") + new + "\n"
-        elif not re.search(r"=\s*(yes|true)\s*$", lines[i]):
-            lines[i] = WAS + lines[i] + "\n" + new
-            text = "\n".join(lines)
+        for key, val in AA:
+            i = next((i for i, l in enumerate(lines) if re.match(r"%s:t\s*=" % key, l)), None)
+            new = '%s:t = "%s"%s' % (key, val, MARK)
+            if i is None:
+                lines.append(new)
+            elif '"%s"' % val not in lines[i]:
+                lines[i] = WAS + lines[i] + "\n" + new
+        text = "\n".join(lines)
     return text
 
 
@@ -273,11 +280,11 @@ def build_section(p, mw, pick=lambda: None, none=""):
     for k, text, _ in FLAGS:
         ttk.Checkbutton(p, text=text, variable=fv[k]).pack(anchor="w")
     ui.section(p, "Radar screen and controls")
-    sv = {"screen": tk.BooleanVar(), "tpv": tk.BooleanVar()}
+    sv = {"screen": tk.BooleanVar(), "aa": tk.BooleanVar()}
     ttk.Checkbutton(p, text="Radar control screen (target list, turret view, vertical view) - as modern SPAAs have it",
                     variable=sv["screen"]).pack(anchor="w")
-    ttk.Checkbutton(p, text="Lock targets from third person view (not only through the sight)",
-                    variable=sv["tpv"]).pack(anchor="w")
+    ttk.Checkbutton(p, text="Count as an anti-air vehicle - a tank needs this for the control screen and to fire "
+                    "radar-guided missiles (they fire with the main gun's key)", variable=sv["aa"]).pack(anchor="w")
     ttk.Label(p, foreground="#8d9099", wraplength=900, justify="left", text=(
         "The control screen opens with the game's anti-air complex menu key (or the radar icon on the action bar). "
         "Vehicles that already have one keep their own.")).pack(anchor="w")
@@ -343,6 +350,7 @@ def build_section(p, mw, pick=lambda: None, none=""):
         if not v:
             return
         c = dict(st["c"], on=on.get(), **{k: x.get() for k, x in list(fv.items()) + list(sv.items())})
+        c.pop("tpv", None)  # the third person lock option of before 18 Dec
         for k, _, lo, hi, _ in TUNE:
             try:
                 c[k] = max(lo, min(hi, float(nv[k].get())))

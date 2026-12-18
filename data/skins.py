@@ -277,6 +277,8 @@ def apply_all(wt, mw, drop=()):
 
 
 REFRESH = []  # the pages to reload when check_reset forgets picks
+PICK_NAMES = {"radars": "radar", "radar_tune": "radar options and extra sensors", "tank_weapons": "weapons",
+              "tank_ammo": "ammo", "skins": "camo"}
 TANK_KEYS = ("radars", "radar_tune", "tank_weapons", "tank_ammo", "skins")  # the picks kept per ground vehicle
 SUPPORT_KEYS = ("support_loadout", "support_tuning", "support_camo")  # ... and per support aircraft
 RESET = {"tank": ("units", "tankModels", GROUND + ".blk"), "support": ("flightModels", "ask3lad_ground_support.blk")}
@@ -304,9 +306,15 @@ def check_reset(wt, mw):
     if "tank" in hit:
         v = mw.player_vehicle(wt, GROUND)
         if any(v in s.get(x, {}) for x in keys):
-            gone.append(nice(v))
+            # 18 Dec (Dani: "it should still forget, but warn clearly" - a lost radar pick cost a test): say WHAT
+            what = [PICK_NAMES[x] for x in keys if v in s.get(x, {})]
+            gone.append("%s (%s)" % (nice(v), ", ".join(what)))
             for x in keys:
                 s.get(x, {}).pop(v, None)
+        try:  # 17 Dec: his missions' ammo slots are his again (the originals we kept are the old vehicle's)
+            __import__("ammo_swap").his_apply(wt, mw)
+        except Exception:
+            pass
     if "support" in hit:
         r = __import__("support_loadout").read_support(wt)
         if r and any(r[3] in s.get(x, {}) for x in SUPPORT_KEYS):
@@ -337,8 +345,8 @@ def check_reset(wt, mw):
             f()
         except Exception:
             pass
-    return ("Ask3lad's Apply reset %s to stock - the picks for it are cleared here. Pick them again and press "
-            "Apply to put them back." % ", ".join(gone))
+    return ("Ask3lad's Apply reset %s to stock - the picks for it are cleared here. Pick them again in "
+            "Customization and press Apply to put them back." % ", ".join(gone))
 
 
 OUR_MARKS = r"Map Writer|//MW-|NDX-"  # every line we add to Ask3lad's files carries one of these
@@ -416,9 +424,8 @@ def apply_report(wt, mw, n, r):
         check("Extra sensors", got == len(ex), "%d added" % got, "%d of %d in the tank file" % (got, len(ex)))
     if rc.get("screen"):
         check("Radar screen", re.search(r"(?m)^antiAirComplexMenu\s*\{", text), "on", "NOT in the tank file")
-    if rc.get("tpv"):
-        check("3rd-person lock", re.search(r"(?m)^radarCanLockTargetFromTPV:b\s*=\s*(yes|true)", text), "on",
-              "NOT in the tank file")
+    if rc.get("aa"):  # 18 Dec ("tpv", the third person lock, is gone: it never worked)
+        check("Anti-air vehicle", re.search(r'(?m)^expClass:t\s*=\s*"exp_SPAA"', text), "on", "NOT in the tank file")
     ch = s.get("tank_weapons", {}).get(v, [])
     if ch:
         notes = NOTES.get("Weapons", [])
