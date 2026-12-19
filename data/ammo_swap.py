@@ -900,11 +900,13 @@ def build_section(parent, wt, mw):
         v = mw.player_vehicle(w, GROUND)
         p = os.path.join(w, TANK)
         found = v != GROUND and os.path.isfile(p)
+        lines = read(p)[1].split("\n") if found else []
+        wb, stem, _ = main_gun(w, lines) if found else (None, None, None)
+        found = bool(stem)  # his default file only points at the game's tank: no gun to read until he Applies one
         st.update(vehicle=v if found else None, stem=None, own={}, native=[], cal=0, note="", nslot=None, lines=[])
         if found:
             import tank_weapons as tw
-            lines = st["lines"] = read(p)[1].split("\n")
-            wb, stem, _ = main_gun(w, lines)
+            st["lines"] = lines
             g = data()["guns"].get(stem or "")
             st.update(stem=stem, own=(g or {}).get("own", {}), native=[x + (stem,) for x in native(lines, stem)])
             st["guns"] = [(1, "primary", stem)] + other_guns(lines)
