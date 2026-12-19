@@ -155,6 +155,13 @@ them again and press Apply.
     long-rod penetrator that explodes after it goes through.
   - **Other weapons**: machine guns and weapons you swapped in on the Weapons page carry one kind of
     ammo. Pick the weapon, then the ammo it should carry.
+- **Crew voice**: the language your ground vehicle's crew speaks. Without a pick the crew speaks British
+  English whatever you drive, because the game doesn't know the test drive vehicle. **Auto** picks the
+  language of the country that operates the vehicle (an Israeli tank speaks Hebrew, a Hungarian Leopard
+  Hungarian); below it are the game's 30 crew languages to pick by hand. Vehicles of a country the game
+  has no crew for speak the language of their tech tree. If a language stays silent or British, the game
+  hasn't downloaded that crew yet: set Options > Sound > Crew language to "Crew country" in the game once
+  and accept the download.
 - **Shell icons**: an optional overlay that draws the shell pictures over the empty ammo boxes of the
   test drive tank, with the armour plate and blast marks the game draws behind each shell. It needs the
   tool left open and the game in fullscreen-window mode. **Place it** puts yellow boxes on screen to

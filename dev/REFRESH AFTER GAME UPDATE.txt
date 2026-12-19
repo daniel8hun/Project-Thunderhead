@@ -84,6 +84,9 @@ STEPS (Claude: stage this folder + the game archives into the workspace, run the
                                                                 wt-unpack cat char.vromfs.bin:config/modifications.blk > mods.txt
                                                                 wt-unpack extract -o atl --filter gameuiskin/ ui\atlases.vromfs.bin
                                                                 Deploy the shell_icons folder too (PNG pictures).
+     make_crew_voice.py  chr/config/unittags.blk D/crew_voice.json
+                                                                Customization > Crew voice > "Auto" (19 Dec 2026): the crew
+                                                                language of every ground vehicle, by its operator country.
      make_tank_years.py  tank_years_curated.txt wiki_years.json D/battle.json D/tank_years.json
                                                                 Ground Battle "Historical" matching (27 Nov 2026).
                                                                 AFTER make_ground. New tanks get their wiki year (if

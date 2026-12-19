@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.2.4-alpha
+
+Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as
+before: get the files, then run `Build EXE.bat`.
+
+**New**
+
+- **Crew voice.** A new page on Customization sets the language your ground vehicle's crew speaks. Until now
+  the crew of the test drive vehicle spoke British English whatever you drove. **Auto** picks the language of
+  the country that operates the vehicle: an Israeli tank speaks Hebrew, a Russian one Russian, a Hungarian
+  Leopard Hungarian. You can also pick any of the game's 30 crew languages by hand. Press Apply on the page
+  as with the other picks; an Apply in Ask3lad's app or Reset to stock clears it.
+
+**Good to know**
+
+- Only the crew of your own vehicle changes.
+- The game has no crew for every country. Those vehicles speak the language of their tech tree.
+- If a language stays silent or British, the game hasn't downloaded that crew yet: set Options > Sound > Crew
+  language to "Crew country" in the game once and accept the download. The page tells you when a language
+  isn't in your game folder.
+- Tested in the game with Russian, Hungarian and Hebrew. The other languages work the same way but were not
+  each listened to.
+
 ## v0.2.3-alpha
 
 Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as

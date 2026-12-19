@@ -231,6 +231,13 @@ Camos that are not listed: the game downloads some camos on demand (nearly every
 or fly yourself, so the Ground / Air / Naval lists leave them out. For your own aircraft, use a user skin
 in Ask3lad's app instead.
 
+Crew voice: the language your ground vehicle's crew speaks. Without a pick the crew speaks British English
+whatever you drive, because the game doesn't know the test drive vehicle. "Auto" picks the language of the
+country that operates the vehicle (an Israeli tank speaks Hebrew, a Hungarian Leopard Hungarian); below it are
+the game's 30 crew languages to pick by hand. Vehicles of a country the game has no crew for speak the language
+of their tech tree. If a language stays silent or British, the game hasn't downloaded that crew yet: set
+Options > Sound > Crew language to "Crew country" in the game once and accept the download.
+
 Support aircraft camo: the "Support aircraft" row puts any of the game's camos on the aircraft you call in
 from your tank - also the downloadable ones. Apply adds one hidden, never-spawned
 aircraft of the same type wearing that camo to Ask3lad's ground missions and to your built missions (the
