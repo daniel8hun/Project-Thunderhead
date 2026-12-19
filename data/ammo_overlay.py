@@ -93,15 +93,18 @@ def loadout(wt, mw):
     [] if unknown. Marks (11 Dec): the game's blast and armour-plate pictures for that shell on that tank.
     27 Nov: pictures and rules come from the game files (was Ask3lad's database: SAMs/ATGMs showed as rockets,
     autocannon belts as one shell, proximity HE as plain HE)."""
-    path = os.path.join(wt, "UserMissions", "Ask3lad", "ask3lad_testdrive.blk")
+    import ammo_swap
+    path = ammo_swap.his_mission(wt)  # the mission his app wrote last (19 Dec: also a Workshop or imported one)
     if not os.path.isfile(path):
         return []
     with open(path, encoding="utf-8", errors="replace") as f:
-        m = re.search(r'(?ms)^  \w+\{\r?\n    name:t="You"\r?\n.*?^  \}', f.read())
-    if not m:
+        lines = f.read().replace("\r\n", "\n").split("\n")
+    yb = ammo_swap.you_block(lines)
+    if not yb:
         return []
-    names = dict(re.findall(r'bullets(\d):t="([^"]*)"', m.group(0)))
-    counts = dict(re.findall(r"bulletsCount(\d):i=(\d+)", m.group(0)))
+    you = "\n".join(lines[yb[0]:yb[1]])
+    names = dict(re.findall(r'bullets(\d):t="([^"]*)"', you))
+    counts = dict(re.findall(r"bulletsCount(\d):i=(\d+)", you))
     d = icon_data()
     # weapon files: Ask3lad's copy of your tank first (his Weapon Override lands there), then the real tank's
     own = os.path.join(wt, "content", "pkg_local", "gameData", "units", "tankModels", PLAYER + ".blk")
@@ -307,7 +310,8 @@ class Overlay:
             if show and not self.win:
                 self.make()
             if self.win:
-                path = os.path.join(self.wt.get(), "UserMissions", "Ask3lad", "ask3lad_testdrive.blk")
+                import ammo_swap
+                path = ammo_swap.his_mission(self.wt.get())
                 now = (os.path.getmtime(path) if os.path.isfile(path) else 0, self.placing, sorted(self.cfg.items()))
                 if show and now != self.seen:
                     self.seen = now

@@ -1328,6 +1328,20 @@ def gui():
         except Exception:
             pass
     root.after(1500, version_check)
+
+    def ask3lad_check():  # his app updates itself: say once per version that ours wasn't tested with it yet
+        try:
+            import applog, update_check as uc
+            his = uc.ask3lad_version()
+            applog.log("Ask3lad's app: %s (tested with %s)" % (his or "version not found", uc.ASK3LAD_TESTED))
+            if uc.ask3lad_newer(his) and load_app_settings().get("warned_ask3lad") != his:
+                save_app_settings(warned_ask3lad=his)
+                messagebox.showwarning("NDX Map Writer", "Ask3lad's app was updated to %s. This version of the Map "
+                                       "Writer was tested with %s.\n\nMost things should keep working. If a page fails "
+                                       "or looks wrong, look for a newer version of the Map Writer." % (his, uc.ASK3LAD_TESTED))
+        except Exception:
+            pass
+    root.after(2500, ask3lad_check)
     try:
         import loadout_fixer
         fix_tab = ttk.Frame(tabs); tabs.add(fix_tab, text="  Loadout Fixer  ")

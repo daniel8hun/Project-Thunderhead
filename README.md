@@ -108,7 +108,7 @@ the newest file from the `Battle logs` folder there.
 
 ## Status
 
-Tested with War Thunder 2.63 ("Spectre 35"). After a game update some vehicle data can be out of date until
+Tested with War Thunder 2.63 ("Spectre 35") and Ask3lad Test Drive 3.0.0-alpha.26. After a game update some vehicle data can be out of date until
 this repository is updated; the tool tells you when its data is older than your game. Create your battles
 again after a game update: a saved battle keeps the routes and vehicle data of the day it was made.
 

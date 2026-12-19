@@ -9,7 +9,7 @@ VERSION is the program's version: raise it with every release (and the release's
 """
 import json, re, sys, threading
 
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 REPO = "daniel8hun/Project-Thunderhead"
 API = "https://api.github.com/repos/%s/releases/latest" % REPO
 PAGE = "https://github.com/%s/releases/latest" % REPO
@@ -25,6 +25,28 @@ def newer(tag, mine=VERSION):
     a, b = numbers(tag), numbers(mine)
     n = max(len(a), len(b))
     return bool(a) and a + (0,) * (n - len(a)) > b + (0,) * (n - len(b))
+
+
+ASK3LAD_TESTED = "3.0.0-alpha.26"  # the newest version of Ask3lad's app this release was checked against
+
+
+def ask3lad_version():
+    """The version of Ask3lad's app that last installed its missions (from its own settings file), or ""."""
+    try:
+        import os
+        with open(os.path.join(os.environ.get("APPDATA", ""), "ask3lad.testdrive3", "settings.json"),
+                  encoding="utf-8") as f:
+            return str(json.load(f).get("missionsFor") or "")
+    except Exception:
+        return ""
+
+
+def ask3lad_newer(his, tested=ASK3LAD_TESTED):
+    """3.0.0-alpha.26.1 and 3.0.0 are newer than 3.0.0-alpha.26; 3.0.0-alpha.25 and "" are not."""
+    def key(s):
+        n = [int(x) for x in re.findall(r"\d+", s)]
+        return n[:3], "-" not in s, n[3:]
+    return bool(his) and key(his) > key(tested)
 
 
 def latest(timeout=6):

@@ -316,7 +316,24 @@ def pick_fighters(nations, n, era, rnd):
     return pick(PLANES, ("fighter", "jet"), nations, lo, hi, n, rnd, True, ok)
 
 
-AMBIENCE = [("Off", 0, 0), ("Light", 1, 1), ("Busy", 3, 2)]  # (label, low-pass planes, dogfighters) per side
+AMBIENCE = [("Off", 0, 0), ("Light", 2, 2), ("Busy", 4, 4)]  # (label, low-pass planes, dogfighters) per side
+# 19 Dec (Dani): one or two more of each (was 1 / 1 and 3 / 2); duels fought over the battle, each plane only at its
+# partner; and helicopters that only patrol (HELIS a side, drawn per battle: 4-16 in all)
+HELIS = (2, 8)
+# 19 Dec, what five recordings and two test builds (20 helicopters in 5 groups each) settled:
+# - a helicopter standing in the air when the mission begins may fall (by type) -> they come in by a respawn;
+# - a unit's speed is in m/s, and WITHOUT a speed order a helicopter does 85-150 m/s and can't take its corners ->
+#   its speed goes with every order;
+# - dummy units as corners (the War Thunder Wiki's CDK guide) show as markers, and hidden ones (neutral + never noticed + never
+#   a target together) break the steering -> the corners are plain AREAS: they steer just as well and can't be seen.
+# m: the AI notices a patrol helicopter only this close. 19 Dec 03:12 recording (Alaska Town): at 2500 with rounds of
+# up to 2.2 km the helicopters flew over the enemy's base and SAM site (5 shot down 80 m - 1.8 km from it) - now 1000,
+# and the rounds stay on their own half (heli_loop), 1 km or more from where the enemy's SAM site can stand
+HELI_SEEN = 1000
+# 19 Dec (Dani: "SAMs need to be nerfed"): the same for the dogfighters, wider so duel partners still find each other.
+# Why now: with unseen() the SAM sites took 1 of 58 helicopters and no low pass in four battles, while the dogfighters
+# without it lost 25 of 31 to them in the same battle.
+DUEL_SEEN = 1500
 # 30 Nov (Dani): low passes faster and lower - asked speed over what the AI normally flies (its flight model still
 # caps it), 40-120 m over the battle area's highest ground
 PASS_KMH, PASS_PROP_KMH, PASS_ALT = 1300, 750, (40, 120)
@@ -356,24 +373,139 @@ def fly_to(obj, target, follow, alt, kmh):
 '''
 
 
+def pick_helis(nations, n, era, rnd):
+    """n helicopters of these nations for the patrols. None in a WW2 battle or before the 1960s; by BR otherwise
+    (most helicopters have no service year in our data)."""
+    if n <= 0 or (len(era) > 4 and era[4] < 1962) or (len(era) <= 4 and ww2_era(era)):
+        return []
+    lo, hi = air_range(era)
+    return pick(PLANES, ("heli",), nations, lo - 1.0, hi + 1.0, n, rnd, True, lambda v: not v.get("foreign"))
+
+
+def unseen(obj):
+    """Action: the AI notices this unit only within HELI_SEEN metres (set again with every order: a respawn resets
+    a unit's settings). Patrol helicopters, and since 19 Dec the low passes (5 of 6 lost to SAMs in the 03:12 recording)."""
+    return f'      unitSetProperties{{\n        object:t="{obj}"\n        stealthRadius:r={HELI_SEEN}\n      }}\n'
+
+
+def heli_loop(lay, mid, own, rnd, pts=(), j=0, avoid=()):
+    """Four corners of one helicopter's round, each (x, ground, z); turned and flown either way at random.
+    Deathmatch (no pts): a circle of 500-900 m whose middle lies 30-90 % of the way from the battle's middle to the
+    helicopter's own base and up to 700 m to either side - overwatch from its own half.
+    Point capture (19 Dec, Dani): around the ground between two neighbouring capture points - helicopter j takes
+    pair j of A-B, B-C, ... in turn (one point only: that point and the battle's middle); the round's middle is
+    the pair's middle moved up to a quarter of the way towards either point and up to 300 m sideways, its radius
+    0.35-0.6 of the points' distance (500-900 m). So both sides' helicopters share those places.
+    avoid: [(x, z)] of the enemy's SAM sites - no corner within HELI_SEEN + 300 m of one (they don't notice a
+    helicopter further away): up to 20 draws, then the deathmatch round, which keeps to its own half."""
+    t = lay.t
+
+    def own_half():
+        d = math.hypot(own[0] - mid[0], own[1] - mid[1]) or 1.0
+        back, side = d * rnd.uniform(0.3, 0.9), rnd.uniform(-700, 700)
+        return (mid[0] + (own[0] - mid[0]) / d * back - (own[1] - mid[1]) / d * side,
+                mid[1] + (own[1] - mid[1]) / d * back + (own[0] - mid[0]) / d * side,
+                max(500, min(rnd.uniform(500, 900), back)))
+
+    def between():
+        pairs = list(zip(pts, pts[1:])) or [(pts[0], mid)]
+        (ax, az), (bx, bz) = pairs[j % len(pairs)]
+        d = math.hypot(bx - ax, bz - az) or 1.0
+        along, side = rnd.uniform(-0.25, 0.25), rnd.uniform(-300, 300)
+        return ((ax + bx) / 2 + (bx - ax) * along - (bz - az) / d * side,
+                (az + bz) / 2 + (bz - az) * along + (bx - ax) / d * side,
+                max(500, min(900, d * rnd.uniform(0.35, 0.6))))
+
+    for attempt in range(21):
+        cx, cz, r = between() if pts and attempt < 20 else own_half()
+        a0, turn = rnd.uniform(0, 2 * math.pi), rnd.choice((1, -1))
+        out = []
+        for k in range(4):
+            x, z = cx + r * math.cos(a0 + turn * k * math.pi / 2), cz + r * math.sin(a0 + turn * k * math.pi / 2)
+            x, z = min(max(x, t.box[0] + 300), t.box[2] - 300), min(max(z, t.box[1] + 300), t.box[3] - 300)
+            out.append((x, t.surface(x, z) or t.height(x, z) or 0.0, z))
+        if not pts or all(math.hypot(c[0] - sx, c[2] - sz) >= HELI_SEEN + 300 for c in out for sx, sz in avoid):
+            break
+    return out
+
+
+def heli_triggers(loops, kmh):
+    """(triggers, {helicopter: actions that send it off}). A patrol helicopter flies its round corner to corner the
+    way the War Thunder Wiki's CDK guide "How to make AI helicopters move in user missions" says: behaviour
+    "missionHitThePoint" + unitMoveTo, here with its speed and unseen() (a respawn resets a unit's settings). That
+    behaviour is one step, "fly at the point": nothing in it turns away from the ground or back to the battlefield,
+    so a helicopter that misses an order flies on straight - an odd one leaving the map is to be expected.
+    19 Dec 11:24 recording: the order came every second for as long as it was inside a corner's circle - and every
+    type but the Mi-28NM hung there sinking, 30 crashes 29-63 s after coming in, all at their first corner (Dani:
+    "fly very unnaturally", "fall out of the sky when they spawn again"). Now ONE order per corner: leg k is on only
+    while the helicopter is on its way to corner k; entering that corner's circle (250 m) it gets corner k+1, leg k
+    goes off and leg k+1 on. It comes in over its own base (MW_Spawn_) and is sent to corner 1 from there, at the
+    start (MW_Heli_Start, 2 s after the respawn that brings these "delayed" units in) and after every respawn."""
+    out, start, go_first = [], wait(1), {}
+    for n, pts in loops.items():
+        start += (f'      unitRespawn{{\n        delay:r=1\n        offset:p3=0, 0, 0\n        object:t="{n}"\n'
+                  f'        target:t="MW_Spawn_{n}"\n      }}\n' + set_speed([n], kmh[n]))
+        legs = ["MW_HeliLeg_%s_%d" % (n, k + 1) for k in range(len(pts))]
+
+        def go(k):
+            return (unseen(n) + set_speed([n], kmh[n]) + f'      unitLoadBehTree{{\n        name:t="missionHitThePoint"\n'
+                    f'        objects:t="{n}"\n        loadType:t="tree"\n      }}\n'
+                    f'      unitMoveTo{{\n        object_marking:i=0\n        object_var_name:t=""\n'
+                    f'        object_var_comp_op:t="equal"\n        object_var_value:i=0\n'
+                    f'        target:t="MW_Heli_{n}_{k + 1}"\n'
+                    f'        target_var_name:t=""\n        target_var_comp_op:t="equal"\n        target_var_value:i=0\n'
+                    f'        target_marking:i=0\n        waypointReachedDist:r=10\n        recalculatePathDist:r=-1\n'
+                    f'        follow_target:b=no\n        fastClimb:b=no\n        destTimeMode:b=no\n'
+                    f'        teleportHeightType:t="absolute"\n        useUnitHeightForTele:b=yes\n'
+                    f'        shouldKeepFormation:b=no\n        teleportHeightValue:r=1000\n'
+                    f'        horizontalDirectionForTeleport:b=yes\n        shouldKeepAirFormation:b=yes\n'
+                    f'        object:t="{n}"\n        move_type:t="move"\n        altRange:p2=-100000, 100000\n      }}\n')
+        for k in range(len(pts)):
+            nk = (k + 1) % len(pts)
+            out.append(trigger(legs[k], every(1), in_area(n, "MW_Heli_%s_%d" % (n, k + 1)),
+                               go(nk) + switch(False, [legs[k]]) + switch(True, [legs[nk]]), repeat=True, enabled=False))
+        go_first[n] = switch(False, legs[1:]) + switch(True, legs[:1]) + go(0)
+    if loops:
+        # The send-off is given ONCE. 12:10 recording: one helicopter of six flew straight off the map on 4 of its 5
+        # lives, as if the order had not reached it. Saying it twice, 5 s apart (12:45 recording) did not stop that
+        # (3 fly-offs) and brought the sinking back: 12 low crashes 16-28 s after coming in, against 2 - every order
+        # reloads the helicopter's behaviour. Left as it is: an odd one leaves; the others fly.
+        out.append(trigger("MW_Heli_Start", INIT, "", start + wait(2) + "".join(go_first.values()) +
+                           wait(1) + switch(True, ["MW_Respawn_" + n for n in loops])))  # (not while they wait off the field)
+    return out, go_first
+
+
+def duel(plane, partner, area_):
+    """19 Dec (Dani): an ambience fighter attacks only its partner (attack_target: nothing else, not your support
+    aircraft), and the fight stays over the battle (the game's own fightInArea, as in its single missions)."""
+    return (f'      unitSetProperties{{\n        object:t="{plane}"\n        enemyFireEvasion:t="always"\n'
+            f'        stealthRadius:r={DUEL_SEEN}\n      }}\n'
+            f'      unitAttackTarget{{\n        playerAttracted:b=no\n        object:t="{plane}"\n'
+            f'        attack_type:t="attack_target"\n        target:t="{partner}"\n        fireRandom:b=yes\n'
+            f'        fightInArea:t="{area_}"\n        fightAreaRadius:r=2500.0\n        fightAreaOuterRadius:r=4500.0\n      }}\n')
+
+
 def ambience_triggers(flybys, dogfight, top, period, kmh):
     """30 Nov (Dani: "an F-16 and a MiG-29 did a flyby - more frequent of these and we are golden"): low passes
     over YOU wherever you are - in at PASS_ALT over the battle's highest ground, out to MW_Exit_ once within 700 m,
-    back in every 'period' s, the planes staggered; dogfighters ordered only at each other every 30 s."""
+    back in every 'period' s, the planes staggered; dogfighters ordered in pairs, each only at its partner, every
+    15 s (19 Dec; was the two groups at each other every 30 s)."""
     out, names = [], [n for a in (1, 2) for n in flybys[a]]
     for k, n in enumerate(sorted(names, key=lambda n_: n_.split("_")[-1] + n_)):  # alternate the sides
         near = (f'      unitDistanceBetween{{\n        value:r=700\n        math:t="2D"\n        object_type:t="any"\n'
                 f'        object_marking:i=0\n        object_var_name:t=""\n        object_var_comp_op:t="equal"\n'
                 f'        target_type:t="any"\n        target_marking:i=0\n        check_objects:t="any"\n'
                 f'        check_targets:t="any"\n        object:t="{n}"\n        target:t="You"\n      }}\n')
-        out.append(trigger("MW_In_" + n, every(period), "", fly_to(n, "You", True, (top + PASS_ALT[0], top + PASS_ALT[1]), kmh[n]) +
+        out.append(trigger("MW_In_" + n, every(period), "", unseen(n) + fly_to(n, "You", True, (top + PASS_ALT[0], top + PASS_ALT[1]), kmh[n]) +
                            f'      triggerEnable{{\n        target:t="MW_Out_{n}"\n      }}\n', enabled=False, repeat=True))
         out.append(trigger("MW_Out_" + n, every(1), near, fly_to(n, "MW_Exit_" + n, False, (top + 300, top + 900), kmh[n]) +
                            f'      triggerDisable{{\n        target:t="MW_Out_{n}"\n      }}\n', enabled=False, repeat=True))
         out.append(trigger("MW_Go_" + n, INIT, "", wait(5 + k * period / max(1, len(names))) +
                            f'      triggerEnable{{\n        target:t="MW_In_{n}"\n      }}\n'))
     if dogfight[1] and dogfight[2]:
-        out.append(trigger("MW_Dogfight", every(30), "", attack(dogfight[1], dogfight[2]) + attack(dogfight[2], dogfight[1]),
+        pairs = [(a, dogfight[2][i % len(dogfight[2])]) for i, a in enumerate(dogfight[1])] + \
+                [(b, dogfight[1][i % len(dogfight[1])]) for i, b in enumerate(dogfight[2])]
+        out.append(trigger("MW_Dogfight", every(15), "", "".join(duel(a, b, "MW_Dogfight_Area") for a, b in pairs),
                            repeat=True))
     return out
 
@@ -2770,13 +2902,15 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
     air, air_cls = {1: [], 2: []}, {1: [], 2: []}  # army -> [(name, kind)], [(aircraft, kind)]
     picks = {}
     amb = AMBIENCE[min(2, max(0, int(cfg.get("ambience", 0))))][1:]  # (low passes, dogfighters) per side
-    want = {"CAS": "cas_", "Fighter": "interceptors_", "Flyby": amb[0], "Dogfight": amb[1]}
+    n_heli = rnd.randint(*HELIS) if cfg.get("amb_heli") else 0  # 19 Dec: patrol helicopters, as many a side
+    want = {"CAS": "cas_", "Fighter": "interceptors_", "Flyby": amb[0], "Dogfight": amb[1], "Heli": n_heli}
     for army, nations, side in ((2, theirs, "red"), (1, mine, "blue")):  # enemy first: fair match mirrors it
         picks[army] = [(c, "CAS") for c in pick_cas(nations, cfg["cas_" + side], era, rnd)] + \
                       [(c, "Fighter") for c in pick_fighters(nations, cfg["interceptors_" + side], era, rnd)]
         # 30 Nov (Dani): ambience - planes that fly low over you and dogfight overhead, for the feel of a battle
         picks[army] += [(c, "Flyby") for c in pick_fighters(nations, amb[0], era, rnd)] + \
-                       [(c, "Dogfight") for c in pick_fighters(nations, amb[1], era, rnd)]
+                       [(c, "Dogfight") for c in pick_fighters(nations, amb[1], era, rnd)] + \
+                       [(c, "Heli") for c in pick_helis(nations, n_heli, era, rnd)]
     if fair:  # your aircraft mirror theirs one for one (as far as the counts go), else stay as picked
         for kind, key in want.items():
             # 30 Nov: a side that couldn't field all it asked for (no aircraft of its nations in service yet)
@@ -2789,13 +2923,15 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
                     picks[a].remove(next(p for p in reversed(picks[a]) if p[1] == kind))
                     cut -= 1
         for kind in want:
+            if kind == "Heli":  # each side keeps its own helicopters (the counts are evened out above)
+                continue
             red_k = [c for c, k in picks[2] if k == kind]
             blue_i = [i for i, (c, k) in enumerate(picks[1]) if k == kind]
             for i, rc in zip(blue_i, red_k):
                 m = plane_counterpart(rc, mine, "CAS" if kind == "CAS" else "Fighter", rnd, hy)
                 if m:
                     picks[1][i] = (m, kind)
-    air_speed = {}
+    air_speed, heli_loops, heli_sams = {}, {}, None
     t = lay.t
     ex_mid = ((x0 + ex) / 2, (z0 + ez) / 2)  # the middle of the battle
     # highest ground of the battle area (both bases +-3 km): low passes fly 90-200 m over it
@@ -2829,24 +2965,67 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
             # detailed map - a spawn 6 km out read 16 km)
             y = min(t.surface(x, z) or t.height(x, z) or 0.0, air_top + 300) + \
                 (150 if heli else (1000 if kind in ("CAS", "Flyby") else 2000) * (1.5 if v["jet"] else 1))
-            if kind == "Dogfight":  # dogfights: high over the battle, 2 km towards their own side, facing the other
+            if kind == "Dogfight":  # dogfights: over the battle, 1.2 km towards their own side, facing the other
+                # (19 Dec, Dani: they were miles away and hard to see - was 2 km out and 1.3-1.8 km up)
                 dm = math.hypot(bx_ - ex_mid[0], bz_ - ex_mid[1]) or 1.0
-                x, z = ex_mid[0] + (bx_ - ex_mid[0]) / dm * 2000, ex_mid[1] + (bz_ - ex_mid[1]) / dm * 2000
+                x, z = ex_mid[0] + (bx_ - ex_mid[0]) / dm * 1200, ex_mid[1] + (bz_ - ex_mid[1]) / dm * 1200
                 x += math.sin(head) * off
                 z -= math.cos(head) * off
-                y = air_top + (1800 if v["jet"] else 1300) + 150 * (i % 3)
+                y = air_top + (900 if v["jet"] else 700) + 150 * (i % 3)
             n = "%s_%s_%02d" % (side, kind, sum(1 for _, k in air[army] if k == kind) + 1)
+            if kind == "Heli":  # 150-220 m over the highest ground of its round and its start
+                if heli_sams is None:  # where each side's SAM sites will stand (sam_sites.build asks the same below)
+                    heli_sams = {1: [], 2: []}
+                    try:
+                        import sam_sites
+                        for a_, key_ in ((1, "sam_blue"), (2, "sam_red")):
+                            if cfg.get(key_):
+                                heli_sams[a_] = [sp[:2] for sp in sam_sites.place(lay, a_, int(cfg[key_]))]
+                    except Exception:
+                        pass
+                loop = heli_loop(lay, ex_mid, (bx_, bz_), rnd, pts, len(heli_loops), heli_sams[3 - army])
+                # 19 Dec 11:24 (Dani: "Why do enemy helis spawn near OUR spawn?" - they came in on a corner of their
+                # round, wherever that lay): it comes in over its OWN base, up to 250 m off, and flies to its round
+                # from there; corner 1 is the corner nearest to that spot
+                x, z = bx_ + rnd.uniform(-250, 250), bz_ + rnd.uniform(-250, 250)
+                k0 = min(range(4), key=lambda q: math.hypot(loop[q][0] - x, loop[q][2] - z))
+                loop = loop[k0:] + loop[:k0]
+                hy_ = max([c[1] for c in loop] + [t.surface(x, z) or t.height(x, z) or 0.0]) + rnd.randint(150, 220)
+                heli_loops[n] = loop
+                for k_, c in enumerate(loop, 1):
+                    areas.append(area("MW_Heli_%s_%d" % (n, k_), c[0], hy_, c[2], 0.0, r=250.0))
+                y = hy_ + 200  # (12:45: comes in 200 m over its round's height - room for the dip some types take
+                #               when the first order reaches them; the low crashes were 200 m drops in ~20 s)
             air[army].append((n, kind))
             air_speed[n] = 150 if heli else (750 if v["jet"] else 400)
             if kind == "Flyby":
                 air_speed[n] = PASS_KMH if v["jet"] else PASS_PROP_KMH
             if kind == "Dogfight":
                 air_speed[n] = 850 if v["jet"] else 480
+            if kind == "Heli":
+                # 19 Dec 04:05 recording: ordered to "150" they did 120 m/s (435 km/h) 14 s after coming in and flew
+                # straight across the map - a unit's speed is in m/s, not km/h. 42 m/s
+                # = 150 km/h. (Planes ask for more than they can do on purpose; their flight model caps it.)
+                # 04:38 (Dani: "some helis moving at higher speeds ... Looks kinda cool"): 42-60 m/s, drawn per helicopter
+                air_speed[n] = rnd.randint(42, 60)
             preset = rnd.choice(cas_presets(v)) if kind == "CAS" else \
-                (v["presets"]["guns"] or "") if kind in ("Flyby", "Dogfight") else (v["presets"]["all"] or v["presets"]["ir"] or "")
-            block = armada(n, cls, preset, army, x, y, z, head, air_skill).replace(
+                (v["presets"]["guns"] or "") if kind in ("Flyby", "Dogfight", "Heli") else (v["presets"]["all"] or v["presets"]["ir"] or "")
+            # 19 Dec: dogfighters fly as aces (they only fight each other) and shoot only at the partner they are given
+            block = armada(n, cls, preset, army, x, y, z, head, air_battle.SKILLS[-1] if kind == "Dogfight" else
+                           air_battle.SKILLS[1] if kind == "Heli" else air_skill,  # (helicopters: Normal)
+                           delayed=kind == "Heli").replace(
                 'attack_type:t="fire_at_will"', 'attack_type:t="%s"' % ("fire_at_will_gnd" if kind == "CAS" else
-                                                                      "dont_aim" if kind == "Flyby" else "fire_at_will_air"))
+                                                                      "dont_aim" if kind in ("Flyby", "Heli") else
+                                                                      "attack_target" if kind == "Dogfight" else "fire_at_will_air"))
+            if kind == "Heli":
+                # 19 Dec 03:12 recording: 10 of 12 fell out of the sky in the first seconds (they came back flying after
+                # the respawn) and some left their rounds for a target, one 4 km out. A helicopter needs a speed of its
+                # own (m/s) and a low ceiling, and it keeps to its route. That alone did not help; helicopters that
+                # flew well in a hand-made test mission also carried targetAir and aiEnabled and stood ~200 m up - added
+                block = block.replace("      altLimit:r=12000\n", "      altLimit:r=%d\n      speed:r=%.1f\n      targetAir:b=yes\n      aiEnabled:b=yes\n" % (
+                    max(550, math.ceil(y + 1000)), air_speed[n]), 1).replace(
+                    "canLeaveRouteForAtack:b=yes", "canLeaveRouteForAtack:b=no", 1)
+                assert "speed:r=" in block
             if kind in ("Flyby", "Dogfight"):  # flares all the time (Dani) - the game's own order from its PvE bombers
                 block = block.replace('        task:t="FLY_WAYPOINT"\n', '        task:t="FLY_WAYPOINT"\n' + FLARES, 1)
             units.append(block)
@@ -2855,6 +3034,8 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
     fighters = {a: [n for n, k in air[a] if k == "Fighter"] for a in (1, 2)}
     flybys = {a: [n for n, k in air[a] if k == "Flyby"] for a in (1, 2)}
     dogfight = {a: [n for n, k in air[a] if k == "Dogfight"] for a in (1, 2)}
+    if dogfight[1] and dogfight[2]:  # where the duels are kept: over the battle's middle
+        areas.append(area("MW_Dogfight_Area", ex_mid[0], air_top + 800, ex_mid[1], 0.0))
     for a, (bx_, bz_) in ((1, (x0, z0)), (2, (ex, ez))):  # low passes leave 6 km behind the other side's base
         ox, oz = (ex, ez) if a == 1 else (x0, z0)
         dd = math.hypot(ox - bx_, oz - bz_) or 1.0
@@ -2978,7 +3159,9 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
                     orders + "".join(set_speed([n], air_speed[n]) for n in air_speed) +
                     air_orders + hint(start_text, 8) + road_start),
             trigger("MW_Battle_Orders", every(30), "", air_orders, repeat=True)]
-    ours += ambience_triggers(flybys, dogfight, air_top, 30 if amb[0] > 1 else 40, air_speed)
+    ours += ambience_triggers(flybys, dogfight, air_top, 30 if amb[0] > 2 else 40, air_speed)
+    heli_trg, heli_go = heli_triggers(heli_loops, air_speed)
+    ours += heli_trg
     # 9 Dec: a low pass evades a missile shot: when an enemy SAM launcher, SPAA or you has a missile in the air and the
     # plane is within 12 km of it, it breaks hard left or right (drawn live) at full speed down to 40-150 m - against
     # SACLOS (FlaRakRad's VT1) flares do nothing, only the turn and terrain cutting the line of sight - then extends to
@@ -3374,7 +3557,9 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
                             f'      unitWakeUp{{\n        target:t="{n}"\n      }}\n' +
                             f'      unitRespawn{{\n        delay:r=1\n        offset:p3=0, 0, 0\n'
                             f'        object:t="{n}"\n        target:t="MW_Spawn_{n}"\n      }}\n' +
-                            set_speed([n], air_speed[n]) + air_orders, repeat=True))
+                            set_speed([n], air_speed[n]) + air_orders +
+                            (wait(2) + heli_go[n] if n in heli_go else ""), repeat=True,  # (helicopter: off to its round)
+                            enabled="_Heli_" not in n))  # patrol helicopters: on once they are in (MW_Heli_Start)
     # CAS targets: only tanks that are on the field. Each enemy slot is watched by one CAS plane (slot i ->
     # plane i mod n); a slot's trigger points its plane at the slot's current vehicle every 30 s and is switched
     # on / off with that vehicle (see MW_Lost_).
@@ -3431,7 +3616,7 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
                   "spaa": "SPAA"}
     nat = lambda ns: "/".join(NAME.get(n, n) for n in ns) if ns else "any nation"
     side = lambda tanks_, army, ns: (roster([(tank_roles[TANKS[k]["role"]], k) for k in tanks_] +
-                                            [({"CAS": "CAS", "Fighter": "interceptors", "Flyby": "low passes", "Dogfight": "dogfights"}[kd], k)
+                                            [({"CAS": "CAS", "Fighter": "interceptors", "Flyby": "low passes", "Dogfight": "dogfights", "Heli": "patrol helicopters"}[kd], k)
                                              for k, kd in air_cls[army]])
                                      or "(just you)") + " (%s)" % nat(ns)
     mode = "%d capture point%s, %d tickets each" % (len(zones), "s" if len(zones) > 1 else "", int(cfg["tickets"])) \
@@ -3645,11 +3830,14 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
         for lab, var in (("Mine", mine), ("Enemy", theirs)):
             ttk.Label(slot, text=lab, style=ui.on_card()).pack(side="left", padx=(8, 4))
             ttk.Spinbox(slot, from_=0, to=8, textvariable=var, width=3).pack(side="left")
-    amb_cb = ttk.Combobox(ui.row(p, "Ambience", "Low passes over you and dogfights overhead, both sides (they don't "
-                                 "attack the ground)"),
+    amb_cb = ttk.Combobox(ui.row(p, "Ambience", "Low passes over you and duels over the battle, both sides (they don't "
+                                 "attack the ground or your support aircraft)"),
                           state="readonly", width=10, values=[a[0] for a in AMBIENCE])
     amb_cb.current(min(2, max(0, int(v("ambience", 0)))))
     amb_cb.pack()
+    amb_heli = tk.BooleanVar(value=v("amb_heli", False))
+    chk(ui.row(p, "Patrol helicopters", "4 to 16 helicopters circle the battle, both sides. They don't attack; guns and "
+                                        "aircraft can shoot them down, SAM sites should not see them"), amb_heli).pack()
     ui.section(p, "Air defence")
     sam_red, sam_blue = tk.IntVar(value=v("sam_red", 0)), tk.IntVar(value=v("sam_blue", 0))
     for title, help_, var in (("Enemy SAM sites", "Radar + 2 launchers behind their base, matched to the era (none below "
@@ -4092,7 +4280,8 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
                    "points": max(1, min(5, int(n_points.get()))), "tickets": max(10, int(n_tickets.get())), "ticket_bar": bar_v.get(),
                    "cas_blue": max(0, min(8, int(cas_blue.get()))), "cas_red": max(0, min(8, int(cas_red.get()))),
                    "interceptors_blue": max(0, min(8, int(interceptors_blue.get()))),
-                   "interceptors_red": max(0, min(8, int(interceptors_red.get()))), "ambience": amb_cb.current()}
+                   "interceptors_red": max(0, min(8, int(interceptors_red.get()))), "ambience": amb_cb.current(),
+                   "amb_heli": bool(amb_heli.get())}
         except (ValueError, tk.TclError):
             say("Team sizes, aircraft, lineup, distance, points and tickets must be numbers."); return
         if cfg["slow_key"] and cfg["slow_key"] == cfg["repair_key"]:
@@ -4179,7 +4368,7 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
                          (allies, "allies"), (enemies, "enemies"), (line, "lineup"), (distance, "distance"),
                          (n_points, "points"), (n_tickets, "tickets"), (cas_blue, "cas_blue"), (cas_red, "cas_red"),
                          (interceptors_blue, "interceptors_blue"), (interceptors_red, "interceptors_red"),
-                         (repair_key, "repair_key"), (slow_key, "slow_key"), (repair_real, "repair_real"),
+                         (repair_key, "repair_key"), (slow_key, "slow_key"), (repair_real, "repair_real"), (amb_heli, "amb_heli"),
                          (sam_red, "sam_red"), (sam_blue, "sam_blue")):
             if key in c:
                 var.set(c[key])

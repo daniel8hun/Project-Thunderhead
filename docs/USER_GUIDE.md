@@ -79,6 +79,12 @@ You and AI tanks against an AI tank team, 1 to 24 vehicles per side.
 - **Fair match** gives every enemy vehicle a counterpart on your team with the same role and a close
   battle rating.
 - Close air support uses bombs and rockets only. The game's AI cannot use guided air-to-ground weapons.
+- **Ambience** adds aircraft that are only there for the look of it: low passes over you and duels over the
+  middle of the battle. They don't attack the ground or your support aircraft, and SAM sites mostly leave them
+  alone.
+- **Patrol helicopters** adds 4 to 16 helicopters that fly rounds and fight each other with their guns:
+  between the capture points in Point capture, over each side's own half in Team deathmatch. The game has no
+  real AI for helicopters, so now and then one dips or flies off; it comes back with its next respawn.
 
 **Extras**
 
@@ -205,6 +211,7 @@ The part list comes from your aircraft's own damage model.
 - The tool keeps a log, `app log.txt`, next to itself: every start, every mission it creates and every
   error. Attach it when you report a bug.
 - When a newer release is out, the tool asks once whether to open the download page.
+- When Ask3lad Test Drive is newer than the version this tool was tested with, the tool says so once.
 - **Delete my Map Writer missions** removes only files this tool made.
 - Units that would land in water or on a cliff are moved to the nearest good spot.
 - Big air maps only have coarse terrain data, so tanks there start slightly high and drop onto the

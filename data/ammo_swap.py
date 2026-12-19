@@ -151,15 +151,18 @@ def main_gun(wt, lines):
 
 
 def mission_files(wt):
-    """Ask3lad's missions + the Map Writer's (6 Dec: battles built earlier kept a removed shell)."""
-    return [p for d in ("Ask3lad", "Ask3lad_MapWriter") for p in glob.glob(os.path.join(wt, "UserMissions", d, "*.blk"))]
+    """Ask3lad's missions + the Map Writer's (6 Dec: battles built earlier kept a removed shell). Oldest first, so
+    the mission his app wrote last is still the newest one after we rewrite them (his_mission, 19 Dec)."""
+    ps = [p for d in ("Ask3lad", "Ask3lad_MapWriter") for p in glob.glob(os.path.join(wt, "UserMissions", d, "*.blk"))]
+    return sorted(ps, key=os.path.getmtime)
 
 
 def you_block(lines):
     """(first, last) line of the "You" unit using Ask3lad's tank, or None."""
     for i, l in enumerate(lines):
         if l.strip() == 'name:t="You"':
-            a = i - 1
+            a = next((k for k in range(i - 1, -1, -1) if re.match(r"  \w+\{", lines[k])), i - 1)  # the unit's first
+            # line: in a mission his app imported, the ammo lines it adds stand above the name (alpha.26, 19 Dec)
             b = next((k for k in range(i, len(lines)) if lines[k].startswith("  }")), None)
             if b and any('unit_class:t="%s"' % GROUND in lines[k] for k in range(a, b)):
                 return a, b
@@ -188,9 +191,30 @@ def set_slots(text, cfg, mark=True, veh=""):
     return "\n".join(lines)
 
 
+_his = [None, None]
+
+
+def his_mission(wt):
+    """The ground mission Ask3lad's app wrote last: his Apply writes only the mission picked there - his test
+    drive, or since alpha.26 a Workshop or imported one (19 Dec). No such mission: his test drive."""
+    ps = sorted(glob.glob(os.path.join(wt, "UserMissions", "Ask3lad", "*.blk")), key=os.path.getmtime, reverse=True)
+    key = [(p, os.path.getmtime(p)) for p in ps]
+    if _his[0] != key:
+        _his[:] = key, os.path.join(wt, "UserMissions", "Ask3lad", "ask3lad_testdrive.blk")
+        for p in ps:
+            try:
+                with open(p, encoding="utf-8", errors="replace") as f:
+                    if you_block(f.read().replace("\r\n", "\n").split("\n")):
+                        _his[1] = p
+                        break
+            except OSError:
+                pass
+    return _his[1]
+
+
 def mission_slots(wt):
-    """His loadout in ask3lad_testdrive.blk: ([4 names], [4 counts]) without our changes."""
-    p = os.path.join(wt, "UserMissions", "Ask3lad", "ask3lad_testdrive.blk")
+    """His loadout in the mission his app wrote last: ([4 names], [4 counts]) without our changes."""
+    p = his_mission(wt)
     names, counts = [""] * 4, [0] * 4
     if os.path.isfile(p):
         lines = read(p, vehicle(wt))[1].split("\n")

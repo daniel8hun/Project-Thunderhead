@@ -97,7 +97,7 @@ def apply_skins(wt, mw, drop=()):
     for sub in ("Ask3lad", getattr(mw, "OUT_FOLDER", "Ask3lad_MapWriter")):
         folder = os.path.join(wt, "UserMissions", sub)
         files += [os.path.join(folder, fn) for fn in (os.listdir(folder) if os.path.isdir(folder) else [])]
-    for p in files:
+    for p in sorted(files, key=os.path.getmtime):  # oldest first: his last-written mission stays the newest
         fn = os.path.basename(p)
         if not fn.endswith(".blk"):
             continue

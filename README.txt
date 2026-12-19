@@ -138,6 +138,11 @@ You + AI tanks against an AI enemy tank team (1-24 per side, 8 by default), on G
    tank gets a counterpart on your team, lineup vehicle for lineup vehicle - same role, same kind of special
    weapon (ATGM, SAM; for SPAA also radar or not), similar gun calibre, BR within 1.7 (the closer the better;
    e.g. their M163 VADS -> your ZSU-23-4). Aircraft are mirrored the same way (role, jet or not, BR within 2).
+   Ambience (Off / Light / Busy) adds aircraft for the look of it: low passes over you and duels over the
+   middle of the battle, both sides. They don't attack the ground or your support aircraft. "Patrol
+   helicopters" adds 4 to 16 helicopters that fly rounds and fight each other with their guns (between the
+   capture points in Point capture, over each side's own half in Team deathmatch). SAM sites mostly leave
+   all of these alone. The game has no real AI for helicopters: now and then one dips or flies off.
 4. "Create ground battle". In game: Single missions > User missions > "Map Writer - Ground Battle (map)".
    Creating takes 5 to 15 seconds on most maps, up to two minutes on a few with a lot of water (Eastern Europe,
    Port Novorossiysk); a circle turns on the preview meanwhile. After a game update, create your battles again:

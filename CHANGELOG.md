@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.2.3-alpha
+
+Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as
+before: get the files, then run `Build EXE.bat`. Create your ground battles again to get the changes.
+
+**New**
+
+- **Patrol helicopters in Ground Battle.** A new tick box under Ambience adds 4 to 16 helicopters, the same
+  number on both sides. They come in over their own base, fly rounds and fight each other with their guns; they
+  don't attack ground targets. In Point capture their rounds lie between the capture points, in Team
+  deathmatch over each side's own half. None appear in a WW2 battle.
+- **Ambience aircraft are closer and busier.** The dogfights now happen over the middle of the battle instead
+  of far away, each fighter duels one partner only and leaves your support aircraft alone. Light has 2 low
+  passes and 2 dogfighters a side (was 1 and 1), Busy 4 and 4 (was 3 and 2).
+- **SAM sites leave the ambience alone.** Patrol helicopters, low passes and dogfighters are only noticed by
+  the AI from close up, so SAM sites behind the bases no longer shoot most of them down. SPAA near the fight
+  and other aircraft still can.
+- **Works with Ask3lad Test Drive 3.0.0-alpha.26.** Your ammo picks and the shell icons follow the mission
+  his app wrote last, including missions made in its new Mission Workshop.
+- **A notice when Ask3lad Test Drive is newer than the version this tool was tested with.** It shows once per
+  version; the program log names both versions at every start.
+
+**Fixed**
+
+- The Customization page did not start ("unsupported operand type(s) for +: 'NoneType' and 'str'") right after
+  an update of Ask3lad Test Drive or its "Reset Missions to Default", until a tank was applied there again.
+
+**Known issues**
+
+- The game has no real AI for helicopters in missions. A patrol helicopter can dip after coming in, and now
+  and then one flies straight off the map; it comes back with its next respawn.
+- Whether the helicopters fly their whole round or mostly hover and fight inside it differs from battle to
+  battle.
+- The known issues of v0.2.2-alpha are unchanged.
+
 ## v0.2.2-alpha
 
 Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0 (database 3.15). Build it the same way as before: get
