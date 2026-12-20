@@ -46,6 +46,7 @@ STEPS (Claude: stage this folder + the game archives into the workspace, run the
    six add to it. (26 Nov 2026: corrected - make_battle takes L/units.csv, not the lang folder; four
    generators were missing from this list.)
      make_battle.py      G C L/units.csv V D/battle.json        aircraft list - FIRST
+     make_air_ground_br.py C D/battle.json                     aircraft: their BR in ground battles (after make_battle)
      make_ground.py      G/units/tankmodels C L/units.csv D/battle.json   tanks
      make_radars.py      G D/battle.json                        ground radar sets
      make_nukes.py       G L D/battle.json

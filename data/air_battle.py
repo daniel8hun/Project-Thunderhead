@@ -95,19 +95,27 @@ def era_for(cfg, me, me_id=None):
     """(label, my nations, enemy nations, (lo, hi), era rule, theater[, year]) from the preset or my aircraft.
     6 Dec: a BR of my choosing with a preset (its nations, +-1.0 like the game); Historical matching adds your
     aircraft's service year as the 7th item - the teams are then picked by year (pick_team)."""
-    if not cfg["auto"]:
+    # 20 Dec (Dani): "Pick the BR myself" and "Use a preset" are two switches, as in Ground Battle. Settings from
+    # before that have neither key: a preset, with a BR of its own when one was set.
+    b = cfg.get("br") if cfg.get("use_br", cfg.get("br") is not None) else None
+    if not cfg["auto"] and cfg.get("use_preset", True):
         label, mine, theirs, rng, rule, theater = PRESETS[cfg["preset"]]
-        b = cfg.get("br")
         if b:
             return ("BR %.1f (%.1f-%.1f), nations of: %s" % (b, b - 1.0, b + 1.0, label.split(":")[0]), mine, theirs,
-                    (b - 1.0, b + 1.0), rule_for_br(b), None)
+                    (round(b - 1.0, 1), round(b + 1.0, 1)), rule_for_br(b), None)
         return label, mine, theirs, rng, rule, theater
     if not me:
-        raise RuntimeError("Your aircraft isn't in battle.json - untick 'Match my aircraft' and pick a preset")
+        raise RuntimeError("Your aircraft isn't in battle.json - %s" % ("untick 'Match my aircraft' and use a preset" if cfg["auto"]
+                           else "tick 'Use a preset' (its nations are needed)"))
+    if not cfg["auto"] and b:  # a BR of my choosing, the nations still from my aircraft
+        mine, theirs = (WW2_SIDES if b < 7.7 else POSTWAR_SIDES).get(me["nation"], ([me["nation"]], None))
+        label = "BR %.1f (%.1f-%.1f), %s vs %s" % (b, b - 1.0, b + 1.0, "/".join(NAME.get(n, n) for n in mine),
+                                                   "/".join(NAME.get(n, n) for n in theirs or ["anyone"]))
+        return label, mine, theirs, (round(b - 1.0, 1), round(b + 1.0, 1)), rule_for_br(b), None
     if me["role"] == "heli":
         raise RuntimeError("Air Battle has no helicopters (AI helicopters don't last) - pick an aircraft in Ask3lad's app")
     br = me["br"]
-    year = gb().PLANE_YEARS.get(me_id) if cfg.get("match") == 1 and me_id else None
+    year = gb().PLANE_YEARS.get(me_id) if cfg["auto"] and cfg.get("match") == 1 and me_id else None
     if year:
         sides = WW2_SIDES if year <= 1945 else POSTWAR_SIDES
         mine, theirs = sides.get(me["nation"], ([me["nation"]], None))
@@ -710,7 +718,7 @@ def build_battle(wt, dst, spot, cfg, mw):
             not (ww2 and (gb().PLANE_YEARS.get(k) or 0) > 1945)
     if cfg.get("fair"):  # 6 Dec, as in Ground Battle: the enemy leader mirrors your aircraft, each of your AI an enemy's
         pc = gb().plane_counterpart
-        mirror = lambda cls, nations, keep: next((c for c in [pc(cls, nations, None, rnd, year)] if c and c in AI_PLANES and fits(c)), keep)
+        mirror = lambda cls, nations, keep: next((c for c in [pc(cls, nations, None, rnd, year, AI_PLANES)] if c and c in AI_PLANES and fits(c)), keep)
         if enemies and me_id in gb().PLANES:
             enemies[0] = mirror(me_id, theirs, enemies[0])
         for i in range(min(len(allies), len(enemies) - 1)):
@@ -1017,20 +1025,27 @@ def build_tab(parent, wt, get_map, get_sky, mw):
     p = tabs["Teams"]
     ui.section(p, "Who fights", first=True)
     auto_slot = ui.row(p, "Match my aircraft automatically", "Era, nation and type come from your aircraft")
-    chk(auto_slot, auto, lambda: sync_state()).pack()
+    chk(auto_slot, auto, lambda: (sync_state(auto), preview())).pack()
     # 6 Dec (Dani: as polished as Ground Battle): its Matching choice and the BR next to the preset
     match_slot = ui.row(p, "Matching", "Historical: only aircraft in service by your aircraft's year")
     match_cb = ttk.Combobox(match_slot, state="readonly", width=26, values=["By BR", "Historical (service years)"])
     match_cb.current(1 if v("match", 0) == 1 else 0)
     match_cb.pack()
     auto_row, match_row = auto_slot.master.master, match_slot.master.master
-    pr_slot = ui.row(p, "Preset and BR", "Used when matching is off")
+    # 20 Dec (Dani): the BR and the preset are two separate switches, as in Ground Battle
+    use_br, use_preset = tk.BooleanVar(value=v("use_br", v("br", None) is not None)), tk.BooleanVar(value=v("use_preset", True))
+    br_slot = ui.row(p, "Pick the BR myself", "1.0 below to 1.0 above it, like the game. Nations: your aircraft's or the preset's")
+    br_chk = chk(br_slot, use_br, lambda: (sync_state(use_br), preview()))
+    br_chk.pack(side="left")
+    br_cb = ttk.Combobox(br_slot, state="readonly", width=8, values=["BR %.1f" % b for b in BR_STEPS])
+    br_cb.current(BR_STEPS.index(v("br", None)) if v("br", None) in BR_STEPS else len(BR_STEPS) // 2)
+    br_cb.pack(side="left", padx=(6, 0))
+    pr_slot = ui.row(p, "Use a preset", "Nations, BR range and aircraft types from history")
+    pr_chk = chk(pr_slot, use_preset, lambda: (sync_state(use_preset), preview()))
+    pr_chk.pack(side="left")
     preset_cb = ttk.Combobox(pr_slot, state="readonly", width=50, values=[q[0] for q in PRESETS])
     preset_cb.current(min(v("preset", 5), len(PRESETS) - 1))
-    preset_cb.pack(side="left")
-    br_cb = ttk.Combobox(pr_slot, state="readonly", width=11, values=["Preset's BR"] + ["BR %.1f" % b for b in BR_STEPS])
-    br_cb.current(BR_STEPS.index(v("br", None)) + 1 if v("br", None) in BR_STEPS else 0)
-    br_cb.pack(side="left", padx=(6, 0))
+    preset_cb.pack(side="left", padx=(6, 0))
     chk(ui.row(p, "Choose the nations myself", "Overrides the preset"), custom, lambda: sync_state()).pack()
     nat_rows = []
     for label, vars_ in (("My team", mine_v), ("Enemies", theirs_v)):
@@ -1128,7 +1143,7 @@ def build_tab(parent, wt, get_map, get_sky, mw):
             pv_txt.set("Pick a map on the Map Writer tab."); return
         try:
             cfg = {"auto": auto.get(), "match": match_cb.current(), "preset": preset_cb.current(),
-                   "br": BR_STEPS[br_cb.current() - 1] if br_cb.current() > 0 else None}
+                   "br": BR_STEPS[br_cb.current()], "use_br": use_br.get(), "use_preset": use_preset.get()}
             me_id = mw.player_vehicle(wt.get(), "ask3lad_air_player")
             me = DATA["aircraft"].get(me_id)
             era = era_for(cfg, me, me_id)
@@ -1162,9 +1177,14 @@ def build_tab(parent, wt, get_map, get_sky, mw):
         pv_txt.set("%.1f km apart, starting at about %d m. The enemy comes from the map's middle; the spot is "
                    "picked on the Map Writer page." % (math.hypot(ex - x0, ez - z0) / 1000, 4500 if jets else 2500))
 
-    def sync_state():
-        preset_cb.configure(state="disabled" if auto.get() else "readonly")
-        br_cb.configure(state="disabled" if auto.get() else "readonly")
+    def sync_state(changed=None):
+        # one of the three is always on: without matching, a BR or a preset has to say who flies
+        if not auto.get() and not use_br.get() and not use_preset.get():
+            (use_preset if changed is auto else auto).set(True)
+        for c in (br_chk, pr_chk):
+            c.configure(state="disabled" if auto.get() else "normal")
+        preset_cb.configure(state="readonly" if use_preset.get() and not auto.get() else "disabled")
+        br_cb.configure(state="readonly" if use_br.get() and not auto.get() else "disabled")
         if auto.get():  # the Matching choice only shows with "Match my aircraft"
             match_row.pack(fill="x", pady=1, after=auto_row)
         else:
@@ -1200,7 +1220,7 @@ def build_tab(parent, wt, get_map, get_sky, mw):
                    "attackers": attackers.get(), "bombers": bombers.get(), "ground": ground.get(),
                    "slow_key": max(0, min(8, int(slow_key.get()))), "match": match_cb.current(),
                    "repair_key": max(0, min(8, int(repair_key_v.get()))),
-                   "br": BR_STEPS[br_cb.current() - 1] if br_cb.current() > 0 else None, "fair": fair_v.get(),
+                   "br": BR_STEPS[br_cb.current()], "use_br": use_br.get(), "use_preset": use_preset.get(), "fair": fair_v.get(),
                    "lineup": max(1, min(5, int(line.get()))), "runway": runway_v.get()}
         except (ValueError, tk.TclError):
             say("Team sizes, lineup, minutes and the keys must be numbers."); return

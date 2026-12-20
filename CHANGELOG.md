@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.2.7-alpha
+
+Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as
+before: get the files, then run `Build EXE.bat`.
+
+**Changed**
+
+- **Ground Battle: aircraft are matched like in the game.** The game gives many aircraft a battle rating of
+  their own for ground battles. The tool now uses it: close air support, air cover and the helicopters are
+  picked within 1.0 of the battle's BR, the same range as the tanks. Before, the tank BR was turned into an
+  air BR by era, which was much harsher: a BR 8.7 tank could meet A-10A Lates and AH-64s. Now it meets
+  aircraft like the F-8E, MiG-21SMT and Su-25, and helicopters like the UH-1 and Mi-24A.
+  Historical matching (by service year) is unchanged.
+- **BR and preset are two separate switches** on the Teams page of Ground Battle and Air Battle, in place
+  of the shared "Preset and BR" row. Both are used when "Match my tank / aircraft" is off:
+  - **Pick the BR myself**: the battle is 1.0 below to 1.0 above the BR you choose.
+  - **Use a preset**: a time and place from history, with its nations and BR range.
+  - Both on: the preset's nations at your BR. Only the BR: the nations come from your own vehicle.
+
+**Fixed**
+
+- Ammo page, Custom values: the belts of an autocannon showed "Penetration (x stock)" with a 1 in the box
+  although their penetration is known. They now show millimetres like other shells (the 30 mm 2A42's APDS-FS
+  belt: 101 mm). A value you had set there as a multiplier is turned into millimetres, with the same effect.
+
+**Good to know**
+
+- A ground battle you made before keeps its aircraft until you create it again.
+- Your settings and saved battles from before load as they were.
+
+**Known issues**
+
+- Aircraft the game gives no ground-battle rating of their own (most propeller aircraft, all helicopters)
+  are matched by their normal one.
+
 ## v0.2.6-alpha
 
 Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as

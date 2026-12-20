@@ -653,7 +653,10 @@ def build_section(parent, wt, mw):
         # one of the gun's own shells is read from its own data even if another gun's copy has the same name (bug hunt)
         sh = data()["shells"].get(name) if name and name not in data()["guns"].get(gun or "", {}).get("own", {}) else None
         bl = shell_edit.parse(block_text(sh["h"])) if sh else shell_edit.own(gun, name) if name is not None else []
-        hint = next((p for d, p in ((info or ("", "", {}))[2].get("kinetic") or []) if d == 10), None)
+        hint = shell_edit.pen_hint((info or ("", "", {}))[2])
+        ed = custom(key) if key is not None else {}
+        if hint and ed.get("pen0") == 1.0 and "pen" in ed and shell_edit.rough(bl) and not shell_edit.rough(bl, hint):
+            ed["pen"], ed["pen0"] = round(ed["pen"] * round(hint), 1), round(hint)  # set as "x stock" before: the same in mm
         fl = shell_edit.fields(bl, hint, custom(key) if key is not None else None)
         edit_box.configure(text="Custom values" + (" - %s" % info[0] if info and fl else ""))
         if not fl:

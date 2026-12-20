@@ -168,6 +168,13 @@ def estimate(b):
     return pen * knap
 
 
+def pen_hint(stats):
+    """A shell's penetration at 10 m in mm from its card numbers, or None. A belt keeps them per round ("rounds"):
+    its best round counts (21 Dec, Dani: the 2A42's APDS-FS showed "x stock" though its 101 mm is known)."""
+    tens = [p for r in [stats] + list(stats.get("rounds") or []) for d, p in (r.get("kinetic") or []) if d == 10]
+    return max(tens) if tens else None
+
+
 def rough(bullets, hint=None):
     """True: this shell's penetration field is a multiplier (we don't know its millimetres)."""
     for b in bullets:

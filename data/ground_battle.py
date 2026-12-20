@@ -19,7 +19,8 @@ AI_TANKS = {k: v for k, v in TANKS.items() if not v.get("player_only")}  # split
 # 5 Dec: the BRs to pick from (the game's steps, x.0 / x.3 / x.7) up to the top tier the AI tanks reach
 BR_STEPS = [b for b in (round(i + f, 1) for i in range(1, 16) for f in (0.0, 0.3, 0.7))
             if b <= max((v["br"] for v in AI_TANKS.values()), default=13.3)]
-PLANES = air_battle.ai_planes(DATA.get("aircraft", {}))
+# 20 Dec (Dani): aircraft go by the BR the game gives them in ground battles ("gbr"; the air one where it has none)
+PLANES = {k: dict(v, br=v.get("gbr", v["br"])) for k, v in air_battle.ai_planes(DATA.get("aircraft", {})).items()}
 try:  # 27 Nov: service year per tank, for Historical matching (dev/generators/make_tank_years.py)
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tank_years.json"), encoding="utf-8") as _f:
         _y = json.load(_f)
@@ -32,19 +33,13 @@ try:  # 30 Nov: service year per aircraft, for Historical matching (dev/generato
 except (OSError, ValueError):
     PLANE_YEARS = {}
 for _k, _v in PLANES.items():
-    _v["year"] = PLANE_YEARS.get(_k)
+    _v["year"] = air_battle.AI_PLANES[_k]["year"] = PLANE_YEARS.get(_k)
 
 
 def ww2_era(era):
     """By BR, a WW2 battle: only aircraft of the war (30 Nov: a Pucara and Wyverns around a Tiger II)."""
     lo, hi = era[3]
     return ((lo + hi) / 2 if era[0].startswith(("Auto", "BR ")) else hi) < 7.0
-# By BR: ground BR -> the air BR of the aircraft of the same years (30 Nov: a BR 9.0 tank met MiG-17s, air 8.7,
-# next to F-4s). Ground BR -> median service year of the medium / heavy tanks there -> median air BR of the
-# fighters / attackers in service those years (tank_years.json, plane_years.json), smoothed by hand.
-AIR_BR = ((1.0, 1.3), (1.7, 2.3), (2.0, 3.0), (2.7, 3.7), (4.0, 4.0), (5.0, 4.7), (6.0, 5.0), (6.7, 5.3),
-          (7.0, 6.3), (7.3, 8.0), (7.7, 9.0), (8.0, 9.3), (8.3, 10.0), (8.7, 10.7), (9.0, 11.0), (10.0, 11.7),
-          (10.7, 12.3), (11.3, 12.7), (11.7, 13.0), (12.0, 13.3), (12.7, 14.0), (13.3, 14.3))
 # label, your nations, enemy nations, BR range
 PRESETS = [
     ("Early war 1939-41 (any nations)", None, None, (1.0, 2.7)),
@@ -88,17 +83,21 @@ LETTERS = "ABCDE"
 def era_for(cfg, me, me_id=None):
     """(label, my nations, enemy nations, (lo, hi)[, year]) from the preset or my tank. With Historical matching
     the 5th item is your tank's service year: the teams are then picked by year (pick_hist), not by BR."""
-    if not cfg["auto"]:
+    # 20 Dec (Dani): "Pick the BR myself" and "Use a preset" are two switches. A battle saved before that has
+    # neither key: it used a preset, with a BR of its own when one was set.
+    b = cfg.get("br") if cfg.get("use_br", cfg.get("br") is not None) else None
+    if not cfg["auto"] and cfg.get("use_preset", True):
         label, mine, theirs, rng = PRESETS[cfg["preset"]]
-        b = cfg.get("br")  # 5 Dec (Dani): a BR of my choosing, like the game's +-1.0 (CAS / interceptors follow)
-        if b:
+        if b:  # like the game's +-1.0 (CAS / interceptors follow); the preset then only gives the nations
             return ("BR %.1f (%.1f-%.1f), nations of: %s" % (b, b - 1.0, b + 1.0, label.split(":")[0]), mine, theirs,
-                    (b - 1.0, b + 1.0))
+                    (round(b - 1.0, 1), round(b + 1.0, 1)))
         return label, mine, theirs, rng
     if not me:
-        raise RuntimeError("Your tank isn't in battle.json - untick 'Match my tank' and pick a preset")
-    br = me["br"]
-    year = YEARS.get(me_id) if cfg.get("match") == 1 else None
+        raise RuntimeError("Your tank isn't in battle.json - %s" % ("untick 'Match my tank' and use a preset" if cfg["auto"]
+                           else "tick 'Use a preset' (its nations are needed)"))
+    own = b if not cfg["auto"] else None  # a BR of my choosing, the nations still from my tank
+    br = own or me["br"]
+    year = YEARS.get(me_id) if cfg["auto"] and cfg.get("match") == 1 else None
     if year:
         sides = WW2_SIDES if year <= 1945 else POSTWAR_SIDES
         mine, theirs = sides.get(me["nation"], ([me["nation"]], None))
@@ -106,12 +105,12 @@ def era_for(cfg, me, me_id=None):
         label = "Historical: %s (%d%s), %s vs %s" % (
             me["name"], year, ", based on its equipment" if me_id in YEAR_BY_EQUIPMENT else "",
             "/".join(NAME.get(n, n) for n in mine), "/".join(NAME.get(n, n) for n in theirs or ["anyone"]))
-        return label, mine, theirs, (br - 1.0, br + 1.0), year
+        return label, mine, theirs, (round(br - 1.0, 1), round(br + 1.0, 1)), year
     sides = WW2_SIDES if br < 7.0 else POSTWAR_SIDES
     mine, theirs = sides.get(me["nation"], ([me["nation"]], None))
-    label = "Auto: around BR %.1f, %s vs %s" % (br, "/".join(NAME.get(n, n) for n in mine),
-                                                 "/".join(NAME.get(n, n) for n in theirs or ["anyone"]))
-    return label, mine, theirs, (br - 1.0, br + 1.0)
+    label = "%s, %s vs %s" % ("BR %.1f (%.1f-%.1f)" % (br, br - 1.0, br + 1.0) if own else "Auto: around BR %.1f" % br,
+                              "/".join(NAME.get(n, n) for n in mine), "/".join(NAME.get(n, n) for n in theirs or ["anyone"]))
+    return label, mine, theirs, (round(br - 1.0, 1), round(br + 1.0, 1))
 
 
 def pick(table, roles, nations, lo, hi, count, rnd, widen_ok=True, extra=lambda v: True):
@@ -191,25 +190,10 @@ def pick_team(nations, n, mix, era, rnd):
 HISTORIC_CAS = {"Korea": (("ussr", "china"), ("IL-10", "Tu-2", "IL-28", "MiG-15bis"), ("IL-28Sh", "MiG-15bis ISh"))}
 
 
-def air_br(b):
-    """The air BR that goes with this ground BR (AIR_BR, straight lines in between)."""
-    pts = AIR_BR
-    if b <= pts[0][0]:
-        return pts[0][1]
-    for (g0, a0), (g1, a1) in zip(pts, pts[1:]):
-        if b <= g1:
-            return a0 + (a1 - a0) * (b - g0) / (g1 - g0)
-    return pts[-1][1] + (b - pts[-1][0])
-
-
 def air_range(era):
-    """By BR: the aircraft BR range for this battle. Matching your tank: its air BR +-0.7 (a 7.3 tank's +-0.5
-    spanned Spitfires to A-10s, the curve is steep there). Presets: their range turned into air BR."""
-    lo, hi = era[3]
-    if era[0].startswith(("Auto", "BR ")):
-        c = air_br((lo + hi) / 2)
-        return c - 0.7, c + 0.7
-    return air_br(lo), air_br(hi)
+    """By BR: the aircraft BR range for this battle - the battle's own range, like the game (20 Dec, Dani: the
+    table that turned tank BR into air BR put A-10s and Apaches over an 8.7 tank)."""
+    return era[3]
 
 
 def pick_hist_air(roles, nations, year, count, rnd, extra=lambda v: True):
@@ -286,23 +270,25 @@ def counterpart(cls, nations, rnd, year=None):
     return rnd.choice(cands[:3]) if cands else None
 
 
-def plane_counterpart(cls, nations, kind, rnd, year=None):
+def plane_counterpart(cls, nations, kind, rnd, year=None, table=None):
     """Fair match for aircraft: same role (attacker / bomber / fighter / helicopter), jet or not, BR within 1
-    (30 Nov; 2 only if there's nothing closer). Historical: also in service then (15 years back at most)."""
-    v = PLANES[cls]
+    (30 Nov; 2 only if there's nothing closer). Historical: also in service then (15 years back at most).
+    table: Air Battle's own aircraft (their air BR) - here they go by the ground-battle one."""
+    P = PLANES if table is None else table
+    v = P[cls]
     ok = (lambda w: bool(cas_presets(w))) if kind == "CAS" else (lambda w: True)
 
     def dated(k):
         y = PLANE_YEARS.get(k)
         return year is None or (y is not None and year - 15 <= y <= year + 1
-                                and not (year > 1945 and PLANES[k]["nation"] in AXIS and y <= 1945))
+                                and not (year > 1945 and P[k]["nation"] in AXIS and y <= 1945))
     for gap in (1.0, 2.0):
-        cands = [k for k, w in PLANES.items() if w["role"] == v["role"] and w["jet"] == v["jet"] and ok(w)
+        cands = [k for k, w in P.items() if w["role"] == v["role"] and w["jet"] == v["jet"] and ok(w)
                  and abs(w["br"] - v["br"]) <= gap and (nations is None or w["nation"] in nations)
                  and not w.get("foreign") and dated(k)]
         if cands:
             break
-    cands.sort(key=lambda k: abs(PLANES[k]["br"] - v["br"]))
+    cands.sort(key=lambda k: abs(P[k]["br"] - v["br"]))
     return rnd.choice(cands[:3]) if cands else None
 
 
@@ -379,7 +365,7 @@ def pick_helis(nations, n, era, rnd):
     if n <= 0 or (len(era) > 4 and era[4] < 1962) or (len(era) <= 4 and ww2_era(era)):
         return []
     lo, hi = air_range(era)
-    return pick(PLANES, ("heli",), nations, lo - 1.0, hi + 1.0, n, rnd, True, lambda v: not v.get("foreign"))
+    return pick(PLANES, ("heli",), nations, lo, hi, n, rnd, True, lambda v: not v.get("foreign"))
 
 
 def unseen(obj):
@@ -3758,22 +3744,27 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
     p = tabs["Teams"]
     ui.section(p, "Who fights", first=True)
     auto_slot = ui.row(p, "Match my tank automatically", "Era and nation come from your tank")
-    chk(auto_slot, auto, lambda: sync_state()).pack()
+    chk(auto_slot, auto, lambda: sync_state(auto)).pack()
     # 27 Nov (Dani): By BR = like the game; Historical = only what was in service by your tank's year
     match_slot = ui.row(p, "Matching", "Historical: only vehicles in service by your tank's year")
     match_cb = ttk.Combobox(match_slot, state="readonly", width=26, values=["By BR", "Historical (service years)"])
     match_cb.current(1 if v("match", 0) == 1 else 0)
     match_cb.pack()
     auto_row, match_row = auto_slot.master.master, match_slot.master.master
-    # 5 Dec (Dani): a BR of my choosing next to the preset - like the game, +-1.0 around it (CAS and interceptors
-    # follow); the preset then only gives the nations
-    pr_slot = ui.row(p, "Preset and BR", "Used when matching is off")
+    # 20 Dec (Dani): the BR and the preset are two separate switches (5 Dec: they shared one row)
+    use_br, use_preset = tk.BooleanVar(value=v("use_br", v("br", None) is not None)), tk.BooleanVar(value=v("use_preset", True))
+    br_slot = ui.row(p, "Pick the BR myself", "1.0 below to 1.0 above it, like the game. Nations: your tank's or the preset's")
+    br_chk = chk(br_slot, use_br, lambda: sync_state(use_br))
+    br_chk.pack(side="left")
+    br_cb = ttk.Combobox(br_slot, state="readonly", width=8, values=["BR %.1f" % b for b in BR_STEPS])
+    br_cb.current(BR_STEPS.index(v("br", None)) if v("br", None) in BR_STEPS else len(BR_STEPS) // 2)
+    br_cb.pack(side="left", padx=(6, 0))
+    pr_slot = ui.row(p, "Use a preset", "Nations and BR range from history")
+    pr_chk = chk(pr_slot, use_preset, lambda: sync_state(use_preset))
+    pr_chk.pack(side="left")
     preset_cb = ttk.Combobox(pr_slot, state="readonly", width=50, values=[q[0] for q in PRESETS])
     preset_cb.current(min(v("preset", 6), len(PRESETS) - 1))
-    preset_cb.pack(side="left")
-    br_cb = ttk.Combobox(pr_slot, state="readonly", width=11, values=["Preset's BR"] + ["BR %.1f" % b for b in BR_STEPS])
-    br_cb.current(BR_STEPS.index(v("br", None)) + 1 if v("br", None) in BR_STEPS else 0)
-    br_cb.pack(side="left", padx=(6, 0))
+    preset_cb.pack(side="left", padx=(6, 0))
     chk(ui.row(p, "Choose the nations myself", "Overrides the preset"), custom, lambda: sync_state()).pack()
     nat_rows = []
     for label, vars_ in (("My team", mine_v), ("Enemies", theirs_v)):
@@ -3919,9 +3910,14 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
     log = tk.Text(side, height=7, width=38, wrap="word", state="disabled", font=("Segoe UI", 9))
     log.pack(fill="both", expand=True, pady=(0, 2))
 
-    def sync_state():
-        preset_cb.configure(state="disabled" if auto.get() else "readonly")
-        br_cb.configure(state="disabled" if auto.get() else "readonly")
+    def sync_state(changed=None):
+        # one of the three is always on: without matching, a BR or a preset has to say who fights
+        if not auto.get() and not use_br.get() and not use_preset.get():
+            (use_preset if changed is auto else auto).set(True)
+        for c in (br_chk, pr_chk):
+            c.configure(state="disabled" if auto.get() else "normal")
+        preset_cb.configure(state="readonly" if use_preset.get() and not auto.get() else "disabled")
+        br_cb.configure(state="readonly" if use_br.get() and not auto.get() else "disabled")
         if auto.get():  # the Matching choice only shows with "Match my tank"
             match_row.pack(fill="x", pady=1, after=auto_row)
         else:
@@ -4269,7 +4265,7 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
             say("Pick a map on the Map Writer tab first (and optionally click your spawn spot)."); return
         try:
             cfg = {"auto": auto.get(), "match": match_cb.current(), "preset": preset_cb.current(),
-                   "br": BR_STEPS[br_cb.current() - 1] if br_cb.current() > 0 else None, "allies": max(1, int(allies.get())),
+                   "br": BR_STEPS[br_cb.current()], "use_br": use_br.get(), "use_preset": use_preset.get(), "allies": max(1, int(allies.get())),
                    "enemies": max(1, int(enemies.get())), "skill": ACE, "respawn": respawn.get(),
                    "lineup": max(1, min(5, int(line.get()))), "td": td.get(), "spaa": spaa.get(), "fair": fair_v.get(),
                    "scout_ai": bool(scout_v.get()),
@@ -4375,7 +4371,9 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
         for cb, key in ((preset_cb, "preset"), (mode_cb, "mode"), (amb_cb, "ambience")):
             if key in c:
                 cb.current(c[key])
-        br_cb.current(BR_STEPS.index(c["br"]) + 1 if c.get("br") in BR_STEPS else 0)
+        if c.get("br") in BR_STEPS:
+            br_cb.current(BR_STEPS.index(c["br"]))
+        use_br.set(c.get("use_br", c.get("br") is not None)); use_preset.set(c.get("use_preset", True))
         for n, _ in NATIONS:
             mine_v[n].set(n in c.get("my_nations", [])); theirs_v[n].set(n in c.get("enemy_nations", []))
         sync_state()

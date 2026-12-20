@@ -51,7 +51,8 @@ You and AI tanks against an AI tank team, 1 to 24 vehicles per side.
 
 1. Apply the Ground mission in Ask3lad Test Drive once.
 2. Pick a Ground map on the Map Writer page.
-3. On the Ground Battle page choose a preset or **Match my tank**, the nations, team sizes, tank
+3. On the Ground Battle page leave **Match my tank** on, or untick it and use **Pick the BR myself**
+   and / or **Use a preset**. Then the nations, team sizes, tank
    destroyers, SPAA, aircraft, the distance between the teams and the game mode.
 4. Drag the two bases on the preview if you like, then press **Create ground battle**. Creating takes
    5 to 15 seconds on most maps and up to two minutes on a few with a lot of water; a circle spins on the
@@ -99,8 +100,9 @@ You and AI allies against an AI enemy team, 1 to 32 aircraft per side.
 
 1. Apply the Air mission in Ask3lad Test Drive.
 2. Pick a map on the Map Writer page.
-3. On the Air Battle page leave **Match my aircraft automatically** on, or pick an era preset (Battle of
-   Britain, Eastern Front, Pacific, Korea, Vietnam, Cold War, Modern and more) and the nations.
+3. On the Air Battle page leave **Match my aircraft automatically** on, or untick it and use **Pick the BR
+   myself** and / or **Use a preset** (Battle of Britain, Eastern Front, Pacific, Korea, Vietnam, Cold War,
+   Modern and more), and the nations.
 4. Optionally add attackers and bombers, ground targets, and choose AI skill, weapons, respawns, a
    repair key and whether the battle runs until one side is wiped out or for a set time with
    reinforcements.

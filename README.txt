@@ -94,8 +94,10 @@ You + AI allies against an AI enemy team (1-32 per side, 15 by default), as a pu
 3. On the Air Battle tab:
    - "Match my aircraft automatically": your era (props / late-war / jets), your side and its usual
      opponents (WW2 sides below BR 7.7, post-war blocs above); a helicopter gets a helicopter battle.
-     Or untick it and pick a preset: Early war, Battle of Britain, Mediterranean, Eastern Front,
+     Or untick it and tick "Use a preset": Early war, Battle of Britain, Mediterranean, Eastern Front,
      Pacific, Western Front 1944-45, Korea, Vietnam, Cold War, Gulf War, Modern, Helicopter war.
+     "Pick the BR myself" sets the battle rating (1.0 below to 1.0 above it, like the game): with a
+     preset it keeps the preset's nations, without one the nations come from your aircraft.
    - "Choose the nations myself": tick the nations for each team (the era still comes from above).
    - Besides fighters: attack aircraft (~20%) and/or bombers (~25%). With "hit ground targets"
      each side gets a tank column and trucks on its own ground, and the other side's bombers and
@@ -114,7 +116,8 @@ You + AI tanks against an AI enemy tank team (1-24 per side, 8 by default), on G
 1. In Ask3lad Test Drive, pick your tank and Apply the Ground mission once.
 2. On the Map Writer tab pick a Ground map, and click your spawn spot if you like (no spot = the two teams
    either side of the middle of the map's own tank battle area). The enemy starts towards the middle.
-3. On the Ground Battle tab: preset or "Match my tank", nations, team sizes, tank destroyers / SPAA,
+3. On the Ground Battle tab: "Match my tank", or a BR of your own ("Pick the BR myself") and / or a
+   preset ("Use a preset"); nations, team sizes, tank destroyers / SPAA,
    aircraft per side (close air support and interceptors), distance between the teams, game mode.
    The preview shows both bases: drag them anywhere (kept per map, and they win over the Map Writer
    spot until you press Reset).
@@ -158,7 +161,8 @@ tanks and tank destroyers, then SPAA - and only then its point or its position. 
 spots within 300 m of their own base (never more than 50 m towards the enemy) and move to another one
 every 90 s; spawns and points avoid lakes and rivers (off the roads AI tanks drive
 straight at their target, so every order is planned round the water; the preview shows a route through water in orange); SAM systems split over two vehicles (TEL + TADS) are left out, the AI
-can't use them. Close air support: era-matched attackers, fighter-bombers and light bombers (helicopters
+can't use them. Close air support: attackers, fighter-bombers and light bombers picked by the battle
+rating the game gives them in ground battles, within 1.0 of the battle's BR like the tanks (helicopters
 from the Cold War on), each with a random bomb / rocket loadout of that aircraft,
 rearmed in the air every 2.5 minutes so they keep making runs; they only shoot at the ground, each
 plane watching some of the enemy's tanks that are actually on the field.
