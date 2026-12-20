@@ -11,7 +11,7 @@ from tkinter import ttk
 
 # id, label, the gun file's keys (the 2nd follows the 1st), shown x, whole number?, lowest, highest
 FIELDS = [("rate", "Shots per minute", ("shotFreq",), 60, False, 0.1, 12000),
-          ("reload", "Magazine reload (s)", ("reloadTime",), 1, False, 0.05, 600),
+          ("reload", "Magazine reload time (s)", ("reloadTime",), 1, False, 0.05, 600),
           ("mag", "Rounds per magazine", ("bulletsCartridge",), 1, True, 1, 100000),
           ("spread", "Spread (degrees)", ("maxDeltaAngle", "maxDeltaAngleVertical"), 1, False, 0, 10),
           ("trace", "Tracer every (shots)", ("traceFreq",), 1, True, 1, 100),
@@ -64,16 +64,17 @@ def lines(stem, edits):
 
 
 def box(parent, wrap=440):
-    """The Gun values box. Returns (frame, load(stem, name, values, why, rounds), flush): values is the dict your
-    changes of that gun go into (emptied keys are dropped); why: the note when this weapon has none; rounds: the
-    weapon's stock total rounds (None = not ours to set here); flush() takes in what is still being typed."""
+    """The Gun values box. Returns (frame, load(stem, name, values, why, rounds, side), flush): values is the dict
+    your changes of that gun go into (emptied keys are dropped); why: the note when this weapon has none; rounds: the
+    weapon's stock total rounds (None = not ours to set here); side: not the main gun (the magazine note below);
+    flush() takes in what is still being typed."""
     fr = ttk.LabelFrame(parent, text="Gun values (select a weapon above)", padding=6)
     grid = ttk.Frame(fr); grid.pack(anchor="w", fill="x")
     note = tk.StringVar()
     ttk.Label(fr, textvariable=note, foreground=DIM, wraplength=wrap, justify="left").pack(anchor="w", pady=(3, 0))
     cur = dict(stem=None, values=None, go=[])
 
-    def load(stem, name="", values=None, why="", rounds=None):
+    def load(stem, name="", values=None, why="", rounds=None, side=False):
         for w in grid.winfo_children():
             w.destroy()
         st = stock(stem) if values is not None else {}
@@ -121,12 +122,17 @@ def box(parent, wrap=440):
 
         def reset():
             mine.clear()
-            load(stem, name, values, why, rounds)
+            load(stem, name, values, why, rounds, side)
         ttk.Button(grid, text="Stock values", command=reset).grid(row=(k + 2) // 3, column=0, columnspan=2, sticky="w",
                                                                   pady=(4, 0))
         note.set("Orange = changed. Every gun of this kind on your tank gets them. A fire rate set here wins over "
                  "Ask3lad's Quick Reload." + ("" if "reload" in st else
-                                              " One shell at a time: shots per minute is the reload (12 = 5 s)."))
+                                              " One shell at a time: shots per minute is the reload (12 = 5 s).")
+                 # 20 Dec, seen in game (Dani): 16 missiles -> 1 + 15 magazines, 10 -> 1 + 9, whatever its total says
+                 + ("\nMagazines: beside the main gun, the game gives this gun as many magazines as your main gun has "
+                    "rounds in its first ammo slot (Ammo page) - its total rounds only have to be enough to fill them. "
+                    "A shell from another gun in the main gun can leave it without ammo."
+                    if side and 1 < st.get("mag", 1) <= 50 else ""))  # belts (250+ a belt): not checked
 
     def flush():
         for go in list(cur["go"]):

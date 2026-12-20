@@ -525,7 +525,8 @@ def build_section(parent, wt, mw):
         n = st["ammo"].get(iid, "") if s and not c and s is not st["slots"][0] else ""
         g_load(fn[:-4].lower() if ok else None, nice(fn) if fn else "", gst["v"],
                "" if not fn else "An added launcher or aircraft weapon is set in Weapon Tuning above." if not ok
-               else "No values we can change on this one.", int(n) if n.isdigit() and int(n) > 0 else None)
+               else "No values we can change on this one.", int(n) if n.isdigit() and int(n) > 0 else None,
+               side=bool(st["slots"]) and s is not st["slots"][0])
 
     # ---- right: the weapon finder
     right = ttk.LabelFrame(cols, text="Weapon finder", padding=8); right.grid(row=0, column=1, sticky="nsew")

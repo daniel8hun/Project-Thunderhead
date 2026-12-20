@@ -138,12 +138,14 @@ them again and press Apply.
     fires together with the main gun. A third launcher has no key left.
   - A radar-guided missile fires with the main gun's key. It needs a radar set and **Count as an
     anti-air vehicle** on the Radar page; lock the target with the radar, then fire.
-  - **Gun values**: select a weapon in the list and change its shots per minute, magazine reload,
+  - **Gun values**: select a weapon in the list and change its shots per minute, magazine reload time,
     rounds per magazine, spread and how often a tracer round comes; your tank's own coax and roof
     guns also get **Total rounds**. Only the values that gun really has are shown. Changed values are
     orange; **Stock values** puts them back. A cannon that loads one shell at a time has no magazine:
     its shots per minute is its reload (12 = 5 s). A fire rate set here wins over Ask3lad's Quick
-    Reload. Added launchers and aircraft weapons use Weapon Tuning instead.
+    Reload. A magazine-fed gun beside the main gun gets as many magazines as your main gun has
+    rounds in its first ammo slot, whatever its total says; the box shows a note when that applies.
+    Added launchers and aircraft weapons use Weapon Tuning instead.
 - **Ammo**: the test drive loads four ammo slots. Select a slot on the left, then put in a shell from
   the list on the right: the gun's own shells are the first tab, the others sort real shells of other
   guns into same calibre, tank guns, autocannons and ship guns. Double-click a shell, or press **Put in
@@ -175,8 +177,11 @@ them again and press Apply.
     is the plain kind's. This is always on, and the page lists what it fixed on your vehicle.
 - **Shell icons**: an optional overlay that draws the shell pictures over the empty ammo boxes of the
   test drive tank, with the armour plate and blast marks the game draws behind each shell. It needs the
-  tool left open and the game in fullscreen-window mode. **Place it** puts yellow boxes on screen to
-  drag onto the game's ammo boxes. **Fine tuning** sets the spacing between boxes, the picture's size
+  tool left open and the game in fullscreen-window mode. **Follow the game's ammo bar** finds the
+  boxes on the screen by itself (place and size) and moves along when the bar shifts, as in the
+  sniper view. A picture fills its box like the game's, the shell count stays readable through it,
+  and another cannon you put on the tank gets a picture in its own box. To place it by hand
+  instead, **Place it** puts yellow boxes on screen to drag onto the game's ammo boxes. **Fine tuning** sets the spacing between boxes, the picture's size
   and its position inside the box, and can stack the boxes in a column; **Standard look** undoes it.
 - **Reset to stock...**: removes everything on this page from your ground vehicle and its support
   aircraft in one go and clears those picks.

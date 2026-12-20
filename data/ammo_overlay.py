@@ -10,8 +10,12 @@ from tkinter import ttk
 
 KEY = "#010203"          # this colour is see-through
 BOX, PITCH, TOP = 66, 70, 4  # one ammo box, box to box, at 1080p with the compact (75 %) HUD - scaled by "size"
+COUNT = (0.64, 0.74)      # the game writes the shell count right of / under this part of a box (cut(), "corner")
+READ = (0.0, 0.66)        # ... and this part of a box is read off the screen for the count's own pixels
+LIT = 60                  # a count's pixel is at least this bright: white 200+, GREY while reloading 75 - 128 (measured
+                          # in Dani's clip, 20 Dec - at 120 the grey count stayed under the picture), the box itself 15 - 35
 PLAYER = "ask3lad_ground_player"
-DEFAULT = dict(on=False, x=787, y=1000, size=100, gap=100, icon=100, dx=0, dy=0, column=False, marks=True)
+DEFAULT = dict(on=False, x=787, y=1000, size=100, gap=100, icon=100, dx=0, dy=0, column=False, marks=True, auto=False)
 # The fine-tuning number boxes (11 Dec, Dani: more freedom): (label, settings key, lowest, highest). A new line here
 # is a new box; draw() decides what the number does.
 TUNE = [("Spacing %:", "gap", 20, 500), ("Picture %:", "icon", 30, 300), ("Picture right:", "dx", -200, 200),
@@ -89,7 +93,7 @@ def icon_data():
 
 
 def loadout(wt, mw):
-    """Per ammo box (4): None = empty, else (picture files, belt?, width/height of one picture, mark files).
+    """Per ammo box: None = empty, else (picture files, belt?, width/height of one picture, mark files, wide count?).
     [] if unknown. Marks (11 Dec): the game's blast and armour-plate pictures for that shell on that tank.
     27 Nov: pictures and rules come from the game files (was Ask3lad's database: SAMs/ATGMs showed as rockets,
     autocannon belts as one shell, proximity HE as plain HE)."""
@@ -120,6 +124,26 @@ def loadout(wt, mw):
     order = [w for i, w in enumerate(order) if w in d["weapons"] and w not in order[:i]]
     if not order:
         return []
+    def box(s, name, gun):  # (picture files, belt?, a picture's width / height, mark files)
+        files = [os.path.join(HERE, "shell_icons", n + ".png") for n in s[:-1]]
+        ratio = d["ratio"].get(s[0], d["ratio"].get("default", 0.2)) if s[-1] else None
+        num = 0 if s[-1] else (mine.get(name) or mk.get("mods", {}).get(name, 0)) if name else \
+            (mine.get("@" + gun) or mk.get("stock", {}).get(gun, 0))  # belts have no marks
+        if not num and not name and not s[-1]:
+            # 20 Dec (Dani's IT-1: the 3M7 without its plate): the game keeps the marks with the shell's
+            # modification, and Ask3lad's stock slot names none - so the marks of the gun's shell that IS the stock one
+            # (the one with the stock shell's numbers first, else one with its picture)
+            import shell_edit
+            same = [k for k, v in d["weapons"].get(gun, {}).items() if k and v == s]
+            same.sort(key=lambda k: shell_edit.own(gun, k) != shell_edit.own(gun, ""))
+            for k in same:
+                for m in [k] + [m for m, b in d["mods"].items() if b == k]:
+                    num = num or mine.get(m) or mk.get("mods", {}).get(m, 0)
+        marks = [os.path.join(HERE, "shell_icons", "mark_%s.png" % n) for n in
+                 (BLAST[num // 10 - 1:num // 10][:1] + PLATE[num % 10 - 1:num % 10][:1]) if n] if num else []
+        # last: a wide count ("250", "5/15") - the whole strip under the picture stays free, not just its corner
+        return files, s[-1], ratio, [f for f in marks if os.path.isfile(f)], bool(s[-1])
+
     out = []
     for i in "0123":
         name = names.get(i, "")
@@ -138,14 +162,21 @@ def loadout(wt, mw):
         if not s:
             out.append(None)
             continue
-        files = [os.path.join(HERE, "shell_icons", n + ".png") for n in s[:-1]]
-        ratio = d["ratio"].get(s[0], d["ratio"].get("default", 0.2)) if s[-1] else None
-        gun = next((w for w in order if key in d["weapons"][w]), "")
-        num = 0 if s[-1] else (mine.get(name) or mk.get("mods", {}).get(name, 0)) if name else \
-            (mine.get("@" + gun) or mk.get("stock", {}).get(gun, 0))  # belts have no marks
-        marks = [os.path.join(HERE, "shell_icons", "mark_%s.png" % n) for n in
-                 (BLAST[num // 10 - 1:num // 10][:1] + PLATE[num % 10 - 1:num % 10][:1]) if n] if num else []
-        out.append((files, s[-1], ratio, [f for f in marks if os.path.isfile(f)]))
+        out.append(box(s, name, next((w for w in order if key in d["weapons"][w]), "")))
+    # 20 Dec (Dani: his added 20 mm showed an empty box): another cannon on the tank has an ammo box of its own in
+    # the game, after the main gun's loaded ones - it gets its stock ammo's picture, or the ammo picked for it on the
+    # Ammo page. (Machine guns have no box; a launcher's box the game draws itself.)
+    try:
+        belts = (mw.load_app_settings().get("tank_ammo", {}).get(mw.player_vehicle(wt, PLAYER), {}) or {}).get("belt", {})
+    except Exception:
+        belts = {}
+    at = max([i + 1 for i, b in enumerate(out) if b] or [0])
+    for w in order[1:]:
+        if w.endswith("_user_cannon") and "launcher" not in w and at:
+            s = d["weapons"][w].get(belts.get(w, "")) or d["weapons"][w].get("")
+            if s:
+                out[at:at + 1] = [box(s, belts.get(w, "") if belts.get(w, "") in d["weapons"][w] else "", w)[:4] + (True,)]
+                at += 1
     return out
 
 
@@ -167,25 +198,53 @@ def belt_strip(files, ratio):
     return im
 
 
-def picture(box, height, with_marks=True):
-    """An ammo box's picture as a Tk image: scaled to this height, soft edges blended onto dark (no colour fringe).
-    With marks: the game's way (gui/weaponry/bullets.tpl) - blast and plate fill the square, the shell is drawn
-    over them, as big as fits, in the middle."""
+def art(box, size, with_marks=True, fit=1.0):
+    """An ammo box's picture, size x size: the game's way (gui/weaponry/bullets.tpl) - the box is one square; blast
+    and plate fill it, the shell is drawn over them as big as fits, in the middle.
+    20 Dec (Dani: "scales are off. It should be fully filled"): the square is no longer cut down to what is drawn
+    in it and squeezed above the shell count - that made a big plate look small.
+    fit under 1: the shell alone is drawn that much smaller, from the top - for a box whose count is so wide that
+    it reaches under the shell (Dani: "the missile has barely any part of it nicked, but the aphe has half of it
+    cut"); blast and plate stay full size."""
     from PIL import Image
-    files, belt, ratio, marks = box
+    files, belt, ratio, marks = box[:4]
     im = belt_strip(files, ratio) if belt else Image.open(files[0]).convert("RGBA")
-    if marks and with_marks:
-        side = 300
-        sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
-        for f in marks:
-            sq.alpha_composite(Image.open(f).convert("RGBA").resize((side, side), Image.LANCZOS))
-        k = min(side / im.width, side / im.height)
-        im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
-        sq.alpha_composite(im, ((side - im.width) // 2, (side - im.height) // 2))
-        im = sq
-    im = im.crop(im.getbbox() or (0, 0) + im.size)
-    w = max(1, round(im.width * height / im.height))
-    im = im.resize((w, height), Image.LANCZOS)
+    side = 300
+    sq = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    for f in (marks if with_marks else []):
+        sq.alpha_composite(Image.open(f).convert("RGBA").resize((side, side), Image.LANCZOS))
+    k = min(side / im.width, side / im.height)
+    top = (side - round(im.height * k)) // 2  # where the full-size shell starts: the smaller one starts there too
+    k *= fit
+    im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    sq.alpha_composite(im, ((side - im.width) // 2, top if fit < 1 else (side - im.height) // 2))
+    return sq.resize((size, size), Image.LANCZOS)
+
+
+def cut(im, hole, wide=False):
+    """The picture with the game's shell count showing through (the game writes it into the box's lower right, our
+    window lies over it). hole: (mask, x, y) = the rectangle around the count as read off the screen
+    (Overlay.read_counts), placed in the picture (20 Dec, Dani: "a hole around the numbers, but precise");
+    "corner": the screen can't be read - the corner (a belt or another cannon's wide count: the strip) stays free;
+    None: nothing to cut."""
+    from PIL import Image, ImageChops
+    if not hole:
+        return im
+    im = im.copy()
+    size = im.width
+    if hole == "corner":
+        im.paste((0, 0, 0, 0), (0 if wide else round(size * COUNT[0]), round(size * COUNT[1]), size, size))
+        return im
+    mask, x, y = hole
+    full = Image.new("L", im.size, 0)
+    full.paste(mask, (x, y))
+    im.putalpha(ImageChops.subtract(im.getchannel("A"), full))
+    return im
+
+
+def picture(im):
+    """A picture as a Tk image for the see-through window: soft edges blended onto dark (no colour fringe)."""
+    from PIL import Image
     dark = Image.new("RGBA", im.size, (22, 24, 27, 255))
     flat = Image.alpha_composite(dark, im).convert("RGB")
     key = Image.new("RGB", im.size, tuple(int(KEY[i:i + 2], 16) for i in (1, 3, 5)))
@@ -220,6 +279,14 @@ class Overlay:
         self.seen = None       # (mission file time, size): redraw when Ask3lad's loadout changes
         self.imgs = []
         self.pad = 0
+        # 20 Dec: "Follow the game's ammo bar" - where the bar was found (x, y, size %), see seek()
+        self.auto, self.last, self.band, self.lost, self.grab_screen = None, None, None, 0, None
+        self.seek_error = ""
+        # 20 Dec: the shell counts' own pixels, so only the digits are cut out of a picture - see read_counts()
+        self.reading, self.geo, self.masks, self.mask_ver, self.arts = False, None, {}, 0, {}
+        self.cst, self.count_key, self.draw_ver, self.draw_time = {}, None, -1, 0.0
+        self.seeking, self.screen = False, (root.winfo_screenwidth(), root.winfo_screenheight())
+        threading.Thread(target=self.watch, daemon=True).start()
         threading.Thread(target=self.feed, daemon=True).start()
         root.after(500, self.tick)
 
@@ -275,44 +342,187 @@ class Overlay:
             self.cfg["y"] += e.y - self.grab[1]
             self.win.geometry("+%d+%d" % (self.cfg["x"] - self.pad, self.cfg["y"] - self.pad))
 
+    def watch(self):
+        """Its own thread: reading the screen 5 times a second must not make the Map Writer's window stutter."""
+        while True:
+            if self.seeking:
+                try:
+                    self.seek()
+                    self.seek_error = ""
+                except Exception as e:  # shown on the page: without the screen there is nothing to follow
+                    self.lost += 1
+                    self.seek_error = "Can't read the screen to follow the ammo bar: %s" % e
+            if self.reading:
+                try:
+                    self.read_counts()
+                except Exception:
+                    self.masks = None  # no screen: the corner stays free instead
+            time.sleep(0.1)
+
+    def read_counts(self):
+        """The game writes each box's shell count into its lower right, and our pictures lie over it. draw() leaves
+        a small rectangle of the picture open around the count, so the game's own digits show - and this keeps
+        that rectangle exactly around them.
+        A screen grab DOES contain our own window (20 Dec, Dani's clips), so only what is seen THROUGH the open
+        rectangle is trusted. It never closes over the digits (a first version cut out the digits themselves and
+        had to open and close on every shot: Dani, "it still seems to be flickering when I fire"):
+        - first the box's whole lower right (READ) is open; the bright pixels in it are the count;
+        - then the rectangle is their outline + 4 px left, 2 px elsewhere. A new count is read through it as it is;
+          the rectangle only moves when the count no longer sits in it with a little room, or has 3 px too much;
+        - digits touching its left edge may go on under the picture (9 -> 10): it opens 12 px further for a look.
+        A read counts only once the window shows what it is compared with (draw_ver, and a moment for the screen).
+        More than half of the first rectangle bright, or no count in it: the box's corner stays free (None)."""
+        from PIL import Image, ImageChops
+        g = self.geo
+        if not g or not g["idx"]:
+            return
+        key = (g["box"], g["pitch"], g["column"], tuple(g["idx"]))
+        if key != self.count_key:  # other boxes or another size: start again (a move alone keeps the rectangles)
+            self.count_key, self.cst, self.masks = key, {}, {}
+        elif self.draw_ver != self.mask_ver or time.time() - self.draw_time < 0.15:
+            return
+        box, rx, ry = g["box"], max(2, round(g["box"] * READ[0])), round(g["box"] * READ[1])  # (2: inside the frame line)
+        size = (box - rx - 1, box - ry - 1)
+        at = lambda i: (g["x"] + (0 if g["column"] else i * g["pitch"]), g["y"] + (i * g["pitch"] if g["column"] else 0))
+        spots = {i: (at(i)[0] + rx, at(i)[1] + ry) for i in g["idx"]}
+        x0, y0 = min(p[0] for p in spots.values()), min(p[1] for p in spots.values())
+        x1, y1 = max(p[0] for p in spots.values()) + size[0], max(p[1] for p in spots.values()) + size[1]
+        if self.grab_screen:
+            img = self.grab_screen((x0, y0, x1, y1))
+        else:
+            from PIL import ImageGrab
+            img = ImageGrab.grab(bbox=(x0, y0, x1, y1))
+        img, new = img.convert("L"), dict(self.masks)
+
+        def mask(rect):
+            m = Image.new("L", size, 0 if rect else 255)
+            if rect:
+                m.paste(255, rect)
+            return m
+        for i, (x, y) in spots.items():
+            if i not in self.cst:  # nothing known yet: open the whole lower right and look through it next time
+                self.cst[i], new[i] = dict(rect=None), (mask(None).tobytes(), size, None)
+                continue
+            old = self.cst[i]["rect"]
+            if old == "none":
+                continue
+            lit = img.crop((x - x0, y - y0, x - x0 + size[0], y - y0 + size[1])).point(lambda v: 255 if v >= LIT else 0)
+            seen = ImageChops.darker(lit, mask(old))  # the count: bright, seen through the open part
+            b = seen.getbbox()
+            if old is None and (not b or seen.histogram()[255] > 0.5 * size[0] * size[1]):
+                self.cst[i], new[i] = dict(rect="none"), None
+                continue
+            if not b:
+                continue  # no count just now (the bar is hidden): the rectangle stays
+            want = [b[0] - 4, b[1] - 2, b[2] + 2, b[3] + 2]
+            if old and b[0] <= old[0] + 1:
+                want[0] = b[0] - 12
+            want = [max(0, want[0]), max(0, want[1]), min(size[0], want[2]), min(size[1], want[3])]
+            if old:  # hold still while the count sits inside with a little room (digits differ by a pixel or two)
+                room = [b[0] - old[0], b[1] - old[1], old[2] - b[2], old[3] - b[3]]
+                want = [old[k] if (2 if k == 0 else 1) <= room[k] <= (4 if k == 0 else 2) + 3 else want[k] for k in range(4)]
+            if tuple(want) != old:
+                self.cst[i], new[i] = dict(rect=tuple(want)), (mask(tuple(want)).tobytes(), size, tuple(want))
+        if new != self.masks:
+            self.masks = new
+            self.mask_ver += 1
+
+    def seek(self):
+        """Following the game's ammo bar: look at the lower middle of the screen, find the row of key tabs and put
+        the boxes under it. Once found, only the lines around it are read (a full look every time is slow); a new
+        place counts at once when only the row shifted sideways, else when seen twice. Lost for a while: hidden."""
+        import ammo_bar
+        sw, sh = self.screen
+        left, top, right = int(sw * 0.2), int(sh * 0.74), int(sw * 0.8)
+        y0, y1 = (max(top, self.band[0] - 10), min(sh, self.band[1] + 14)) if self.band and self.lost < 3 else (top, sh)
+        if self.grab_screen:
+            img = self.grab_screen((left, y0, right, y1))
+        else:
+            from PIL import ImageGrab
+            img = ImageGrab.grab(bbox=(left, y0, right, y1))  # (our own see-through window is not in it)
+        got = ammo_bar.find(img.convert("L"), sw / 2.0 - left)
+        if not got:
+            self.lost += 1
+            return
+        self.lost = 0
+        self.band = (y0 + got[1], y0 + got[1] + got[5])
+        new = ammo_bar.boxes(got, left, y0)
+        if new == self.auto or new == self.last or (self.auto and new[1:] == self.auto[1:]):
+            self.auto = new
+        self.last = new
+
     def draw(self):
         c = self.cfg
+        if c["auto"] and self.auto and not self.placing:  # the found place and size instead of yours
+            c = dict(c, x=self.auto[0], y=self.auto[1], size=self.auto[2], gap=100, column=False)
         k = c["size"] / 100.0
         box, pitch = round(BOX * k), round(PITCH * k * c["gap"] / 100.0)
-        high = round((BOX - 22) * k * c["icon"] / 100.0)  # the box's lower strip stays free: the shell count
+        # 20 Dec: the picture fills the whole box, inside its frame line (was: the part above the count)
+        high = round((BOX - 4) * k * c["icon"] / 100.0)
         pad = max(abs(c["dx"]), abs(c["dy"])) + max(0, high - box) + 4  # room for a moved or bigger picture
         self.pad = pad  # the window starts this far up-left of the first box (see drag / place)
-        long, short = pitch * 3 + box + 2 * pad, box + 2 * pad
-        self.win.geometry("%dx%d+%d+%d" % (((short, long) if c["column"] else (long, short)) + (c["x"] - pad, c["y"] - pad)))
-        self.cv.delete("all")
-        self.imgs = []
         try:
             icons = loadout(self.wt.get(), self.mw)
             self.status = "" if icons else "Can't read your tank's shells (Ask3lad's mission or your tank not found)."
         except Exception as e:
             icons, self.status = [], "Can't read your tank's shells: %s" % e
-        for i in range(4):
+        from PIL import Image
+        drawn, masks, ver = [], self.masks, self.mask_ver
+        off = box // 2 - high // 2  # a picture's corner inside its box (before "Picture right / down")
+        long, short = pitch * (max(4, len(icons)) - 1) + box + 2 * pad, box + 2 * pad
+        self.win.geometry("%dx%d+%d+%d" % (((short, long) if c["column"] else (long, short)) + (c["x"] - pad, c["y"] - pad)))
+        self.cv.delete("all")
+        self.imgs = []
+        for i in range(max(4, len(icons))):
             x, y = (pad, pad + i * pitch) if c["column"] else (pad + i * pitch, pad)
             if self.placing:  # filled: see-through pixels can't be grabbed with the mouse
                 self.cv.create_rectangle(x + 1, y + 1, x + box - 1, y + box - 1, outline="#ffd400", width=3, fill="#6b5900")
                 self.cv.create_text(x + box - 8, y + box - 9, text=str(i + 1), fill="#ffd400", font=("Segoe UI", 9, "bold"))
             if i < len(icons) and icons[i] and all(os.path.isfile(f) for f in icons[i][0]):
                 try:
-                    img = picture(icons[i], high, c["marks"])
+                    m = masks.get(i) if masks is not None else None
+                    # the count's rectangle reaches under the shell (the box's middle): the shell ends above it
+                    rx, ry = max(2, round(box * READ[0])), round(box * READ[1])
+                    under = m and m[2] and m[2][0] + rx < box * 0.6
+                    fit = max(0.5, min(1.0, (m[2][1] + ry - off - c["dy"] - 1) / float(high))) if under else 1.0
+                    key = (tuple(icons[i][0]), icons[i][1], tuple(icons[i][3]), high, c["marks"], round(fit, 2))
+                    if key not in self.arts:
+                        if len(self.arts) > 40:
+                            self.arts.clear()
+                        self.arts[key] = art(icons[i], high, c["marks"], fit)
+                    hole = "corner" if masks is None or (i in masks and m is None) else None if not m else (
+                        Image.frombytes("L", m[1], m[0]), max(2, round(box * READ[0])) - off - c["dx"], round(box * READ[1]) - off - c["dy"])
+                    img = picture(cut(self.arts[key], hole, icons[i][4]))
                 except Exception:
                     continue
                 self.imgs.append(img)
-                self.cv.create_image(x + box // 2 + c["dx"], y + round(TOP * k) + c["dy"], image=img, anchor="n")
+                drawn.append(i)
+                self.cv.create_image(x + off + c["dx"], y + off + c["dy"], image=img, anchor="nw")
+        self.geo = dict(x=c["x"], y=c["y"], box=box, pitch=pitch, column=c["column"], idx=drawn)
+        self.draw_ver, self.draw_time = ver, time.time()  # what the window shows from now on (read_counts)
 
     def tick(self):
         try:
             show = self.cfg["on"] and (self.placing or (self.in_tank and game_in_front()))
+            auto = show and self.cfg["auto"] and not self.placing
+            self.seeking = bool(auto)
+            if auto:
+                # never found yet: your own place; found before and gone now (map, scoreboard): no icons
+                show = not (self.auto and self.lost >= 6)
+                self.status = self.seek_error or ("" if self.auto else "Looking for the game's ammo bar - until it is "
+                                                  "found the icons sit where you placed them.")
+            else:
+                self.auto, self.last, self.band, self.lost = None, None, None, 0
+                if self.status.startswith(("Looking for", "Can't read the screen")):
+                    self.status = ""
+            self.reading = bool(show and not self.placing)
             if show and not self.win:
                 self.make()
             if self.win:
                 import ammo_swap
                 path = ammo_swap.his_mission(self.wt.get())
-                now = (os.path.getmtime(path) if os.path.isfile(path) else 0, self.placing, sorted(self.cfg.items()))
+                now = (os.path.getmtime(path) if os.path.isfile(path) else 0, self.placing, sorted(self.cfg.items()),
+                       self.auto if auto else None, self.mask_ver)
                 if show and now != self.seen:
                     self.seen = now
                     self.draw()
@@ -330,7 +540,7 @@ class Overlay:
                     self.win.withdraw()
         except Exception as e:
             self.status = "Overlay problem: %s" % e
-        self.root.after(400, self.tick)
+        self.root.after(100 if self.cfg["on"] else 400, self.tick)
 
     def place(self, yes):
         self.placing = yes
@@ -398,6 +608,16 @@ def build_section(parent, wt, mw):
         parent.after(500, follow)
 
     ttk.Checkbutton(f_on, variable=on, command=set_on, style=ui.on_card("check")).pack(side="left")
+    # 20 Dec: finds the bar on the screen and keeps the icons on it (it shifts when a box comes or goes)
+    f_auto = ui.row(parent, "Follow the game's ammo bar", "Finds the boxes on the screen by itself: place, size, and "
+                    "it moves along when the bar shifts (sniper view). Off: the place and size you set below")
+    auto = tk.BooleanVar(value=bool(ov.cfg["auto"]))
+
+    def set_auto():
+        ov.cfg["auto"] = auto.get()
+        ov.status = ""
+        ov.save()
+    ttk.Checkbutton(f_auto, variable=auto, command=set_auto, style=ui.on_card("check")).pack(side="left")
     btn = ttk.Button(f, text="Place it", command=toggle_place, style=ui.on_card("button")); btn.pack(side="left")
     ttk.Label(f, text="Size %:", style=ui.on_card()).pack(side="left", padx=(12, 2))
     ttk.Spinbox(f, from_=50, to=200, increment=1, width=5, textvariable=size, command=set_size).pack(side="left")

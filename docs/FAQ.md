@@ -60,8 +60,8 @@ The clips are in `data\shell_anims`. If that folder is missing, download the rep
 copy it from there. A few shells have no entry in the test drive app's database; their card says so.
 
 **The shell icons don't show.**
-The overlay needs the tool left open and the game in fullscreen-window mode. Press **Place it** once to
-line the boxes up with the game's ammo boxes. If they don't line up at your resolution or HUD scale, use
+The overlay needs the tool left open and the game in fullscreen-window mode. Tick **Follow the game's
+ammo bar** and it finds the boxes by itself, or press **Place it** once to line the boxes up by hand. If they don't line up at your resolution or HUD scale, use
 **Fine tuning** (spacing, picture size, picture position) on the same page.
 
 **AI tanks get stuck or take odd routes.**

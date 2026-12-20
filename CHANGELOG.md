@@ -1,5 +1,43 @@
 # Changelog
 
+## v0.2.6-alpha
+
+Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as
+before: get the files, then run `Build EXE.bat`.
+
+**New**
+
+- **Shell icons follow the game's ammo bar.** A new tick on the Shell icons row, **Follow the game's ammo bar**:
+  the overlay finds the ammo boxes on the screen by itself, takes their place and size, and moves along when
+  the bar shifts (in the sniper view, for one). Off, it stays where you placed it, as before.
+- **Shell pictures like the game's.** A picture now fills its whole box, with the armour plate and blast behind
+  it as the game draws them, also for your tank's stock shells. The game's shell count stays readable: only
+  the spot under the digits is left free.
+- **A picture for another cannon.** A second cannon you put on the tank has an ammo box of its own in the game;
+  it now gets the picture of its stock ammo, or of the ammo you picked for it on the Ammo page.
+
+**Changed**
+
+- Gun values: "Magazine reload (s)" is now called **Magazine reload time (s)** - it is the time a reload takes,
+  not a number of magazines.
+- Gun values shows a note for a magazine-fed gun beside the main gun (see below).
+
+**Good to know**
+
+- Magazines of a side gun: the game gives a magazine-fed gun beside the main gun as many magazines as your main
+  gun has rounds in its first ammo slot (Ammo page), whatever the side gun's total rounds say - the total only
+  has to be enough to fill them. Seen in game with 5-round clips: 16 in slot 1 gives 1 loaded + 15 spare.
+- Putting a shell from another gun into the main gun can leave such a side gun without ammo.
+
+**Known issues**
+
+- Following the ammo bar was worked out and tested at 1920x1080 with the compact HUD. At other resolutions or
+  HUD scales it may not find the bar; untick it and use **Place it** then.
+- The magazine rule is not worked out for every setup (two of the main gun's own shells loaded gave a different
+  count), and belt-fed guns were not checked.
+- The picture for another cannon was checked with one added cannon; two added cannons, or one with several
+  kinds of ammo loaded, may not line up.
+
 ## v0.2.5-alpha
 
 Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as

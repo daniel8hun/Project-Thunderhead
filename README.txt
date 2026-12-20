@@ -241,10 +241,13 @@ The same page lists the "Loading announcements" fix: the game has no "loaded" li
 (tandem and anti-air missiles, proximity HE, some APFSDS, semi-armour-piercing, multi-purpose HEAT). Apply gives
 those the line of their plain kind; they fly and hit as before. Always on.
 
-Gun values (ground): on the Weapons page, select a weapon and change its shots per minute, magazine reload,
+Gun values (ground): on the Weapons page, select a weapon and change its shots per minute, magazine reload time,
 rounds per magazine, spread and how often a tracer round comes; your tank's own coax and roof guns also get
 "Total rounds". A cannon that loads one shell at a time has no magazine: its shots per minute is its reload
-(12 = 5 s). A fire rate set here wins over Ask3lad's Quick Reload. Custom values on the Ammo page also has a
+(12 = 5 s). A fire rate set here wins over Ask3lad's Quick Reload.
+A magazine-fed gun beside the main gun (a coax with 5-round clips, say) gets as many magazines as your main gun
+has rounds in its first ammo slot, whatever its total says - the box shows a note when that applies.
+Custom values on the Ammo page also has a
 "Tracer" pick (red, green, white or none).
 
 Support aircraft camo: the "Support aircraft" row puts any of the game's camos on the aircraft you call in
@@ -287,11 +290,14 @@ data under its made-up name). Tick "Show shell icons over the game" and the Map 
 pictures over those boxes - box 1 is the top row of Ask3lad's ammo list. It only shows while you sit in his
 tank and hides in menus. The pictures follow the game's own rules (SAM and ATGM pictures, autocannon belts,
 proximity HE...), made from the game files - rebuilt with the other data after a game update. Needs: the Map
-Writer left open and the game in "fullscreen window" mode. First time, press "Place it", drag the
-yellow boxes onto the game's ammo boxes, set the size, press "Done". It can't follow which shell is selected -
+Writer left open and the game in "fullscreen window" mode. Tick "Follow the game's ammo bar"
+and it finds the boxes by itself - place and size - and moves along when the bar shifts (sniper view). Or
+place it by hand: press "Place it", drag the yellow boxes onto the game's ammo boxes, set the size, press
+"Done". It can't follow which shell is selected -
 the game's own highlight shows that.
 The pictures carry the game's marks - the piece of armour plate and the blast behind each shell, as the game
-picks them per shell and per tank ("Game-style marks" turns them off). "Fine tuning" places it freely:
+picks them per shell and per tank ("Game-style marks" turns them off). A picture fills its box like the game's, the shell count stays readable
+through it, and another cannon you put on the tank gets a picture in its own box. "Fine tuning" places it freely:
 Spacing % (box to box), Picture % (the picture's size in its box), Picture right / down (moves it inside the
 box), "Boxes in a column", and Left / Top below 0 for a second screen. "Standard look" undoes the fine tuning.
 
