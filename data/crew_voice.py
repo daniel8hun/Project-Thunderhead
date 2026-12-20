@@ -5,6 +5,7 @@ English) whatever the vehicle is. One line in the tank file names the language i
 specialSpeechLanguage:t = "Hebrew" - the game's own event tanks use the same line. Tested in game 19 Dec.
 "Auto" takes the language of the country that operates the vehicle (crew_voice.json, from the game's vehicle list)."""
 import json, os
+import re
 import tkinter as tk
 from tkinter import ttk
 
@@ -50,6 +51,62 @@ def language(mw, vehicle):
     return auto(vehicle) if pick == "auto" else pick if pick in NAME else None
 
 
+# 20 Dec (Dani: "the 'x loaded' voiceline does not play when a missile is loaded"): the game picks the line by the
+# shell's TYPE from a table of its own (sound_studio.blk, bulletTypeToEvent) and these types are not in it - so in
+# OUR copies of the guns (ammo_swap.patch_tank, tank_weapons.weapon_ref) they get a type that is. Each pair is in
+# the same hit-effect group of damagemodel.blk; what else differs by type there: the flying shell's 3D model, and
+# the HUD icon (gui.blk). fix_on: Reset to stock switches it off for its own run.
+FIX = {"atgm_tandem_tank": "atgm_tank",
+       "sam_tank": "rocket_tank", "aam": "rocket_tank", "atgm_he_tank": "rocket_tank", "atgm_vt_fuze_tank": "rocket_tank",
+       "he_frag_radio_fuse": "he_frag_dist_fuse",
+       "apds_fs_tungsten_caliber_fins_tank": "apds_fs_long_tank",
+       "sapcbc_tank": "apcbc_tank", "sap_tank": "apcbc_tank", "sap_hei_tank": "apcbc_tank",
+       "sapbc_flat_nose_tank": "apcbc_tank",
+       "heat_mp_vt_tank": "heat_fs_tank", "he_or_tank": "heat_fs_tank"}
+fix_on = [True]
+
+
+def silent(bullets):
+    """The types of a shell's bullets (shell_edit.pack) the crew has no line for."""
+    return sorted({v[-1].strip('"') for b in bullets for p, v in b.items()
+                   if p.split("/")[-1] == "bulletType" and v[-1].strip('"') in FIX})
+
+
+def fix_lines(name, bullets):
+    """Lines for our copy of a gun that give one of its own shells a type the crew announces."""
+    import shell_edit
+    if not fix_on[0]:
+        return []
+    return shell_edit.change_lines(name, bullets, [
+        [(p, "t", '"%s"' % FIX[v[-1].strip('"')], False) for p, v in b.items()
+         if p.split("/")[-1] == "bulletType" and v[-1].strip('"') in FIX] for b in bullets])
+
+
+def fix_text(body):
+    """The same for a shell we write out in full (one from another gun)."""
+    if not fix_on[0]:
+        return body
+    return re.sub(r'(bulletType:t\s*=\s*")([^"]+)"', lambda m: m.group(1) + FIX.get(m.group(2), m.group(2)) + '"', body)
+
+
+def fixed(wt, mw):
+    """What the page says: the main gun's own shells that got a line, and how many other weapons."""
+    import ammo_swap, shell_edit
+    try:
+        raw, text = ammo_swap.read(os.path.join(wt, ammo_swap.TANK))
+        lines = ammo_swap.strip(text).split("\n")
+        wb, stem, _ = ammo_swap.main_gun(wt, lines)
+        own = ammo_swap.data()["guns"].get(stem, {}).get("own", {}) if wb else {}
+        names = [own[n][0] for n in own if silent(shell_edit.own(stem, n))]
+        if wb and silent(shell_edit.own(stem, "")) and not names:
+            names = ["its stock shell"]
+        tw = __import__("tank_weapons")
+        other = sum(1 for n, s in enumerate(tw.slots(lines)[1]) if n and silent(shell_edit.own(s[4][:-4], "")))
+        return names, other
+    except Exception:
+        return [], 0
+
+
 def set_voice(text, key):
     """Our line out; with a language: in again, above the vehicle's first own line (the game takes the first one)."""
     lines = [x for x in text.split("\n") if not x.endswith(MARK.strip())]
@@ -83,6 +140,16 @@ def build_section(page, wt, mw):
         "that crew yet: in the game set Options > Sound > Crew language to 'Crew country' once and accept the "
         "download.")).pack(anchor="w", pady=(6, 0))
 
+    # 20 Dec: the "... loaded" line the game leaves out for some shell types - always on, see FIX
+    ui.section(page, "Loading announcements")
+    said = tk.StringVar()
+    ttk.Label(page, textvariable=said, justify="left", wraplength=900).pack(anchor="w")
+    ttk.Label(page, justify="left", wraplength=900, foreground="#8d9099", text=(
+        "The game has no \"loaded\" line for some kinds of shell (tandem and anti-air missiles, proximity HE, some "
+        "APFSDS, semi-armour-piercing, multi-purpose HEAT). Apply gives those the line of their plain kind (missile, "
+        "high explosive, sabot, AP, HEAT); they fly and hit as before. In the game their icon is the plain kind's. "
+        "Machine guns and autocannons announce nothing in the game.")).pack(anchor="w", pady=(6, 0))
+
     def show(*_):
         key = cb.keys.get(cb.get())
         key = auto(cb.vehicle) if key == "auto" else key
@@ -103,6 +170,10 @@ def build_section(page, wt, mw):
         pick = mw.load_app_settings().get("crew_voice", {}).get(v) if found else None
         cb.set(next((label for label, key in cb.keys.items() if key == pick), NONE))
         show()
+        names, other = fixed(wt.get(), mw) if found else ([], 0)
+        said.set("Nothing to fix on this vehicle: the crew announces all its shells." if not names and not other else
+                 "Fixed on Apply: " + ", ".join(names[:8] + (["%d more" % (len(names) - 8)] if len(names) > 8 else []) +
+                                                (["%d other weapon(s)" % other] if other else [])) + ".")
 
     def save():
         if not cb.vehicle:

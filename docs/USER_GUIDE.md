@@ -138,6 +138,12 @@ them again and press Apply.
     fires together with the main gun. A third launcher has no key left.
   - A radar-guided missile fires with the main gun's key. It needs a radar set and **Count as an
     anti-air vehicle** on the Radar page; lock the target with the radar, then fire.
+  - **Gun values**: select a weapon in the list and change its shots per minute, magazine reload,
+    rounds per magazine, spread and how often a tracer round comes; your tank's own coax and roof
+    guns also get **Total rounds**. Only the values that gun really has are shown. Changed values are
+    orange; **Stock values** puts them back. A cannon that loads one shell at a time has no magazine:
+    its shots per minute is its reload (12 = 5 s). A fire rate set here wins over Ask3lad's Quick
+    Reload. Added launchers and aircraft weapons use Weapon Tuning instead.
 - **Ammo**: the test drive loads four ammo slots. Select a slot on the left, then put in a shell from
   the list on the right: the gun's own shells are the first tab, the others sort real shells of other
   guns into same calibre, tank guns, autocannons and ship guns. Double-click a shell, or press **Put in
@@ -148,7 +154,8 @@ them again and press Apply.
   Anti-infantry, Anti-air).
   - **Custom values** shows the numbers of the shell you selected and lets you change them:
     penetration, muzzle velocity, mass, calibre, explosive filler and type, fuze delay, drag and range,
-    and for gun-launched missiles the motor's thrust, burn time and flight time. Only the values that
+    for gun-launched missiles the motor's thrust, burn time and flight time, and the tracer (red,
+    green or white in the size that fits the shell, or none). Only the values that
     shell really has are shown. Changed values are orange; **Stock values** puts the shell back. The
     game's own stat card keeps showing the stock numbers.
   - **Add an explosive filler and fuze** gives a shell that never had a filler one, for example a
@@ -162,6 +169,10 @@ them again and press Apply.
   has no crew for speak the language of their tech tree. If a language stays silent or British, the game
   hasn't downloaded that crew yet: set Options > Sound > Crew language to "Crew country" in the game once
   and accept the download.
+  - **Loading announcements**: the game has no "loaded" line for some kinds of shell (tandem and
+    anti-air missiles, proximity HE, some APFSDS, semi-armour-piercing, multi-purpose HEAT). Apply
+    gives those the line of their plain kind; they fly and hit as before, and their icon in the game
+    is the plain kind's. This is always on, and the page lists what it fixed on your vehicle.
 - **Shell icons**: an optional overlay that draws the shell pictures over the empty ammo boxes of the
   test drive tank, with the armour plate and blast marks the game draws behind each shell. It needs the
   tool left open and the game in fullscreen-window mode. **Place it** puts yellow boxes on screen to

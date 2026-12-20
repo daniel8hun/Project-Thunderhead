@@ -339,7 +339,11 @@ def patch_tank(wt, text, cfg, write_file, counts=(), order=()):
     mine_ = [k for k in (cfg.get("slots") or [])[:4] if known and k and k in sh]
     picks = [sh[k] for k in mine_]
     foreign = [(k, sh[k]) for k in mine_ if sh[k]["mod"] not in own]
-    tuned = []  # 15 Dec: your values for the gun's own shells
+    gv, gun_values = cfg.get("gun") or {}, __import__("gun_values")  # 19 Dec: the guns' own numbers (Weapons page)
+    tuned = gun_values.lines(stem, gv.get(stem))  # + 15 Dec: your values for the gun's own shells
+    cv = __import__("crew_voice")  # 20 Dec: shell types the crew has no "loaded" line for get one (crew_voice.FIX)
+    for name in ([""] + list(own)) if known else []:
+        tuned += cv.fix_lines(name, shell_edit.own(stem, name))
     for name, e in sorted(edits.items()):
         if known and (name == "" or name in own):
             tuned += shell_edit.override_lines(name, shell_edit.own(stem, name), e)
@@ -351,14 +355,30 @@ def patch_tank(wt, text, cfg, write_file, counts=(), order=()):
                 lines[k] = WAS + lines[k] + "\n" + "%sbullets:i = %d%s" % (m.group(1), cap, MARK)
             break
     tw = __import__("tank_weapons")
-    for num, _, gun in others:
-        belt = (cfg.get("belt") or {}).get(gun)
-        # 17 Dec (Dani: missiles / rockets on a coax or added gun): a shell from another gun (a shells.json key)
-        body = belt_text(belt) if belt in guns[gun]["own"] else block_text(sh[belt]["h"]) if belt in sh else None
-        if body:  # the gun's own stock bullets out, the picked ammo's in (with your values)
-            mine = ['"@delete-all:bullet"{}', shell_edit.text_apply(body, edits.get(edit_key(gun, belt, False)))]
-        else:
-            mine = shell_edit.override_lines("", shell_edit.own(gun, ""), edits.get(edit_key(gun, "", False)))
+    for n, s in enumerate(tw.slots(lines)[1]):
+        num, gun, mine = n + 1, s[4][:-4], []
+        if not n:
+            continue
+        if (num, gun) in [(x[0], x[2]) for x in others]:
+            belt = (cfg.get("belt") or {}).get(gun)
+            # 17 Dec (Dani: missiles / rockets on a coax or added gun): a shell from another gun (a shells.json key)
+            body = belt_text(belt) if belt in guns[gun]["own"] else block_text(sh[belt]["h"]) if belt in sh else None
+            if body:  # the gun's own stock bullets out, the picked ammo's in (with your values)
+                mine = ['"@delete-all:bullet"{}',
+                        cv.fix_text(shell_edit.text_apply(body, edits.get(edit_key(gun, belt, False))))]
+            else:
+                mine = shell_edit.override_lines("", shell_edit.own(gun, ""), edits.get(edit_key(gun, "", False)))
+        if "ndx_tankweapons" not in (tw.value(lines, s[0], s[1], "blk") or ""):  # not one of the Weapons page's copies
+            mine = mine + gun_values.lines(gun, gv.get(gun))
+            if not (mine and mine[0].startswith('"@delete-all')):
+                mine = mine + cv.fix_lines("", shell_edit.own(gun, ""))
+        rounds = (gv.get(gun) or {}).get("rounds")  # its total rounds: the weapon's own line, like the main gun's above
+        for k in range(s[0], s[1] + 1) if rounds else ():
+            m = re.match(r"(\s*)bullets:i\s*=\s*(\d+)\s*$", lines[k])  # (a line the Weapons page wrote has its mark)
+            if m:
+                if int(m.group(2)) != int(rounds):
+                    lines[k] = WAS + lines[k] + "\n" + "%sbullets:i = %d%s" % (m.group(1), int(rounds), MARK)
+                break
         if mine:
             ref = WRAP[:-8] + "w%d.blk" % num
             put_file(ref, "\r\n".join(
@@ -384,7 +404,7 @@ def patch_tank(wt, text, cfg, write_file, counts=(), order=()):
             if s["mod"] in done:
                 continue
             done.add(s["mod"])
-            body = shell_edit.text_apply(block_text(s["h"]), edits.get(k))
+            body = cv.fix_text(shell_edit.text_apply(block_text(s["h"]), edits.get(k)))
             if no_recoil:
                 body = re.sub(r"(?m)^(\s*)recoilMultiplier:r=.*$", r"\1recoilMultiplier:r=0.0", body)
                 if "recoilMultiplier" not in body:
@@ -403,13 +423,17 @@ def apply(wt, mw):
     """Your shells on Ask3lad's tank file + his missions (none: both go back to his). Returns True if changed."""
     v, cfg = cfg_for(wt, mw)
     cfg = cfg or {}
+    gv = mw.load_app_settings().get("tank_guns", {}).get(v) if v != GROUND else None
+    if gv:
+        cfg = dict(cfg, gun=gv)
     r = False
     p = os.path.join(wt, TANK)
     if os.path.isfile(p):
         raw, text = read(p)
         cfg = without_gone(wt, cfg, text.split("\n"))
+        # 20 Dec: with nothing of yours set, the tank still goes through - for the crew's "loaded" lines alone
         r = write(mw, p, raw, patch_tank(wt, text, cfg, mw.write_atomic, loaded(wt, cfg), slot_mods(wt, cfg))
-                  if cfg else text)
+                  if cfg else patch_tank(wt, text, {}, mw.write_atomic))
     for m in mission_files(wt):
         raw, text = read(m, vehicle(wt))
         r = write(mw, m, raw, set_slots(text, cfg, veh=vehicle(wt)) if cfg else text) or r
@@ -669,7 +693,8 @@ def build_section(parent, wt, mw):
             ttk.Label(edit_box, text=label).grid(row=r, column=c * 2, sticky="w", padx=(0 if c == 0 else 18, 4), pady=1)
             cur = custom(key).get(fid, v0)
             var = tk.StringVar(value=cur if text else shown(cur))
-            w = ttk.Combobox(edit_box, textvariable=var, width=11, values=shell_edit.pack().get("_types", [])) if text \
+            w = ttk.Combobox(edit_box, textvariable=var, width=11, values=shell_edit.tracers(bl) if fid == "tracer" else
+                             shell_edit.pack().get("_types", [])) if text \
                 else ttk.Entry(edit_box, textvariable=var, width=8)
             w.grid(row=r, column=c * 2 + 1, sticky="w", pady=1)
             w.configure(foreground=ORANGE if fid in custom(key) else "")
@@ -891,7 +916,13 @@ def build_section(parent, wt, mw):
         gun_cb.configure(state="readonly"); belt_cb.configure(state="readonly")
         g = data()["guns"][gun]
         now = ((st["cfg"] or {}).get("belt") or {}).get(gun, "")
-        names = [""] + list(g["own"]) + ([now] if now in data()["shells"] and now not in g["own"] else [])
+        # 19 Dec (Dani: "2 of the same ammo, but one saying stock"): the gun's own ammo that IS its stock ammo (same
+        # name and same numbers) is listed once, as stock
+        same = [k for k, x in g["own"].items() if g.get("def") and list(x[:2]) == list(g["def"][:2])
+                and shell_edit.own(gun, k) == shell_edit.own(gun, "")]
+        now = "" if now in same else now
+        names = [""] + [k for k in g["own"] if k not in same] + (
+            [now] if now in data()["shells"] and now not in g["own"] else [])
         belt_cb.names = names
         belt_cb.configure(values=["%s  %s%s" % (tuple(belt_info(gun, m)[:2]) + ("  (stock)" if m == "" and g.get("def") else "",)) for m in names])
         belt_cb.current(names.index(now) if now in names else 0)

@@ -9,7 +9,7 @@ VERSION is the program's version: raise it with every release (and the release's
 """
 import json, re, sys, threading
 
-VERSION = "0.2.4"
+VERSION = "0.2.5"
 REPO = "daniel8hun/Project-Thunderhead"
 API = "https://api.github.com/repos/%s/releases/latest" % REPO
 PAGE = "https://github.com/%s/releases/latest" % REPO

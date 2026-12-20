@@ -148,6 +148,9 @@ def weapon_ref(wt, fn, e, write, tune=None):
     """The weapon file a slot points at: the game's, or our copy that loads one at a time (or an aircraft weapon's
     ground version); tune: your Weapon Tuning of it (8 Dec), as overrides at the end of our copy."""
     extra = tune_text(fn, e, tune)
+    # 20 Dec: in our copies of a launcher, a missile type the crew has no "loaded" line for gets one (crew_voice.FIX)
+    said = "".join(x + "\n" for x in __import__("crew_voice").fix_lines(
+        "", __import__("shell_edit").own(fn[:-4].lower(), ""))) if e.get("src") != "air" else ""
     if e.get("src") == "air":
         text = air_wrapper(fn, e)
         text = text + extra if text and extra else text
@@ -159,13 +162,13 @@ def weapon_ref(wt, fn, e, write, tune=None):
         dst = os.path.join(wt, "content", "pkg_local", *(WRAP_DIR + fn).split("/"))
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         write(dst, "// NDX Map Writer: the game's %s, loading one at a time (it fires from one point)\n"
-                   'include "#/develop/gameBase/%s%s"\n"@override:bulletsCartridge":i = 1\n' % (fn, GAME_DIR, fn) + extra)
+                   'include "#/develop/gameBase/%s%s"\n"@override:bulletsCartridge":i = 1\n' % (fn, GAME_DIR, fn) + extra + said)
         return WRAP_DIR + fn
     if extra:
         dst = os.path.join(wt, "content", "pkg_local", *(WRAP_DIR + "ndx_tuned_" + fn).split("/"))
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         write(dst, "// NDX Map Writer: the game's %s with your Weapon Tuning\n"
-                   'include "#/develop/gameBase/%s%s"\n' % (fn, GAME_DIR, fn) + extra)
+                   'include "#/develop/gameBase/%s%s"\n' % (fn, GAME_DIR, fn) + extra + said)
         return WRAP_DIR + "ndx_tuned_" + fn
     return GAME_DIR + fn
 
@@ -457,7 +460,7 @@ def build_section(parent, wt, mw):
     # ---- left: your tank
     left = ttk.LabelFrame(cols, text="Your tank", padding=8); left.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
     # a tree: weapons added on the main gun hang under it (Dani, 24 Nov); the slot name is the tree column
-    mine = ttk.Treeview(left, columns=("weapon", "key", "ammo"), show="tree headings", height=12, selectmode="browse")
+    mine = ttk.Treeview(left, columns=("weapon", "key", "ammo"), show="tree headings", height=6, selectmode="browse")
     mine.heading("#0", text="Slot", anchor="w"); mine.column("#0", width=170, anchor="w", stretch=False)
     for c, w, txt in (("weapon", 205, "Weapon"), ("key", 72, "Key"), ("ammo", 50, "Ammo")):
         mine.heading(c, text=txt, anchor="w"); mine.column(c, width=w, anchor="w", stretch=c == "weapon")
@@ -505,6 +508,24 @@ def build_section(parent, wt, mw):
     tnote = tk.StringVar()
     ttk.Label(tf, textvariable=tnote, foreground=DIM, wraplength=440, justify="left").pack(anchor="w")
     tst = dict(c=None, shown={}, busy=False, donors={})
+
+    # ---- Gun values of the selected weapon (19 Dec, Dani): fire rate, magazine, spread - see gun_values.py
+    import gun_values
+    gf, g_load, g_flush = gun_values.box(left, wrap=660)
+    gf.pack(anchor="w", fill="x", pady=(6, 0), before=tf)  # above Weapon Tuning: it is for every row
+    gst = {"v": {}}
+
+    def gun_load():
+        g_flush()  # what was being typed for the weapon selected before
+        iid, c = row_change()
+        s = next((x for x in st["slots"] if x[2] == iid), None)
+        fn = c["w"] if c else s[4] if s else ""
+        e = weapons().get(fn, {}) if c else {}
+        ok = bool(fn) and e.get("src") != "air" and e.get("k") not in ("missile", "rocket")
+        n = st["ammo"].get(iid, "") if s and not c and s is not st["slots"][0] else ""
+        g_load(fn[:-4].lower() if ok else None, nice(fn) if fn else "", gst["v"],
+               "" if not fn else "An added launcher or aircraft weapon is set in Weapon Tuning above." if not ok
+               else "No values we can change on this one.", int(n) if n.isdigit() and int(n) > 0 else None)
 
     # ---- right: the weapon finder
     right = ttk.LabelFrame(cols, text="Weapon finder", padding=8); right.grid(row=0, column=1, sticky="nsew")
@@ -707,6 +728,7 @@ def build_section(parent, wt, mw):
     def on_mine(*_):
         iid, c = row_change()
         tune_load()
+        gun_load()
         n_box.state(["!disabled"] if c else ["disabled"])
         if c:
             e = weapons().get(c["w"], {"k": "cannon"})
@@ -765,7 +787,8 @@ def build_section(parent, wt, mw):
         st["slots"], st["ammo"] = [], {}
         if found:
             with open(p, encoding="utf-8", errors="replace") as fh:
-                lines = strip(fh.read()).split("\n")
+                # the Ammo step's lines out as well: its changed "bullets" lines must not show as the stock numbers
+                lines = __import__("ammo_swap").strip(strip(fh.read())).split("\n")
             st["slots"] = slots(lines)[1]
             st["ammo"] = {s[2]: value(lines, s[0], s[1], "bullets") or "" for s in st["slots"]}
         try:
@@ -778,6 +801,8 @@ def build_section(parent, wt, mw):
         if not weapons():
             st["note"] = "ground_weapons.json is missing from the data folder."
         st["changes"] = [dict(c) for c in mw.load_app_settings().get("tank_weapons", {}).get(v, [])] if found else []
+        g_load(None)  # nothing typed for the vehicle before may land on this one
+        gst["v"] = {k: dict(x) for k, x in mw.load_app_settings().get("tank_guns", {}).get(v, {}).items()} if found else {}
         names = {s[2]: s for s in st["slots"]}  # drop what can't work any more (e.g. a missile in a gun slot)
         st["changes"] = [c for c in st["changes"] if c.get("w") in weapons() and (
             c["slot"] == "add" or (c["slot"] in names and swappable(names[c["slot"]], weapons()[c["w"]])))]
@@ -792,6 +817,14 @@ def build_section(parent, wt, mw):
             tw[st["vehicle"]] = st["changes"]
         else:
             tw.pop(st["vehicle"], None)
-        mw.save_app_settings(tank_weapons=tw)
+        g_flush()
+        on = {x[4][:-4] for x in st["slots"]} | {c["w"][:-4].lower() for c in st["changes"]}
+        gst["v"] = {k: x for k, x in gst["v"].items() if k in on}  # a weapon no longer on the tank: its values go
+        tg = mw.load_app_settings().get("tank_guns", {})
+        if gst["v"]:
+            tg[st["vehicle"]] = gst["v"]
+        else:
+            tg.pop(st["vehicle"], None)
+        mw.save_app_settings(tank_weapons=tw, tank_guns=tg)
 
     return refresh, save

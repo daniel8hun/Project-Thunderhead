@@ -1,5 +1,36 @@
 # Changelog
 
+## v0.2.5-alpha
+
+Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as
+before: get the files, then run `Build EXE.bat`.
+
+**New**
+
+- **Gun values.** A new box on Customization > Weapons. Select any weapon of your ground vehicle (main gun,
+  coax, roof gun, a gun you swapped in) and change its shots per minute, magazine reload, rounds per magazine,
+  spread and how often a tracer round comes. Your tank's own coax and roof guns also get **Total rounds**.
+  Only the values that gun really has are shown; changed values are orange, **Stock values** puts them back.
+- **Tracer.** Custom values on the Ammo page has a **Tracer** pick: red, green or white in the size that fits
+  the shell, or none. Useful for shells you can't see in flight.
+- **The crew announces more shells.** The game has no "loaded" line for some kinds of shell, so the crew said
+  nothing after loading a tandem or anti-air missile, a proximity HE shell, some APFSDS, semi-armour-piercing
+  shells and multi-purpose HEAT. Apply now gives those the line of their plain kind (missile, high explosive,
+  sabot, AP, HEAT). This is always on; the Crew voice page lists what it fixed on your vehicle.
+
+**Fixed**
+
+- The ammo list of Other weapons showed a gun's stock ammo twice, once marked "(stock)". It is listed once.
+
+**Good to know**
+
+- A cannon that loads one shell at a time has no magazine: its shots per minute is its reload (12 = 5 s).
+- A fire rate set in Gun values wins over Ask3lad's Quick Reload for that gun.
+- Gun values are cleared by an Apply in Ask3lad's app and by Reset to stock, like the other picks.
+- Added launchers and aircraft weapons keep Weapon Tuning; Gun values is for guns.
+- A shell that got its "loaded" line flies and hits as before. In the game its icon is the plain kind's.
+- Machine guns and autocannons announce nothing in the game; that stays.
+
 ## v0.2.4-alpha
 
 Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as

@@ -280,8 +280,8 @@ def apply_all(wt, mw, drop=()):
 
 REFRESH = []  # the pages to reload when check_reset forgets picks
 PICK_NAMES = {"radars": "radar", "radar_tune": "radar options and extra sensors", "tank_weapons": "weapons",
-              "tank_ammo": "ammo", "skins": "camo", "crew_voice": "crew voice"}
-TANK_KEYS = ("radars", "radar_tune", "tank_weapons", "tank_ammo", "skins", "crew_voice")  # the picks kept per ground vehicle
+              "tank_ammo": "ammo", "skins": "camo", "crew_voice": "crew voice", "tank_guns": "gun values"}
+TANK_KEYS = ("radars", "radar_tune", "tank_weapons", "tank_ammo", "skins", "crew_voice", "tank_guns")  # the picks kept per ground vehicle
 SUPPORT_KEYS = ("support_loadout", "support_tuning", "support_camo")  # ... and per support aircraft
 RESET = {"tank": ("units", "tankModels", GROUND + ".blk"), "support": ("flightModels", "ask3lad_ground_support.blk")}
 
@@ -368,7 +368,12 @@ def reset_vehicle(wt, mw):
             if isinstance(s.get(k), dict):
                 s[k].pop(name, None)
     mw.save_app_settings(**s)
-    apply_all(wt, mw, drop)
+    cv = __import__("crew_voice")
+    cv.fix_on[0] = False  # 20 Dec: stock means stock - the crew's "loaded" fix comes back with your next Apply
+    try:
+        apply_all(wt, mw, drop)
+    finally:
+        cv.fix_on[0] = True
     left = []
     for label, rel in (("tank", RESET["tank"]), ("support aircraft", RESET["support"])):
         try:
@@ -439,6 +444,8 @@ def apply_report(wt, mw, n, r):
     am = s.get("tank_ammo", {}).get(v)
     if am and (any(x is not None for x in (am.get("slots") or []) + (am.get("n") or [])) or am.get("cap")):
         check("Ammo", "// NDX-ammo" in text, "your shells in", "NOT in the tank file")
+    if s.get("tank_guns", {}).get(v):  # 19 Dec: the guns' own numbers (Weapons page), written by the Ammo step
+        check("Gun values", "// NDX-ammo" in text, "yours in", "NOT in the tank file")
     cv = __import__("crew_voice")  # 19 Dec: the crew's language
     lang = cv.language(mw, v)
     if lang and "Crew voice" not in failed:
@@ -642,7 +649,7 @@ def build_tab(parent, wt, mw):
     def reset():  # 10 Dec: everything of ours off the ground vehicle and its support aircraft
         from tkinter import messagebox
         if not messagebox.askyesno("Reset to stock", "Take every Customization change off your ground vehicle and its support "
-                                   "aircraft?\n\nCamo, radar and radar tuning, weapons, ammo, crew voice, support loadout, support tuning "
+                                   "aircraft?\n\nCamo, radar and radar tuning, weapons, gun values, ammo, crew voice, support loadout, support tuning "
                                    "and support camo are removed and their picks cleared. Air and naval camos stay."):
             return
         try:

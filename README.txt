@@ -237,6 +237,15 @@ country that operates the vehicle (an Israeli tank speaks Hebrew, a Hungarian Le
 the game's 30 crew languages to pick by hand. Vehicles of a country the game has no crew for speak the language
 of their tech tree. If a language stays silent or British, the game hasn't downloaded that crew yet: set
 Options > Sound > Crew language to "Crew country" in the game once and accept the download.
+The same page lists the "Loading announcements" fix: the game has no "loaded" line for some kinds of shell
+(tandem and anti-air missiles, proximity HE, some APFSDS, semi-armour-piercing, multi-purpose HEAT). Apply gives
+those the line of their plain kind; they fly and hit as before. Always on.
+
+Gun values (ground): on the Weapons page, select a weapon and change its shots per minute, magazine reload,
+rounds per magazine, spread and how often a tracer round comes; your tank's own coax and roof guns also get
+"Total rounds". A cannon that loads one shell at a time has no magazine: its shots per minute is its reload
+(12 = 5 s). A fire rate set here wins over Ask3lad's Quick Reload. Custom values on the Ammo page also has a
+"Tracer" pick (red, green, white or none).
 
 Support aircraft camo: the "Support aircraft" row puts any of the game's camos on the aircraft you call in
 from your tank - also the downloadable ones. Apply adds one hidden, never-spawned

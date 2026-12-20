@@ -43,7 +43,8 @@ FIELDS = [("pen", "Penetration (mm)", (), 1, False),
           ("burn", "Burn time (s)", ("timeFire",), 1, False),
           ("life", "Flight time (s)", ("timeLife",), 1, False),
           ("smoke_r", "Smoke radius (m)", ("smokeShellRad",), 1, False),
-          ("smoke_t", "Smoke time (s)", ("smokeTime",), 1, False)]
+          ("smoke_t", "Smoke time (s)", ("smokeTime",), 1, False),
+          ("tracer", "Tracer", ("visual/tracer",), 1, True)]
 ROCKET_ONLY, SHELL_ONLY = ("thrust", "burn", "life"), ("speed", "mass", "core", "drag", "smoke_r", "smoke_t")
 KEEP = {p for f in FIELDS for p in f[2]} | {"bulletType", "cumulativeDamage/armorPower", "damage/kinetic/demarrePenetrationK",
                                             "damage/kinetic/demarreSpeedPow", "damage/kinetic/demarreMassPow",
@@ -55,6 +56,9 @@ ADD_FILLER = [("explosiveType", "t", '"a_ix_2"'), ("explosiveMass", "r", "0.1"),
               ("explodeTreshold", "r", "14.0")]  # the M61 APHE's set; 100 g of A-IX-2
 SOFT = ("he_", "frag", "smoke", "sam", "aam", "rocket", "atgm", "heat", "hesh", "shrapnel", "practice")
 ROUGH = ("apcr", "apds")  # de Marre kinds our estimate is wrong for
+# 19 Dec (Dani: "a toggle to make an ammo have tracers so you can see wtf you're shooting at"): the game's tracer
+# names are "<size>mm<Colour>"; these sizes have Red and White, all but 37 also Green. "noColor" = none.
+TRACER_SIZES = (7, 12, 20, 30, 37, 50, 76, 100, 152)
 
 
 def parse(text):
@@ -189,8 +193,9 @@ def stock(bullets, fid, hint=None):
         ps = paths(b, fid)
         if not ps:
             continue
-        if text:
-            return b[ps[0]][-1].strip('"')
+        if text:  # a belt whose bullets differ shows "mixed" - any pick then goes to all of them
+            seen = {x[p][-1].strip('"') for x in bullets for p in paths(x, fid)}
+            return b[ps[0]][-1].strip('"') if len(seen) == 1 else "mixed"
         if fid == "pen" and pen_paths(b)[0] in ("rod", "demarre"):
             e = hint or (estimate(b) if pen_paths(b)[0] == "demarre" else None)
             return round(e) if e else 1.0
@@ -198,6 +203,13 @@ def stock(bullets, fid, hint=None):
         if v is not None:
             return round(v * scale, 4)
     return None
+
+
+def tracers(bullets):
+    """The tracer names offered for a shell: the size that fits its calibre in red, green and white, and none."""
+    mm = max([num(b, pre(b) + "caliber") or 0 for b in bullets] or [0]) * 1000
+    size = max([x for x in TRACER_SIZES if x <= mm + 0.5] or [TRACER_SIZES[0]])
+    return ["%dmm%s" % (size, c) for c in ("Red", "Green", "White") if (size, c) != (37, "Green")] + ["noColor"]
 
 
 def can_add(bullets):
@@ -290,8 +302,13 @@ def text_apply(text, edits):
 
 def override_lines(name, bullets, edits):
     """Your values for one of the gun's own shells, as lines for the gun wrapper."""
+    return change_lines(name, bullets, changes(bullets, edits))
+
+
+def change_lines(name, bullets, per):
+    """per: for each bullet its [(path, type, new value, a new line?)] -> lines for the gun wrapper."""
     out = []
-    for n, cs in enumerate(changes(bullets, edits)):
+    for n, cs in enumerate(per):
         blocks = ([name] if name else []) + ["bullet[%d]" % (n + 1) if len(bullets) > 1 else "bullet"]
         for p, typ, new, fresh in cs:
             way = blocks + p.split("/")[:-1]
