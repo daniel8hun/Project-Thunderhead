@@ -254,16 +254,37 @@ def picture(im):
     return tk.PhotoImage(data=base64.b64encode(buf.getvalue()))
 
 
+def is_game(exe, cls, title):
+    """The active window's program file, window class and title: is it the game? 26 Dec (Dani: the icons lay over
+    a chat about War Thunder): the title alone also fits a browser tab, a chat or a folder named after the game, so
+    the program decides when it can be read (the game is aces.exe); the title only when nothing else is known."""
+    exe = re.split(r"[\\/]", exe or "")[-1].lower()
+    if exe:
+        return exe.startswith("aces")
+    return cls == "DagorWClass" or (not cls and (title or "").lower().startswith("war thunder"))
+
+
 def game_in_front():
     """Is War Thunder the active window? (True when that can't be told.)"""
     try:
         import ctypes
-        u = ctypes.windll.user32
-        u.GetForegroundWindow.restype = ctypes.c_void_p
-        u.GetWindowTextW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
-        buf = ctypes.create_unicode_buffer(200)
-        u.GetWindowTextW(u.GetForegroundWindow(), buf, 200)
-        return "war thunder" in buf.value.lower()
+        u, k = ctypes.windll.user32, ctypes.windll.kernel32
+        u.GetForegroundWindow.restype = k.OpenProcess.restype = ctypes.c_void_p
+        u.GetWindowTextW.argtypes = u.GetClassNameW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+        u.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+        k.QueryFullProcessImageNameW.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_wchar_p, ctypes.c_void_p]
+        k.CloseHandle.argtypes = [ctypes.c_void_p]
+        h = u.GetForegroundWindow()
+        title, cls, exe = (ctypes.create_unicode_buffer(600) for _ in range(3))
+        u.GetWindowTextW(h, title, 600)
+        u.GetClassNameW(h, cls, 600)
+        pid, n = ctypes.c_ulong(0), ctypes.c_ulong(600)
+        u.GetWindowThreadProcessId(h, ctypes.byref(pid))
+        hp = k.OpenProcess(0x1000, False, pid.value)  # 0x1000: may only ask what program it is
+        if hp:
+            k.QueryFullProcessImageNameW(hp, 0, exe, ctypes.byref(n))
+            k.CloseHandle(hp)
+        return is_game(exe.value, cls.value, title.value)
     except Exception:
         return True
 
@@ -503,7 +524,15 @@ class Overlay:
 
     def tick(self):
         try:
-            show = self.cfg["on"] and (self.placing or (self.in_tank and game_in_front()))
+            self.n = getattr(self, "n", 0) + 1
+            if self.n % 20 == 1:  # 28 Dec: with Customization > Modules on the game draws its own icons
+                self.native = __import__("real_modules").active(self.wt.get())
+            show = self.cfg["on"] and not self.native and (self.placing or (self.in_tank and game_in_front()))
+            off = "Off: the game draws its own ammo icons while Customization > Modules is on."
+            if self.cfg["on"] and self.native:
+                self.status = off
+            elif self.status == off:
+                self.status = ""
             auto = show and self.cfg["auto"] and not self.placing
             self.seeking = bool(auto)
             if auto:

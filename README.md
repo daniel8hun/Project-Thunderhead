@@ -23,7 +23,7 @@ It is for solo, offline play only and has no online functionality.
 | **Map Writer** | Your Ground, Air or Naval test drive on any of 168 maps. Click the minimap to place your spawn, drag any unit, pick time of day, weather and respawns. |
 | **Ground Battle** | You and AI tanks against an AI team: team deathmatch or point capture, AI lineups with respawns, close air support, SPAA, fair matchmaking by role and battle rating. The AI drives on roads, takes cover, falls back and pushes. |
 | **Air Battle** | You and AI allies against an AI air force, 1 to 32 aircraft per side, matched to your aircraft's era, with optional bombers, attackers and ground targets. |
-| **Customization** | For the vehicle you drive in these missions: a camo (including other tanks' patterns), any ground radar with tuning and extra sensors, other weapons, and any shell of any gun in your main gun, with a hover card showing each shell's stats and the game's penetration clip. Each gun's fire rate, magazine, spread and tracers can be changed too. Also the language its crew speaks (Hebrew in an Israeli tank, Russian in a Russian one), and the crew announces shells the game leaves silent. One button puts everything back to stock. |
+| **Customization** | For the vehicle you drive in these missions: a camo (including other tanks' patterns), any ground radar with tuning and extra sensors, other weapons, and any shell of any gun in your main gun, with a hover card showing each shell's stats and the game's penetration clip. Each gun's fire rate, magazine, spread and tracers can be changed too. Also the language its crew speaks (Hebrew in an Israeli tank, Russian in a Russian one), and the crew announces shells the game leaves silent. One button puts everything back to stock. With **Real modules** it also has the real vehicle's modules: laser rangefinder and fire control, smoke, artillery, drone, add-on armour, each one switchable. |
 | **Support Aircraft** | The aircraft you call in from your tank: a station-by-station loadout editor with any weapon of any aircraft, searchable and filterable by type, nation, guidance, features, mass and range. Its own camo too. |
 | **Support Tuning** | Flight and equipment options for that aircraft: thrust, launch speed, radar, warning receivers, extra sensors, helmet sight, gun ammunition, countermeasures. |
 | **Shell icon overlay** | Optional: draws the right shell pictures, with the game's armour and blast marks, over the empty ammo boxes of the test drive tank. Freely placeable. |
@@ -70,14 +70,17 @@ Full steps are in [docs/INSTALL.md](docs/INSTALL.md); every page is explained in
 
 ## Is this safe to use?
 
-The tool only writes files into two places War Thunder provides for player-made content: the
-`UserMissions` folder and the `content\pkg_local` folder. It does not touch the game's own files, does
-not read or change the game's memory, does not send key presses or clicks to the game, and does nothing
-in online battles.
+The tool writes files into two places War Thunder provides for player-made content, the
+`UserMissions` folder and the `content\pkg_local` folder, and, for the Real modules option, one small
+file of its own into the game's `config` folder. It does not touch the game's own files, does
+not read or change the game's memory and does not send key presses or clicks to the game. Everything
+it makes is for single-player user missions.
 
 Missions made with it have been played with the anti-cheat switched on without any problem. If you want
 to be extra careful, you can still switch the anti-cheat off in the War Thunder launcher while you play
-these missions, and back on before you play online. The details, including exactly which files are
+these missions, and back on before you play online. The Real modules file is read by the game at every
+start and has not been tested in online battles; switch the option off and press Apply before you play
+online if you want to be careful. The details, including exactly which files are
 written and what we do not know, are in [docs/SAFETY.md](docs/SAFETY.md).
 
 ## Documentation

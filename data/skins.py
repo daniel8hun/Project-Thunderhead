@@ -263,6 +263,8 @@ def apply_all(wt, mw, drop=()):
              ("Ammo", lambda: __import__("ammo_swap").apply(wt, mw)),
              # 19 Dec: the crew's language - one line of its own
              ("Crew voice", lambda: __import__("crew_voice").apply(wt, mw)),
+             # 28 Dec: the vehicle's real modules (laser rangefinder...) - after the weapons, it compares their lists
+             ("Modules", lambda: __import__("real_modules").apply(wt, mw)),
              # takes the old Tuning page's lines off (the page itself is gone, Ask3lad's app does it)
              ("Tank tuning", lambda: __import__("tank_tuning").apply(wt, mw)),
              ("Support Aircraft", lambda: __import__("support_loadout").apply(wt, mw)),
@@ -280,8 +282,9 @@ def apply_all(wt, mw, drop=()):
 
 REFRESH = []  # the pages to reload when check_reset forgets picks
 PICK_NAMES = {"radars": "radar", "radar_tune": "radar options and extra sensors", "tank_weapons": "weapons",
-              "tank_ammo": "ammo", "skins": "camo", "crew_voice": "crew voice", "tank_guns": "gun values"}
-TANK_KEYS = ("radars", "radar_tune", "tank_weapons", "tank_ammo", "skins", "crew_voice", "tank_guns")  # the picks kept per ground vehicle
+              "tank_ammo": "ammo", "skins": "camo", "crew_voice": "crew voice", "tank_guns": "gun values",
+              "modules_off": "modules taken off"}
+TANK_KEYS = ("radars", "radar_tune", "tank_weapons", "tank_ammo", "skins", "crew_voice", "tank_guns", "modules_off")  # the picks kept per ground vehicle
 SUPPORT_KEYS = ("support_loadout", "support_tuning", "support_camo")  # ... and per support aircraft
 RESET = {"tank": ("units", "tankModels", GROUND + ".blk"), "support": ("flightModels", "ask3lad_ground_support.blk")}
 
@@ -315,6 +318,7 @@ def check_reset(wt, mw):
                 s.get(x, {}).pop(v, None)
         try:  # 17 Dec: his missions' ammo slots are his again (the originals we kept are the old vehicle's)
             __import__("ammo_swap").his_apply(wt, mw)
+            __import__("real_modules").his_apply(wt, mw)  # 28 Dec: and what he made of applyAllMods
         except Exception:
             pass
     if "support" in hit:
@@ -340,6 +344,14 @@ def check_reset(wt, mw):
         return ""
     s["ours"] = ours
     mw.save_app_settings(**s)
+    if "tank" in hit:
+        # 28 Dec (Dani: after his Apply a battle built before had the old vehicle's shell and module list -
+        # "Cannot find modification block", empty ammo): what is left of our settings goes on right away, as if
+        # Apply had been pressed - the Map Writer's battles get his loadout and his modules switch again
+        try:
+            apply_all(wt, mw)
+        except Exception:
+            pass
     if not gone:
         return ""
     for f in REFRESH:
@@ -370,10 +382,12 @@ def reset_vehicle(wt, mw):
     mw.save_app_settings(**s)
     cv = __import__("crew_voice")
     cv.fix_on[0] = False  # 20 Dec: stock means stock - the crew's "loaded" fix comes back with your next Apply
+    rm = __import__("real_modules")
+    rm.stock[0] = True  # 28 Dec: and the modules' own weapon lists (the name file is not the vehicle's: it stays)
     try:
         apply_all(wt, mw, drop)
     finally:
-        cv.fix_on[0] = True
+        cv.fix_on[0], rm.stock[0] = True, False
     left = []
     for label, rel in (("tank", RESET["tank"]), ("support aircraft", RESET["support"])):
         try:
@@ -451,6 +465,15 @@ def apply_report(wt, mw, n, r):
     if lang and "Crew voice" not in failed:
         there = 'specialSpeechLanguage:t = "%s"%s' % (lang, cv.MARK) in text
         (ok if there else bad).append("Crew voice: %s" % (cv.NAME[lang] if there else "NOT in the tank file"))
+    rm = __import__("real_modules")  # 28 Dec: the vehicle's real modules
+    if "Modules" not in failed:
+        if rm.on(mw) != rm.active(wt):
+            bad.append("Modules: the game's name file is NOT as set")
+        elif rm.restart[0]:
+            bad.append("Modules switched %s - restart War Thunder once for it to count" % ("on" if rm.on(mw) else "off"))
+        elif rm.on(mw):
+            n_off = len(rm.in_file(wt)) - len(rm.kept(wt, mw, v) or rm.in_file(wt))
+            ok.append("Modules: on" + (", %d taken off" % n_off if n_off else ""))
     try:  # 10 Dec: the support aircraft's camo, checked in its own file
         sc = __import__("support_camo").state(wt, mw)
         if sc and "Support camo" not in failed:
@@ -486,6 +509,12 @@ def dress(wt, text, mw):
         text = ammo_swap.dress(wt, text, mw)
     except Exception:
         pass
+    try:  # 28 Dec: only the modules you left ticked (Modules page)
+        new = __import__("real_modules").dress(wt, text, mw)
+        if new.count("{") == new.count("}"):
+            text = new
+    except Exception:
+        pass
     try:  # the hidden aircraft that carries the support aircraft's camo (10 Dec)
         import support_camo
         new = support_camo.dress(text, *support_camo.pick(wt, mw))
@@ -505,7 +534,7 @@ def build_tab(parent, wt, mw):
             "mission use them. Note: an Apply in Ask3lad's app wipes these changes - your vehicle goes back to stock and its picks here are cleared.").pack(anchor="w", padx=12, pady=(0, 6))
     bar = ui.bottom_bar(outer)
     left, _ = ui.body(outer)
-    pages = ui.steps(left, ["Camo", "Radar", "Weapons", "Ammo", "Crew voice", "Shell icons"], numbered=False)
+    pages = ui.steps(left, ["Camo", "Radar", "Weapons", "Ammo", "Crew voice", "Modules", "Shell icons"], numbered=False)
     info = tk.StringVar()
 
     p = pages["Camo"]
@@ -570,6 +599,12 @@ def build_tab(parent, wt, mw):
         vsec = crew_voice.build_section(pages["Crew voice"], wt, mw)
     except Exception as e:
         ttk.Label(pages["Crew voice"], text="Crew voice page couldn't start: %s" % e, foreground="#ff6b6b").pack(anchor="w", padx=12)
+    msec = None
+    try:  # Modules: the vehicle's real modules (real_modules.py, 28 Dec)
+        import real_modules
+        msec = real_modules.build_section(pages["Modules"], wt, mw)
+    except Exception as e:
+        ttk.Label(pages["Modules"], text="Modules page couldn't start: %s" % e, foreground="#ff6b6b").pack(anchor="w", padx=12)
 
     def refresh():
         s = mw.load_app_settings()
@@ -608,6 +643,8 @@ def build_tab(parent, wt, mw):
             asec[0]()
         if vsec:
             vsec[0]()
+        if msec:
+            msec[0]()
 
     def apply():
         s = mw.load_app_settings()
@@ -633,6 +670,8 @@ def build_tab(parent, wt, mw):
             asec[1]()
         if vsec:
             vsec[1]()
+        if msec:
+            msec[1]()
         try:
             n, r = apply_all(wt.get(), mw, before - set(picks.values()))
             text, level = apply_report(wt.get(), mw, n, r)
@@ -642,6 +681,8 @@ def build_tab(parent, wt, mw):
         info_lbl.configure(foreground={"ok": "#5fd38d", "warn": "#f0a030", "error": "#ff6b6b"}[level])
         if asec:  # 15 Dec (Dani): the Ammo page's weapon list follows a weapon change without "Reload vehicles"
             asec[0]()
+        if msec:
+            msec[0]()
 
     ttk.Button(bar, text="Apply", command=apply).pack(side="left", anchor="n")
     ttk.Button(bar, text="Reload vehicles", command=refresh).pack(side="left", padx=6, anchor="n")

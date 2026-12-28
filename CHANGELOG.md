@@ -1,5 +1,58 @@
 # Changelog
 
+## v0.3.0-alpha
+
+Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as
+before: get the files, then run `Build EXE.bat`.
+
+**New**
+
+- **Customization > Modules: your ground vehicle gets its real modules.** Until now the test drive tank had
+  nothing a vehicle only gets from a module. With **Real modules** on (the default) it has them, as far as
+  the real vehicle does: laser rangefinder and fire control (the gun lays itself on the measured range),
+  smoke launchers, artillery, fire extinguisher, scout drone, laser warning, active protection, and repairs
+  like in the game. The game also draws its own ammo icons with their stat cards, so the Shell icon overlay
+  switches itself off while this is on. "Research modules" in Ask3lad's app now really decides between the
+  fully upgraded and the stock vehicle.
+  - Press **Apply**, then **restart War Thunder once**. After that it just works; a restart is only needed
+    again when you switch Real modules off or on.
+  - Your camo, radar, weapon, ammo and crew voice picks keep working with it.
+- **Module picker.** The Modules page lists your vehicle's modules the way the game's Modifications window
+  does: four tiers, three columns (Mobility, Protection, Firepower), with the game's pictures. Click a
+  module to take it off, click again to put it back, then Apply. Off means the stock part: no laser
+  rangefinder, the slower stock turret drive, no add-on armour, and so on.
+
+**Fixed**
+
+- Ammo page: on a belt-fed gun (most anti-air vehicles) the rounds you set per slot are belts, but the gun
+  was only made to hold that many rounds, so you got one belt. It now holds the belts you asked for, on
+  both barrels of a twin gun.
+- A battle made earlier could keep the shells of the vehicle you drove before: "Cannot find modification
+  block" and an empty main gun. Apply now takes your current loadout from Ask3lad's app first. And when
+  the tool sees an Apply in Ask3lad's app, it brings its battles in line by itself.
+- The Shell icon overlay only shows while War Thunder is the window in front. It used to stay on top of
+  other programs.
+- Ammo page: a slot that holds another weapon's ammo (a missile launcher's, for example) no longer takes a
+  shell, which left that weapon empty. A line says why; press **Empty slot** first if you mean it.
+
+**Good to know**
+
+- **A new file in the game folder.** For Real modules the tool writes a small file,
+  `War Thunder\config\unittags_ext.blk`, with one entry: the name of Ask3lad's copy of your vehicle. The
+  game reads it at every start. None of the game's own files is changed, and switching Real modules off
+  and pressing Apply takes the entry out again. We have only used it in single-player user missions.
+  **It has not been tested in online battles.** If you want to be careful, switch Real modules off and
+  press Apply before you play online. More in [docs/SAFETY.md](docs/SAFETY.md).
+- The game's ammo icons are read once per game session. If you change your vehicle or its shells while the
+  game is running, the shells themselves are right, but an icon can show the old shell or stay empty until
+  you restart the game.
+- Smoke launchers stay when their module is unticked: Ask3lad's app builds them into the vehicle.
+- After an Apply in Ask3lad's app, the Map Writer has to be open (or opened once) before you play, so it
+  can put the module list back in order.
+- A shell from another gun, carried by a belt-fed main gun, shows its internal name on the game's card and
+  counts as a belt there. It fires normally.
+- The support aircraft is not covered: the game gives it no modules in these missions.
+
 ## v0.2.7-alpha
 
 Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as

@@ -333,9 +333,22 @@ def patch_tank(wt, text, cfg, write_file, counts=(), order=()):
     others, tail = other_guns(lines), []
 
     def put_file(ref, text):  # 15 Dec: the folder may not be there yet ("No such file or directory ... .tmp")
+        # 28 Dec (Dani: the game still drew the KF41's belt on the M1A2 until it was restarted): the game's
+        # interface keeps a weapon file it has read, by its path, for as long as the vehicle's NAME stays the
+        # same - and Ask3lad's copy always has the same name. So the file's name carries a mark of its content:
+        # another vehicle or other shells = another path. -> the path to write into the tank file
+        ref = "%s_%08x.blk" % (ref[:-4], zlib.crc32(text.encode("utf-8")))
         dst = os.path.join(wt, "content", "pkg_local", *ref.split("/"))
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         write_file(dst, text)
+        stem = os.path.basename(ref)[:-13]
+        for old in glob.glob(os.path.join(os.path.dirname(dst), stem + "*.blk")):  # the ones before it
+            if re.fullmatch(re.escape(stem) + r"(_[0-9a-f]{8})?\.blk", os.path.basename(old)) and old != dst:
+                try:
+                    os.remove(old)
+                except OSError:
+                    pass
+        return ref
     mine_ = [k for k in (cfg.get("slots") or [])[:4] if known and k and k in sh]
     picks = [sh[k] for k in mine_]
     foreign = [(k, sh[k]) for k in mine_ if sh[k]["mod"] not in own]
@@ -347,14 +360,18 @@ def patch_tank(wt, text, cfg, write_file, counts=(), order=()):
     for name, e in sorted(edits.items()):
         if known and (name == "" or name in own):
             tuned += shell_edit.override_lines(name, shell_edit.own(stem, name), e)
-    cap = max(int(cfg.get("cap") or 0), sum(counts))
-    for k in range(wb[0], wb[1] + 1):  # 6 Dec: over the gun's capacity the last slot got no rounds
-        m = re.match(r"(\s*)bullets:i\s*=\s*(\d+)", lines[k])
-        if m:
-            if known and cap > int(m.group(2)):
-                lines[k] = WAS + lines[k] + "\n" + "%sbullets:i = %d%s" % (m.group(1), cap, MARK)
-            break
+    # 26 Dec: a belt-fed gun's slot counts are belts, its "bullets" line is rounds (ItPsV 90: 15 belts asked, the
+    # gun held 250 rounds = 1 belt) - it is made to hold counts x the belt; each barrel of a twin gun has the line
+    mag = int((gv.get(stem) or {}).get("mag") or gun_values.stock(stem).get("mag") or 1)
+    cap = max(int(cfg.get("cap") or 0), sum(counts) * (mag if mag > 50 else 1))
     tw = __import__("tank_weapons")
+    for s in [x for x in tw.slots(lines)[1] if known and x[4] == tw.slots(lines)[1][0][4]]:
+        for k in range(s[0], s[1] + 1):  # 6 Dec: over the gun's capacity the last slot got no rounds
+            m = re.match(r"(\s*)bullets:i\s*=\s*(\d+)", lines[k])
+            if m:
+                if cap > int(m.group(2)):
+                    lines[k] = WAS + lines[k] + "\n" + "%sbullets:i = %d%s" % (m.group(1), cap, MARK)
+                break
     for n, s in enumerate(tw.slots(lines)[1]):
         num, gun, mine = n + 1, s[4][:-4], []
         if not n:
@@ -380,8 +397,7 @@ def patch_tank(wt, text, cfg, write_file, counts=(), order=()):
                     lines[k] = WAS + lines[k] + "\n" + "%sbullets:i = %d%s" % (m.group(1), int(rounds), MARK)
                 break
         if mine:
-            ref = WRAP[:-8] + "w%d.blk" % num
-            put_file(ref, "\r\n".join(
+            ref = put_file(WRAP[:-8] + "w%d.blk" % num, "\r\n".join(
                 ['include "#/develop/gameBase/gameData/Weapons/groundModels_weapons/%s.blk"' % gun] + mine) + "\r\n")
             tail.append('"@override:commonWeapons" { "@override:Weapon[%d]" { "@override:blk":t = "%s" }}%s' % (num, ref, MARK))
     mods = tw.blocks(lines, 0, len(lines), "modifications")
@@ -410,8 +426,8 @@ def patch_tank(wt, text, cfg, write_file, counts=(), order=()):
                 if "recoilMultiplier" not in body:
                     body = body.replace("  bullet{", "  bullet{\n    recoilMultiplier:r=0.0")
             out += ["", "%s{" % s["mod"], body, "}"]
-        put_file(WRAP, "\r\n".join(out) + "\r\n")
-        tail.insert(0, '"@override:commonWeapons" { "@override:Weapon[1]" { "@override:blk":t = "%s"}}%s' % (WRAP, MARK))
+        ref = put_file(WRAP, "\r\n".join(out) + "\r\n")
+        tail.insert(0, '"@override:commonWeapons" { "@override:Weapon[1]" { "@override:blk":t = "%s"}}%s' % (ref, MARK))
     if tail:
         while lines and lines[-1] == "":
             lines.pop()
@@ -434,8 +450,13 @@ def apply(wt, mw):
         # 20 Dec: with nothing of yours set, the tank still goes through - for the crew's "loaded" lines alone
         r = write(mw, p, raw, patch_tank(wt, text, cfg, mw.write_atomic, loaded(wt, cfg), slot_mods(wt, cfg))
                   if cfg else patch_tank(wt, text, {}, mw.write_atomic))
+    names, counts = mission_slots(wt)
     for m in mission_files(wt):
         raw, text = read(m, vehicle(wt))
+        if any(counts) and os.path.basename(os.path.dirname(m)) == "Ask3lad_MapWriter":
+            # 26 Dec: a battle built earlier kept the ammo of the vehicle it was built with (KF41: the BMP-2M's
+            # 2A42 belt = "Cannot find modification block", no ammo) - his loadout of now goes in first
+            text = set_slots(text, {"slots": names, "n": counts}, mark=False)
         r = write(mw, m, raw, set_slots(text, cfg, veh=vehicle(wt)) if cfg else text) or r
     return r
 
@@ -849,6 +870,12 @@ def build_section(parent, wt, mw):
             return
         k = "" if sel[0] == "__default__" else sel[0]
         c = cfg()
+        nm = slot_name(i)
+        if nm and c["slots"][i] is None and nm not in st["own"] and not gone(wt.get(), st["lines"], nm):
+            # 28 Dec (Dani's 90 mm shell went into the Spike's slot of the KF41: the launcher showed 0)
+            why.set("Slot %d holds %s - that is another weapon's ammo, and a shell here would leave that weapon "
+                    "empty. Use another slot, or press 'Empty slot' first if you mean it." % (i + 1, slot_view(i)[0]))
+            return
         s = data()["shells"].get(k) if tab() != "own" else None
         if s:
             clash = [j for j in range(4) if j != i and (c["slots"][j] or "") in data()["shells"]

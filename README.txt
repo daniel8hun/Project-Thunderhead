@@ -289,6 +289,21 @@ support aircraft in one go - camo, radar and radar tuning, weapons, ammo, suppor
 support camo - clears those picks and checks both files afterwards. Air and naval camos and the picks of
 your other vehicles stay.
 
+Modules (ground): gives Ask3lad's copy of your vehicle the modules of the real one - laser rangefinder and
+fire control (the gun lays itself on the measured range), smoke launchers, artillery, extinguisher, drone, laser
+warning, active protection - whatever the vehicle has in the game. "Real modules" is on by default: press Apply,
+then restart War Thunder once (only needed again when you switch it off or on). 'Research modules' in Ask3lad's
+app then decides between the fully upgraded and the stock vehicle. "Modules of your vehicle" is laid out like the
+game's Modifications window: click a module to take it off (or put it back), then Apply. Off means the stock
+part. Shells always stay; smoke launchers stay too (Ask3lad's app builds them into the vehicle). The game then
+draws its own ammo icons and the shell icon overlay below stays off; the game reads those icons once per session,
+so after a change of vehicle or shells an icon can be wrong or empty until the game is restarted. After an Apply
+in Ask3lad's app, have the Map Writer open (or open it once) before you play. How: the game only gives modules to
+vehicles it knows by name, and reads extra names from config\unittags_ext.blk in the game folder at start - Apply
+puts the name of Ask3lad's copy there (off takes it out again). None of the game's own files is changed. The game
+reads that file at every start; it has not been tested in online battles - to be careful, switch Real modules
+off and press Apply before you play online.
+
 Shell icons in the game (ground): Ask3lad's copied tank shows empty ammo boxes in game (the game has no ammo
 data under its made-up name). Tick "Show shell icons over the game" and the Map Writer draws the right shell
 pictures over those boxes - box 1 is the top row of Ask3lad's ammo list. It only shows while you sit in his

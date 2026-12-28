@@ -8,16 +8,29 @@ the anti-cheat off in the launcher while you use these missions.
 
 ## What the tool does
 
-**Writes files in two game folders**
+**Writes files in two game folders, and one file of its own in a third**
 
 | Folder | What goes there |
 |---|---|
 | `War Thunder\UserMissions\Ask3lad_MapWriter` | The missions it builds |
 | `War Thunder\UserMissions\Ask3lad` | Small edits to the test drive missions, such as your camo or an air-start speed fix |
 | `War Thunder\content\pkg_local\gameData` | The custom copies of your vehicle that the missions use, and small weapon and sensor files they point to |
+| `War Thunder\config\unittags_ext.blk` | Only with **Real modules** on (Customization > Modules): one entry with the name of the test drive copy of your ground vehicle |
 
 Gaijin's own wiki documents both mechanisms: user missions in the `UserMissions` folder, and custom
 units for single-player missions in `content\pkg_local\gameData` (see [References](#references)).
+
+**The Real modules file**
+
+The game only gives a mission vehicle its modules (laser rangefinder, smoke launchers and so on) when it
+knows the vehicle's name. At start it reads an optional file, `config\unittags_ext.blk`, and treats every
+entry in it as one more known vehicle. With Real modules on, the tool puts one entry there: the name of
+the test drive copy of your ground vehicle. The file does not ship with the game, so nothing of the
+game's is replaced; if you already have such a file, your entries are kept. Switch Real modules off and
+press Apply, and the entry is taken out again (the file is deleted when nothing else is in it).
+
+Unlike the mission and unit files, the game reads this file at every start, whatever you play
+afterwards. Unlike the two folders above, we know of no official documentation for it.
 
 **Reads, never writes**
 
@@ -36,7 +49,9 @@ units for single-player missions in `content\pkg_local\gameData` (see [Reference
 - It does not send key presses or mouse input to the game.
 - It does not connect to Gaijin's servers or to any other server.
 - It does not change your account, your progress or anything you own.
-- It has no effect on online battles. Its missions are started from *Single missions > User missions*.
+- Its missions and unit files have no effect on online battles; the missions are started from
+  *Single missions > User missions*. The Real modules file is the one thing the game also reads before
+  an online battle; see [What we do not know](#what-we-do-not-know).
 
 ## Anti-cheat
 
@@ -61,6 +76,11 @@ and it cannot cover every future game or anti-cheat update.
 
 ## What we do not know
 
+- **Whether the Real modules file matters online or to the anti-cheat.** It has only been used in
+  single-player user missions, and with the anti-cheat switched off. It has not been tested with the
+  anti-cheat on, and not in online battles. If you want to be careful: switch Real modules off and press
+  Apply before you play online, and switch it on again for your missions (each change needs one game
+  restart to count).
 - Whether every part of the tool behaves the same with the anti-cheat on. The test covered playing its
   missions; the optional overlay windows were not tested separately.
 - Whether a future game or anti-cheat update changes any of the above.

@@ -164,6 +164,9 @@ them again and press Apply.
     game's own stat card keeps showing the stock numbers.
   - **Add an explosive filler and fuze** gives a shell that never had a filler one, for example a
     long-rod penetrator that explodes after it goes through.
+  - A slot that holds another weapon's ammo (a missile launcher's, for example) does not take a shell;
+    press **Empty slot** first if you want it for the main gun.
+  - On a belt-fed gun the rounds of a slot are belts.
   - **Other weapons**: machine guns and weapons you swapped in on the Weapons page carry one kind of
     ammo. Pick the weapon, then the ammo it should carry.
 - **Crew voice**: the language your ground vehicle's crew speaks. Without a pick the crew speaks British
@@ -177,6 +180,21 @@ them again and press Apply.
     anti-air missiles, proximity HE, some APFSDS, semi-armour-piercing, multi-purpose HEAT). Apply
     gives those the line of their plain kind; they fly and hit as before, and their icon in the game
     is the plain kind's. This is always on, and the page lists what it fixed on your vehicle.
+- **Modules**: gives the test drive copy of your ground vehicle the modules of the real one: laser
+  rangefinder and fire control, smoke launchers, artillery, fire extinguisher, scout drone, laser
+  warning, active protection, whatever the vehicle has in the game. Switch **Real modules** on (it is
+  by default), press **Apply**, then restart War Thunder once. "Research modules" in Ask3lad's app then
+  decides between the fully upgraded and the stock vehicle.
+  - **Modules of your vehicle** is laid out like the game's Modifications window. Click a module to
+    take it off your vehicle, click again to put it back, then Apply. Off means the stock part, as in
+    the game before you research it. Shells are not listed and always stay. Smoke launchers stay too:
+    Ask3lad's app builds them into the vehicle.
+  - The game then draws its own ammo icons, and the Shell icons overlay stays out of the way. The
+    game reads those icons once per session: after you change vehicle or shells, an icon can be wrong
+    or empty until you restart the game.
+  - After an Apply in Ask3lad's app, have the Map Writer open (or open it once) before you play.
+  - The tool writes one small file for this, `War Thunder\config\unittags_ext.blk`. Read
+    [SAFETY.md](SAFETY.md) before you play online with it.
 - **Shell icons**: an optional overlay that draws the shell pictures over the empty ammo boxes of the
   test drive tank, with the armour plate and blast marks the game draws behind each shell. It needs the
   tool left open and the game in fullscreen-window mode. **Follow the game's ammo bar** finds the

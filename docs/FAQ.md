@@ -59,7 +59,17 @@ To get rid of it entirely, set the support aircraft camo to "no override" and pr
 The clips are in `data\shell_anims`. If that folder is missing, download the repository again and
 copy it from there. A few shells have no entry in the test drive app's database; their card says so.
 
+**My tank has no laser rangefinder, smoke or artillery.**
+Open Customization > Modules, switch **Real modules** on, press **Apply** and restart War Thunder once.
+Check that "Research modules" is on in Ask3lad's app, and that the module is ticked on the Modules page.
+After an Apply in Ask3lad's app, open the Map Writer once before you play.
+
+**The game's ammo icon shows the wrong shell, or none.**
+The game reads its ammo icons once per session. After you change your vehicle or its shells, restart the
+game; the shells themselves are right either way.
+
 **The shell icons don't show.**
+With Real modules on the game draws its own ammo icons and the overlay stays off. Otherwise:
 The overlay needs the tool left open and the game in fullscreen-window mode. Tick **Follow the game's
 ammo bar** and it finds the boxes by itself, or press **Place it** once to line the boxes up by hand. If they don't line up at your resolution or HUD scale, use
 **Fine tuning** (spacing, picture size, picture position) on the same page.
@@ -89,9 +99,13 @@ game's controls. A third launcher has no key left and does not fire.
 See [Uninstalling](INSTALL.md#uninstalling).
 
 **Can I use this in online battles?**
-No. It only makes single-player user missions.
+No. It only makes single-player user missions. One thing to know before you play online: with Real
+modules on, the tool keeps a small file in the game's `config` folder that the game reads at every
+start. It has not been tested online; see [SAFETY.md](SAFETY.md).
 
 **Will this get me banned?**
-See [SAFETY.md](SAFETY.md). In short: it only uses the folders the game provides for player-made
-missions and units, and its missions have been played with the anti-cheat on without any problem. If you
-want to be extra careful, you can switch the anti-cheat off in the launcher while you use it.
+See [SAFETY.md](SAFETY.md). In short: its missions and unit files only use the folders the game provides
+for player-made content, and they have been played with the anti-cheat on without any problem. The Real
+modules option adds one small file in the game's `config` folder; that part has not been tested with the
+anti-cheat on or online, and you can switch it off. If you want to be extra careful, you can also switch
+the anti-cheat off in the launcher while you use the tool.
