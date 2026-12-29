@@ -46,7 +46,9 @@ restart = [False]  # the name file changed in this run: the game has to be resta
 
 
 def on(mw):
-    return bool(mw.load_app_settings().get("real_modules", True))
+    # 29 Dec: OFF unless switched on. A new key: v0.3.0 saved "real_modules" = on for everybody (its default), and
+    # with it on the game locks Ask3lad's own ground missions - nobody should get that without choosing it.
+    return bool(mw.load_app_settings().get("real_modules_on", False))
 
 
 def active(wt):
@@ -266,6 +268,80 @@ def follow(text, his):
     return "\n".join(lines)
 
 
+PARKED = "ndx_parked{"  # a top-level block of ours in a battle's file: the game reads nothing from it
+REC = "  import_record{  // NDX-player"
+PART = ".player"
+
+
+def _unpark(lines):
+    """A battle's lines with the "You" tank back in units{} and without our import."""
+    if PARKED in lines:
+        a = lines.index(PARKED)
+        b = lines.index("}", a)
+        blk = lines[a + 1:b]
+        del lines[a:b + (2 if lines[b + 1:b + 2] == [""] else 1)]
+        if "units{" in lines:
+            u = lines.index("units{")
+            lines[u + 1:u + 1] = blk + [""]
+    if REC in lines:
+        a = lines.index(REC)
+        del lines[a:lines.index("  }", a) + 1]
+        if lines[a - 1:a + 1] == ["imports{", "}"]:
+            lines[a - 1:a + 1] = ["imports{}"]
+    return lines
+
+
+def shape(text, path, yes):
+    """A Map Writer battle as it goes to disk (29 Dec). The game's mission list locks a user mission whose player
+    unit - the first unit in the file's units{} with the player wing's name - is a known vehicle the player doesn't
+    own, and the name file makes Ask3lad's tank a known vehicle: every battle showed "Purchase
+    ask3lad_ground_player". The list only reads the mission file itself, so with Real modules on the "You" tank is
+    loaded through an import instead (<mission>.player, next to it; tested in game: no lock, tank and modules
+    there). A copy stays in this file, parked in a top-level block the game doesn't read: everything that edits
+    the tank (ammo slots, module picks, camo) finds it there as before, and part() writes the small file from it."""
+    import ammo_swap
+    nl = "\r\n" if "\r\n" in text else "\n"
+    lines = _unpark(text.replace("\r\n", "\n").split("\n"))
+    yb = ammo_swap.you_block(lines) if yes else None
+    imp = next((k for k, x in enumerate(lines) if x in ("imports{}", "imports{")), None)
+    if yb and imp is not None and "units{" in lines and lines.index("units{") < yb[0]:
+        blk = lines[yb[0]:yb[1] + 1]
+        del lines[yb[0]:yb[1] + (2 if lines[yb[1] + 1:yb[1] + 2] == [""] else 1)]
+        u = lines.index("units{")
+        lines[u:u] = [PARKED] + blk + ["}", ""]
+        rec = [REC, '    file:t="UserMissions/%s/%s"' % (os.path.basename(os.path.dirname(path)),
+                                                       os.path.basename(path)[:-4] + PART),
+               "    importAreas:b=no", "    importUnits:b=yes", "    importTriggers:b=no",
+               "    importMissionObjectives:b=no", "    importWayPoints:b=no", "    showAreas:b=yes",
+               "    showUnits:b=yes", "    showTriggers:b=yes", "    showMissionObjectives:b=yes",
+               "    showWayPoints:b=yes", "    excludes{", "    }", "  }"]
+        lines[imp:imp + 1] = ["imports{"] + rec + (["}"] if lines[imp] == "imports{}" else [])
+    return nl.join(lines)
+
+
+def part(path, text):
+    """The small file the game imports the "You" tank from: written from the parked copy, gone without one."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    p = path[:-4] + PART
+    if PARKED in lines:
+        a = lines.index(PARKED)
+        new = "\r\n".join(['selected_tag:t=""', 'bin_dump_file:t=""', "", "mission_settings{", "}", "", "imports{}",
+                            "triggers{}", "mission_objectives{}", "variables{}", "dialogs{}", "airfields{}",
+                            "effects{}", "units{"] + lines[a + 1:lines.index("}", a)] +
+                           ["}", "areas{}", "objLayers{}", "wayPoints{}", ""])
+        old = None
+        if os.path.isfile(p):
+            with open(p, encoding="utf-8", errors="replace", newline="") as f:
+                old = f.read()
+        if new != old:
+            tmp = p + ".tmp"
+            with open(tmp, "w", encoding="utf-8", newline="") as f:
+                f.write(new)
+            os.replace(tmp, p)
+    elif os.path.isfile(p):
+        os.remove(p)
+
+
 def kept(wt, mw, vehicle):
     """The modules that stay, or None when nothing is unticked (or the switch is off)."""
     out = set(off(mw, vehicle)) & {k for k, _, _, _ in shown(wt, vehicle)}
@@ -295,8 +371,46 @@ def apply(wt, mw):
         text = strip_list(raw.replace("\r\n", "\n"))
         if his and os.path.basename(os.path.dirname(p)) == "Ask3lad_MapWriter":
             text = follow(text, his)  # a battle built earlier: 'Research modules' as it is set in his app now
-        r = ammo_swap.write(mw, p, raw, set_list(text, keep)) or r
+        new = set_list(text, keep)
+        if os.path.basename(os.path.dirname(p)) == "Ask3lad_MapWriter":
+            new = shape(new, p, yes)  # the switch may have changed: tank parked + imported, or back in one file
+            r = ammo_swap.write(mw, p, raw, new) or r
+            part(p, new)
+        else:
+            r = ammo_swap.write(mw, p, raw, new) or r
+    folder = os.path.join(wt, "UserMissions", "Ask3lad_MapWriter")
+    for fn in os.listdir(folder) if os.path.isdir(folder) else ():  # a deleted battle's small file
+        if fn.endswith(PART) and not os.path.isfile(os.path.join(folder, fn[:-len(PART)] + ".blk")):
+            os.remove(os.path.join(folder, fn))
     return r
+
+
+def flag_tab(nb, page, mw):
+    """A red dot on the Modules tab: it flashes until the page has been opened once, then stays (29 Dec)."""
+    def dot(col):
+        im = tk.PhotoImage(width=12, height=12)
+        for x in range(12):
+            for y in range(12):
+                if (x - 5.5) ** 2 + (y - 5.5) ** 2 <= 30:
+                    im.put(col, (x, y))
+        return im
+    pics = [dot("#ff3b3b"), dot("#5a2020")]
+    nb._modules_dots = pics  # Tk drops a picture nobody holds
+    seen = [bool(mw.load_app_settings().get("modules_seen"))]
+    nb.tab(page, image=pics[0], compound="right")
+
+    def flash(k=0):
+        if not seen[0] and nb.winfo_exists():
+            nb.tab(page, image=pics[k % 2])
+            nb.after(450, flash, k + 1)
+
+    def opened(_=None):
+        if not seen[0] and nb.select() == str(page):
+            seen[0] = True
+            mw.save_app_settings(modules_seen=True)
+            nb.tab(page, image=pics[0])
+    nb.bind("<<NotebookTabChanged>>", opened, add="+")
+    flash()
 
 
 def build_section(page, wt, mw):
@@ -306,9 +420,19 @@ def build_section(page, wt, mw):
             "control (the gun lays itself on the measured range), smoke launchers, artillery, extinguisher, drone, "
             "laser warning - whatever the vehicle has in the game. 'Research modules' in Ask3lad's app then really "
             "decides between the fully upgraded and the stock vehicle.").pack(anchor="w", pady=(0, 6))
+    # 29 Dec (Dani: "hard to miss"): what switching it on costs, in a red box at the top
+    box = tk.Frame(page, bg=ui.BG, highlightbackground="#ff3b3b", highlightcolor="#ff3b3b", highlightthickness=2)
+    box.pack(fill="x", pady=(0, 10))
+    tk.Label(box, text="\u26a0  WHILE REAL MODULES IS ON", bg=ui.BG, fg="#ff4d4d", anchor="w",
+             font=("Segoe UI", 12, "bold")).pack(fill="x", padx=10, pady=(8, 2))
+    tk.Label(box, bg=ui.BG, fg=ui.FG, anchor="w", justify="left", wraplength=880, font=("Segoe UI", 10), text=(
+        "\u2022  Map Writer battles: your vehicle has its real modules.\n"
+        "\u2022  Ask3lad's own test drive ground missions: LOCKED by the game (\"Purchase ask3lad_ground_player\").\n"
+        "To unlock them: switch it off, Apply, restart War Thunder.")
+             ).pack(fill="x", padx=10, pady=(0, 8))
     ui.section(page, "Real modules (ground vehicle)", first=True)
     var, state = tk.BooleanVar(), tk.StringVar()
-    f = ui.row(page, "Real modules", "On: your vehicle gets its modules.")
+    f = ui.row(page, "Real modules", "Off by default. On: see the red box.")
     ttk.Checkbutton(f, variable=var, style=ui.on_card("check"), command=lambda: draw()).pack(side="left")
     ttk.Label(page, textvariable=state, justify="left", wraplength=900, foreground="#f0a030").pack(anchor="w", pady=(6, 0))
     ttk.Label(page, justify="left", wraplength=900, foreground="#8d9099", text=(
@@ -397,5 +521,5 @@ def build_section(page, wt, mw):
             s.pop(picks["vehicle"], None)
             if picks["off"]:
                 s[picks["vehicle"]] = sorted(picks["off"])
-        mw.save_app_settings(real_modules=bool(var.get()), modules_off=s)
+        mw.save_app_settings(real_modules_on=bool(var.get()), modules_off=s)
     return refresh, save

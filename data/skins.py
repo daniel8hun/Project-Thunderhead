@@ -603,6 +603,7 @@ def build_tab(parent, wt, mw):
     try:  # Modules: the vehicle's real modules (real_modules.py, 28 Dec)
         import real_modules
         msec = real_modules.build_section(pages["Modules"], wt, mw)
+        real_modules.flag_tab(pages[None], pages["Modules"], mw)
     except Exception as e:
         ttk.Label(pages["Modules"], text="Modules page couldn't start: %s" % e, foreground="#ff6b6b").pack(anchor="w", padx=12)
 

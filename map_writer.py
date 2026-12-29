@@ -850,10 +850,19 @@ def game_version(wt):
 
 def write_atomic(path, text):
     """Write to a temp file and swap it in, so the game never sees a half-written file."""
+    battle = path.endswith(".blk") and os.path.basename(os.path.dirname(path)) == OUT_FOLDER
+    if battle:  # 29 Dec: with Real modules on the "You" tank is loaded through an import (real_modules.shape)
+        try:
+            import real_modules
+            text = real_modules.shape(text, path, real_modules.on(sys.modules[__name__]))
+        except Exception:
+            battle = False
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     os.replace(tmp, path)
+    if battle:
+        real_modules.part(path, text)
     for k, end in OURS.items():  # 8 Dec: what we wrote last - a change we didn't make is Ask3lad's Apply (skins.check_reset)
         if os.path.normpath(path).endswith(end):
             save_app_settings(ours=dict(load_app_settings().get("ours", {}), **{k: hashlib.md5(text.encode("utf-8")).hexdigest()}))
