@@ -3712,7 +3712,7 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
     """get_map() -> (map name or None, spot (x, z, angle) or None); get_sky() -> {"env":..., "weather":...}."""
     import tkinter as tk
     from tkinter import ttk
-    from PIL import Image, ImageTk
+    from PIL import Image, ImageDraw, ImageTk
 
     st = mw.load_app_settings().get("ground_battle", {})
     v = lambda k, d: st.get(k, d)
@@ -3982,6 +3982,13 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
             if nav:
                 tint = Image.new("RGB", out.size, (70, 230, 110))
                 out = Image.composite(tint, out, nav.point(lambda q: 70 if q else 0))
+            # 29 Dec (Dani: "see the map's limits"): where tanks may go (Layout.box) - darker outside, a white line on it
+            lim = P["lay"].box
+            (lx0, ly1), (lx1, ly0) = w2c(V, lim[0], lim[1]), w2c(V, lim[2], lim[3])
+            inside = Image.new("L", out.size, 0)
+            ImageDraw.Draw(inside).rectangle([lx0, ly0, lx1, ly1], fill=255)
+            out = Image.composite(out, out.point(lambda q: q * 2 // 5), inside)
+            ImageDraw.Draw(out).rectangle([lx0, ly0, lx1, ly1], outline=(255, 255, 255), width=2)
             V["photo"], V["bgkey"] = ImageTk.PhotoImage(out), key
         V["cv"].delete("bg")
         V["cv"].create_image(0, 0, anchor="nw", image=V["photo"], tags="bg")
@@ -4004,9 +4011,15 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
                            width=2 if w else 1, tags="mark")
         for (x, z), col, lab in zip(bases, ("#4da6ff", "#ff5050"), ("You", "Enemy")):
             cx, cy = w2c(V, x, z)
-            c_.create_oval(cx - 7, cy - 7, cx + 7, cy + 7, fill=col if P["good"].get((x, z), True) else "#ff2d2d",
-                           outline="black", tags="mark")
-            c_.create_text(cx, cy - 10, text=lab, anchor="s", fill=col, font=("Segoe UI", 9, "bold"), tags="mark")
+            bad = not P["good"].get((x, z), True)  # 29 Dec: was a red fill - no different from the enemy's own red
+            c_.create_oval(cx - 7, cy - 7, cx + 7, cy + 7, fill=col, outline="#ffe14d" if bad else "black",
+                           width=3 if bad else 1, tags="mark")
+            if bad:
+                c_.create_line(cx - 6, cy - 6, cx + 6, cy + 6, fill="black", width=3, tags="mark")
+                c_.create_line(cx - 6, cy + 6, cx + 6, cy - 6, fill="black", width=3, tags="mark")
+            c_.create_text(cx, cy - 11, text=lab + (" - can't go here" if bad else ""),
+                           anchor="se" if cx > V["w"] - 70 else "sw" if cx < 70 else "s",
+                           fill="#ffe14d" if bad else col, font=("Segoe UI", 9, "bold"), tags="mark")
         for i, (x, z) in enumerate(P["pts"]):
             cx, cy = w2c(V, x, z)
             col = "#ffe14d" if P["good"].get((x, z), True) else "#ff2d2d"
@@ -4054,6 +4067,7 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
 
     def preview(changed=False, reset=False):
         dst, spot = get_map()
+        note = ""
         for V in VIEWS:
             V["cv"].delete("all")
         if not dst:
@@ -4070,8 +4084,18 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
             if P["bases"]:  # tuples (saved settings give lists): they are looked up by value
                 P["bases"] = [tuple(b_) for b_ in P["bases"]]
             if key != P["key"] or reset or changed or P["lay"] is None:
-                lay = Layout(dst, spot, key[2], n, mw, P["bases"])
+                try:
+                    lay = Layout(dst, spot, key[2], n, mw, P["bases"])
+                except RuntimeError:
+                    if not P["bases"]:
+                        raise
+                    # 29 Dec: bases saved earlier that can't stand there (any more) - not an empty preview
+                    P["bases"] = None
+                    lay = Layout(dst, spot, key[2], n, mw, None)
+                    note = " The saved base positions don't fit this map any more: back to the automatic ones."
                 P.update(key=key, lay=lay, pts=(list(P["pts"]) + (lay.points[len(P["pts"]):] if len(P["pts"]) < n else []))[:n])
+                if note:
+                    save(dst)
         except (RuntimeError, ValueError, tk.TclError) as ex:
             P.update(key=None, lay=None); pv_txt.set(str(ex)); return
         lay = P["lay"]
@@ -4128,10 +4152,11 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
         if P["jobs"]:
             parent.after(1, draw_routes)
         gap = math.hypot(bases[1][0] - bases[0][0], bases[1][1] - bases[0][1])
-        pv_txt.set("%.1f km apart. Drag the bases%s (red = can't go there). Wheel = zoom, drag the map = move it. "
-                   "Diamonds = chokepoints (a team's routes squeeze through), in its colour.%s%s" %
+        pv_txt.set("%.1f km apart. Drag the bases%s (crossed out or red = can't go there). White line = the edge of the "
+                   "battle area. Wheel = zoom, drag the map = move it. "
+                   "Diamonds = chokepoints (a team's routes squeeze through), in its colour.%s%s%s" %
                    (gap / 1000, " and points" if P["pts"] else "", " Moved bases win over the spot until Reset." if P["bases"] else "",
-                    " Orange = the route runs through water (AI tanks drive across it)." if wet else ""))
+                    " Orange = the route runs through water (AI tanks drive across it)." if wet else "", note))
 
     def handles(V):  # what can be dragged: ("base", 0/1) and ("pt", i), with their canvas positions
         lay = P["lay"]
@@ -4142,6 +4167,7 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
         P["drag"] = P["pan"] = None
         if P["lay"] and P["box"] and not P.get("busy"):  # (no dragging while a battle is being created)
             P["drag"] = next((h for h, (cx, cy) in handles(V) if math.hypot(cx - e.x, cy - e.y) < 12), None)
+            P["was"] = list(P["bases"]) if P["bases"] else None  # where the bases were, for a drop on bad ground
             if P["drag"] and P["drag"][0] == "base" and not P["bases"]:
                 P["bases"] = [(P["lay"].x0, P["lay"].z0), (P["lay"].ex, P["lay"].ez)]
             if P["drag"]:  # the routes are out of date from here: gone until the drop
@@ -4174,8 +4200,15 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
 
     def release(V, e):
         if P["drag"]:
-            moved_base = P["drag"][0] == "base"
+            moved_base, i = P["drag"][0] == "base", P["drag"][1]
             P["drag"] = None
+            if moved_base and P["lay"].near(P["bases"][i][0], P["bases"][i][1], 60) is None:
+                # 29 Dec: a base dropped on bad ground left the preview empty, and the spot stayed saved. Back it goes.
+                P["bases"] = P.get("was")
+                preview()
+                pv_txt.set("%s base can't go there (water, a slope, a building, or outside the white line) - it is "
+                           "back where it was. %s" % (("Your", "The enemy")[i], pv_txt.get()))
+                return
             if moved_base:  # new base position: snap it to good ground through a new layout
                 preview(True)
                 if P["lay"]:
@@ -4198,7 +4231,9 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
             return
         up = (e.delta > 0) if up is None else up
         b = P["box"]
-        z = max(1.0, min(V["zoom"] * (1.25 if up else 0.8), (b[2] - b[0]) / min(V["w"], V["h"]) / 0.25))
+        lim = P["lay"].box  # 29 Dec: out as far as the whole battle area (was: never wider than the first view)
+        out = min(1.0, (b[2] - b[0]) / (1.15 * max(lim[2] - lim[0], lim[3] - lim[1])))
+        z = max(out, min(V["zoom"] * (1.25 if up else 0.8), (b[2] - b[0]) / min(V["w"], V["h"]) / 0.25))
         wx, wz = c2w(V, e.x, e.y)
         V["zoom"] = z
         nb = view_box(V)  # same centre, new zoom: shift so (wx, wz) is back under the mouse
