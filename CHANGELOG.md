@@ -1,5 +1,53 @@
 # Changelog
 
+## v0.4.0-alpha
+
+Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as
+before: get the files, then run `Build EXE.bat`.
+
+**If you used v0.3.0-alpha, read this first**
+
+- With Real modules on, v0.3.0 made the game lock the ground test drives and the Map Writer's battles: it
+  showed "Purchase ask3lad_ground_player". This version switches Real modules **off for everybody** and
+  fixes the lock for Map Writer battles.
+- After updating: open the Map Writer, press **Apply** in Customization, restart War Thunder. Everything is
+  open again. Nothing was broken and nothing has to be bought.
+
+**Changed**
+
+- **Real modules is off by default.** Switch it on in Customization > Modules if you want it. While it is on:
+  - Map Writer battles work, and your vehicle has its real modules in them.
+  - Ask3lad's own test drive ground missions are locked by the game. Switch Real modules off, press Apply
+    and restart War Thunder to open them again.
+  - Air and naval test drives are not affected.
+  - The Modules page says this in a red box, and its tab has a flashing red dot.
+- Why the lock: the game locks a user mission when it knows the player's vehicle by name and you don't own
+  it, and Real modules works by making the test drive tank known by name. In the Map Writer's battles the
+  tank is now loaded from a small file next to the mission (`<mission>.player`), which gets round it.
+  Ask3lad's app needs the tank inside its own missions, so those stay locked while Real modules is on.
+
+**New**
+
+- **Ground Battle preview shows the edge of the battle area**: a white line, darker outside it. The mouse
+  wheel now zooms out until the whole area fits.
+- **Sun City** is up to date with the game's reworked map: new picture and heights.
+
+**Fixed**
+
+- Ground Battle preview: a base on a spot it can't stand on was filled red, the same red as the enemy
+  base. It is now crossed out with a yellow ring and says "can't go here".
+- Ground Battle preview: dropping a base on such a spot emptied the preview until Reset. The base now goes
+  back where it was, and a line says why.
+- With Real modules on, changing shells or the gun while the game was open made the next battle drop back
+  to the hangar without a message. Fixed. If a battle still does that right after updating, restart the
+  game once.
+
+**Good to know**
+
+- With Real modules on, the game's mission list shows no "Vehicle:" line for Map Writer battles.
+- Real modules has now been used with the game started normally from Steam and the anti-cheat on, without
+  any problem. No online matches were played with it on, so that is untested.
+
 ## v0.3.0-alpha
 
 Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as

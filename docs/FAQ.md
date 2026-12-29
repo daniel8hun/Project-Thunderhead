@@ -59,8 +59,14 @@ To get rid of it entirely, set the support aircraft camo to "no override" and pr
 The clips are in `data\shell_anims`. If that folder is missing, download the repository again and
 copy it from there. A few shells have no entry in the test drive app's database; their card says so.
 
+**Ask3lad's ground test drives show a padlock: "Purchase ask3lad_ground_player".**
+That is Real modules (Customization > Modules). While it is on, the game locks Ask3lad's own test drive
+ground missions; Map Writer battles work. Switch Real modules off, press **Apply** and restart War
+Thunder. Nothing is broken and nothing has to be bought.
+
 **My tank has no laser rangefinder, smoke or artillery.**
-Open Customization > Modules, switch **Real modules** on, press **Apply** and restart War Thunder once.
+Open Customization > Modules, switch **Real modules** on (it is off by default; read the red box there
+first), press **Apply** and restart War Thunder once. This works in Map Writer battles.
 Check that "Research modules" is on in Ask3lad's app, and that the module is ticked on the Modules page.
 After an Apply in Ask3lad's app, open the Map Writer once before you play.
 
@@ -101,11 +107,12 @@ See [Uninstalling](INSTALL.md#uninstalling).
 **Can I use this in online battles?**
 No. It only makes single-player user missions. One thing to know before you play online: with Real
 modules on, the tool keeps a small file in the game's `config` folder that the game reads at every
-start. It has not been tested online; see [SAFETY.md](SAFETY.md).
+start. No online matches were played with Real modules on, so that is untested. See [SAFETY.md](SAFETY.md).
 
 **Will this get me banned?**
 See [SAFETY.md](SAFETY.md). In short: its missions and unit files only use the folders the game provides
 for player-made content, and they have been played with the anti-cheat on without any problem. The Real
-modules option adds one small file in the game's `config` folder; that part has not been tested with the
-anti-cheat on or online, and you can switch it off. If you want to be extra careful, you can also switch
+modules option adds one small file in the game's `config` folder; that part has been used with the
+anti-cheat on in user missions without any problem, no online matches were played with it on, and
+you can switch it off. If you want to be extra careful, you can also switch
 the anti-cheat off in the launcher while you use the tool.

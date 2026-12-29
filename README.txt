@@ -291,8 +291,10 @@ your other vehicles stay.
 
 Modules (ground): gives Ask3lad's copy of your vehicle the modules of the real one - laser rangefinder and
 fire control (the gun lays itself on the measured range), smoke launchers, artillery, extinguisher, drone, laser
-warning, active protection - whatever the vehicle has in the game. "Real modules" is on by default: press Apply,
-then restart War Thunder once (only needed again when you switch it off or on). 'Research modules' in Ask3lad's
+warning, active protection - whatever the vehicle has in the game. "Real modules" is off by default: switch it on, press
+Apply, then restart War Thunder once (only needed again when you switch it off or on). WHILE IT IS ON the game
+locks Ask3lad's own test drive ground missions (it shows "Purchase ask3lad_ground_player"); Map Writer battles
+work. Switch it off, press Apply and restart War Thunder to open them again. 'Research modules' in Ask3lad's
 app then decides between the fully upgraded and the stock vehicle. "Modules of your vehicle" is laid out like the
 game's Modifications window: click a module to take it off (or put it back), then Apply. Off means the stock
 part. Shells always stay; smoke launchers stay too (Ask3lad's app builds them into the vehicle). The game then
@@ -301,8 +303,7 @@ so after a change of vehicle or shells an icon can be wrong or empty until the g
 in Ask3lad's app, have the Map Writer open (or open it once) before you play. How: the game only gives modules to
 vehicles it knows by name, and reads extra names from config\unittags_ext.blk in the game folder at start - Apply
 puts the name of Ask3lad's copy there (off takes it out again). None of the game's own files is changed. The game
-reads that file at every start; it has not been tested in online battles - to be careful, switch Real modules
-off and press Apply before you play online.
+reads that file at every start. No online matches were played with Real modules on, so that is untested.
 
 Shell icons in the game (ground): Ask3lad's copied tank shows empty ammo boxes in game (the game has no ammo
 data under its made-up name). Tick "Show shell icons over the game" and the Map Writer draws the right shell

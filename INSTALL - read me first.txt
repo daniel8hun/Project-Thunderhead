@@ -43,8 +43,8 @@ STAYING ON THE SAFE SIDE
 - Project Thunderhead only writes files: user missions (War Thunder\UserMissions) and custom unit files
   (War Thunder\content\pkg_local). It never touches the running game or its memory.
 - With "Real modules" on (Customization > Modules) it also writes one small file of its own,
-  War Thunder\config\unittags_ext.blk. The game reads that file at every start. It has not been
-  tested in online battles: to be careful, switch Real modules off and press Apply before you play online.
+  War Thunder\config\unittags_ext.blk. The game reads that file at every start. No online matches were
+  played with Real modules on, so that is untested.
 - Everything it makes is for single-player user missions.
 - If you want to be extra careful, turn the anti-cheat off while you play these missions: War Thunder
   launcher, settings (gear icon) > untick BattlEye. Turn it back on before you play online again -

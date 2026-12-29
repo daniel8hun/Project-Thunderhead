@@ -183,8 +183,11 @@ them again and press Apply.
 - **Modules**: gives the test drive copy of your ground vehicle the modules of the real one: laser
   rangefinder and fire control, smoke launchers, artillery, fire extinguisher, scout drone, laser
   warning, active protection, whatever the vehicle has in the game. Switch **Real modules** on (it is
-  by default), press **Apply**, then restart War Thunder once. "Research modules" in Ask3lad's app then
-  decides between the fully upgraded and the stock vehicle.
+  off by default), press **Apply**, then restart War Thunder once. "Research modules" in Ask3lad's app
+  then decides between the fully upgraded and the stock vehicle.
+  - **While it is on, the game locks Ask3lad's own test drive ground missions** (it shows "Purchase
+    ask3lad_ground_player"). Map Writer battles work. Switch it off, press Apply and restart War Thunder
+    to open them again. Air and naval test drives are not affected.
   - **Modules of your vehicle** is laid out like the game's Modifications window. Click a module to
     take it off your vehicle, click again to put it back, then Apply. Off means the stock part, as in
     the game before you research it. Shells are not listed and always stay. Smoke launchers stay too:

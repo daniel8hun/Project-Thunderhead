@@ -29,6 +29,11 @@ the test drive copy of your ground vehicle. The file does not ship with the game
 game's is replaced; if you already have such a file, your entries are kept. Switch Real modules off and
 press Apply, and the entry is taken out again (the file is deleted when nothing else is in it).
 
+Real modules is off by default. While it is on, the game locks Ask3lad's own test drive ground missions
+("Purchase ask3lad_ground_player"), because it now knows that vehicle by name and you don't own it. The
+Map Writer's battles are not locked: there the tank is loaded from a small file next to the mission
+(`<mission>.player` in `UserMissions\Ask3lad_MapWriter`).
+
 Unlike the mission and unit files, the game reads this file at every start, whatever you play
 afterwards. Unlike the two folders above, we know of no official documentation for it.
 
@@ -76,11 +81,10 @@ and it cannot cover every future game or anti-cheat update.
 
 ## What we do not know
 
-- **Whether the Real modules file matters online or to the anti-cheat.** It has only been used in
-  single-player user missions, and with the anti-cheat switched off. It has not been tested with the
-  anti-cheat on, and not in online battles. If you want to be careful: switch Real modules off and press
-  Apply before you play online, and switch it on again for your missions (each change needs one game
-  restart to count).
+- **What happens in online matches with Real modules on.** No online matches were played with it on. In
+  user missions it has been used with the game started normally from Steam and the anti-cheat on, without
+  any problem. Online is untested. Real modules can be switched off at any time (Apply, then one game
+  restart).
 - Whether every part of the tool behaves the same with the anti-cheat on. The test covered playing its
   missions; the optional overlay windows were not tested separately.
 - Whether a future game or anti-cheat update changes any of the above.

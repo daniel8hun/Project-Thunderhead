@@ -79,8 +79,7 @@ it makes is for single-player user missions.
 Missions made with it have been played with the anti-cheat switched on without any problem. If you want
 to be extra careful, you can still switch the anti-cheat off in the War Thunder launcher while you play
 these missions, and back on before you play online. The Real modules file is read by the game at every
-start and has not been tested in online battles; switch the option off and press Apply before you play
-online if you want to be careful. The details, including exactly which files are
+start. No online matches were played with Real modules on, so that is untested. The details, including exactly which files are
 written and what we do not know, are in [docs/SAFETY.md](docs/SAFETY.md).
 
 ## Documentation
