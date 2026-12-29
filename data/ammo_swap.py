@@ -17,7 +17,7 @@ Remembered per vehicle in mapwriter_settings.json "tank_ammo": {vehicle: {"slots
 "cap": int|None, "edit": {shell: {field: value}}, "belt": {gun: ammo name}}}. "belt" = the one kind of ammo
 another weapon carries (15 Dec). "edit" = custom shell values (15 Dec, shell_edit.py): shell = a
 slot's content (your gun's own shell by its game name, "" = the stock shell, or a shell key from shells.json). Data: data/shells.json + shells.pack from dev/generators/make_shells.py."""
-import glob, json, os, re, zlib
+import glob, json, os, re, time, zlib
 import tkinter as tk
 from tkinter import ttk
 
@@ -342,10 +342,15 @@ def patch_tank(wt, text, cfg, write_file, counts=(), order=()):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         write_file(dst, text)
         stem = os.path.basename(ref)[:-13]
-        for old in glob.glob(os.path.join(os.path.dirname(dst), stem + "*.blk")):  # the ones before it
+        # the ones before it go - but not at once (29 Dec, Dani: after adding a shell the battle "kicks me back into
+        # the hangar"): a running game still holds the tank file it read earlier, with the OLD path in it, and its
+        # interface stops the battle when that file is gone ("BLK not found: ...ndx_ammo_main_9aec423a.blk" in the
+        # game log). Two days cover any game session.
+        for old in glob.glob(os.path.join(os.path.dirname(dst), stem + "*.blk")):
             if re.fullmatch(re.escape(stem) + r"(_[0-9a-f]{8})?\.blk", os.path.basename(old)) and old != dst:
                 try:
-                    os.remove(old)
+                    if time.time() - os.path.getmtime(old) > 2 * 86400:
+                        os.remove(old)
                 except OSError:
                     pass
         return ref

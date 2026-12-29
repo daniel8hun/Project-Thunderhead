@@ -386,7 +386,7 @@ def apply(wt, mw):
 
 
 def flag_tab(nb, page, mw):
-    """A red dot on the Modules tab: it flashes until the page has been opened once, then stays (29 Dec)."""
+    """A red dot on the Modules tab that keeps flashing (29 Dec, Dani: "should flash ALWAYS")."""
     def dot(col):
         im = tk.PhotoImage(width=12, height=12)
         for x in range(12):
@@ -396,20 +396,12 @@ def flag_tab(nb, page, mw):
         return im
     pics = [dot("#ff3b3b"), dot("#5a2020")]
     nb._modules_dots = pics  # Tk drops a picture nobody holds
-    seen = [bool(mw.load_app_settings().get("modules_seen"))]
     nb.tab(page, image=pics[0], compound="right")
 
     def flash(k=0):
-        if not seen[0] and nb.winfo_exists():
+        if nb.winfo_exists():
             nb.tab(page, image=pics[k % 2])
             nb.after(450, flash, k + 1)
-
-    def opened(_=None):
-        if not seen[0] and nb.select() == str(page):
-            seen[0] = True
-            mw.save_app_settings(modules_seen=True)
-            nb.tab(page, image=pics[0])
-    nb.bind("<<NotebookTabChanged>>", opened, add="+")
     flash()
 
 
