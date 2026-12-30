@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.4.1-alpha
+
+Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as
+before: get the files, then run `Build EXE.bat`. Create your ground battles again after updating.
+
+**New**
+
+- **Ground Battle preview shows where the AI tanks start and respawn.** Dots are start spots (zoom in for
+  the slot numbers), rings are respawn spots, each in its team's colour. A yellow outline means the spot is
+  next to a wall because nothing better was near; the text under the preview counts those. The **Spawn
+  spots** tick box hides them.
+
+**Fixed**
+
+- **Advance to the Rhine**: battles were set down about 2 km west of the city, where the tool knows no
+  buildings. AI tanks could start inside houses and outside the real battle area. The battle is now in the
+  city. Stalingrad Factory and Guadalcanal had a wrong battle area too and are corrected.
+- AI tanks no longer start or respawn inside or against buildings. Every spot now needs clear ground around
+  it, or a street in a town, and tanks keep 14 m from each other.
+- Dark roofs were read as water on some maps (Advance to the Rhine, Sun City, Western Europe). Good spots
+  beside houses were refused and base lines showed orange. Thin dark lines along roads were read as water
+  too. Both fixed.
+- The ticket bar stayed away when you played a battle other than the one you created last. It now finds
+  the battle you are playing.
+- On small maps the two teams no longer start on the very edge of the battle area.
+- Some Ground maps listed another map's capture points and spawns on the Map Writer page (Finland,
+  Normandy, Guadalcanal, Stalingrad Factory and a few more). They now list their own.
+
 ## v0.4.0-alpha
 
 Tested with War Thunder 2.63 and Ask3lad Test Drive 3.0.0-alpha.26 (database 3.16). Build it the same way as

@@ -72,16 +72,21 @@ class Tally:
         self.t = t
 
 
-def latest_battle(wt):
-    """(start tickets, capture with the ticket bar?, its points [(x, z)] in A, B, C order) of the battle last written
-    by the Map Writer, or None."""
+def battles(wt):
+    """(start tickets, capture with the ticket bar?, its points [(x, z)] in A, B, C order) of every battle the Map
+    Writer has written (one a map), newest first. 30 Dec: all of them, not only the last written - Dani made Sun
+    City, then Normandy, played Sun City, and the bar stayed away (it looked for Normandy's points)."""
+    out = []
     files = glob.glob(os.path.join(wt, "UserMissions", "Ask3lad_MapWriter", "*.groundbattle.json"))
-    if not files:
-        return None
-    with open(max(files, key=os.path.getmtime), encoding="utf-8") as f:
-        j = json.load(f)
-    cfg = j.get("cfg", {})
-    return int(cfg.get("tickets", 0)), cfg.get("mode") == 1 and bool(cfg.get("ticket_bar")), j.get("pts") or []
+    for p in sorted(files, key=os.path.getmtime, reverse=True):
+        try:
+            with open(p, encoding="utf-8") as f:
+                j = json.load(f)
+            cfg = j.get("cfg", {})
+            out.append((int(cfg.get("tickets", 0)), cfg.get("mode") == 1 and bool(cfg.get("ticket_bar")), j.get("pts") or []))
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass  # a file being written or a broken one: the others still count
+    return out
 
 
 class TicketBar:
@@ -115,8 +120,9 @@ class TicketBar:
                     if zones and any(o.get("type") == "ground_model" for o in objs):
                         if (self.tally is None and time.time() - self.tried > 5) or quiet > 20:  # 10 s+ gap: a new battle
                             self.tried = time.time()
-                            b = latest_battle(self.wt.get())
-                            self.tally = Tally(b[0]) if b and b[1] and b[0] > 0 and self.ours(b[2], zones) else None
+                            mi = self.get("map_info.json")
+                            mine = [b for b in battles(self.wt.get()) if self.ours(b[2], zones, mi)][:1]  # the one being played
+                            self.tally = Tally(mine[0][0]) if mine and mine[0][1] and mine[0][0] > 0 else None
                         if self.tally:
                             self.tally.feed(time.time(), objs)
                             self.zones = [shade(o) for o in zones]
@@ -127,12 +133,12 @@ class TicketBar:
             self.live = live
             time.sleep(0.5)
 
-    def ours(self, pts, zones):
-        """Is this the Map Writer battle (not a test drive with capture points of its own)? Its points sit where the
-        battle written last put them (within 40 m) - the game's map gives them as fractions of the map's square."""
+    def ours(self, pts, zones, mi):
+        """Is this that Map Writer battle (not another one, or a test drive with capture points of its own)? Its
+        points sit where the battle put them (within 40 m) - the game's map (mi = map_info.json) gives them as
+        fractions of the map's square."""
         if not pts or len(pts) != len(zones):
             return False
-        mi = self.get("map_info.json")
         lo, hi = mi["map_min"], mi["map_max"]
         sx, sz = hi[0] - lo[0], hi[1] - lo[1]
         return all(abs((x - lo[0]) / sx - z["x"]) * sx <= 40 and abs((hi[1] - y) / sz - z["y"]) * sz <= 40

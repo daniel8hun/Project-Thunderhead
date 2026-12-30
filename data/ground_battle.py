@@ -973,11 +973,25 @@ def water_mask(dst, mw):
                 lake = ImageChops.multiply(ImageChops.multiply(on(b, _, 5), on(b, r, 15)),
                                            ImageChops.multiply(on(_, r, 6), img.convert("L").point(lambda v_: 255 if v_ < 110 else 0)))
                 lake = lake.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(9))
-                wet = ImageChops.lighter(ImageChops.multiply(dark, bluish), lake)
+                # 30 Dec: "dark and bluish" lines 1-2 pixels thin are road edges and shadows, not water (Advance to
+                # the Rhine: along every street) - a spot beside them was refused as "by water"
+                thin = ImageChops.multiply(dark, bluish)
+                wet = ImageChops.lighter(thin.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3)), lake)
                 if dst in DARK_WATER:  # 30 Nov: wide dark-grey water (American Valley's lake: an I-HAWK stood in it)
                     deep = ImageChops.multiply(grey.point(lambda v_: 255 if v_ < 14 else 0),
                                                img.convert("L").point(lambda v_: 255 if v_ < 62 else 0))
                     wet = ImageChops.lighter(wet, deep.filter(ImageFilter.MinFilter(15)).filter(ImageFilter.MaxFilter(15)))
+                # 30 Dec: no water where a building stands (the level's own objects, see obstacles()) - the colour
+                # rules took Sun City's new navy roofs for water: spots beside houses refused, base lines orange.
+                # Water the height data knows (below) stays water.
+                ob = obstacles(dst, mw)
+                if ob:
+                    S, ob_box, pb = ob[2], ob[3], views[0]["box"]
+                    solid = Image.frombytes("L", (S, S), ob[0]).point(lambda v_: 255 if v_ == 3 else 0)
+                    ext = ((pb[0] - ob_box[0]) / (ob_box[2] - ob_box[0]) * S, (ob_box[3] - pb[3]) / (ob_box[3] - ob_box[1]) * S,
+                           (pb[2] - ob_box[0]) / (ob_box[2] - ob_box[0]) * S, (ob_box[3] - pb[1]) / (ob_box[3] - ob_box[1]) * S)
+                    solid = solid.filter(ImageFilter.MaxFilter(3)).transform(wet.size, Image.EXTENT, ext, Image.NEAREST)
+                    wet = ImageChops.subtract(wet, solid)
                 deep = deep_water(dst, mw, views[0]["box"], wet.size)
                 if deep:
                     wet = ImageChops.lighter(wet, deep)
@@ -1767,6 +1781,7 @@ class Layout:
                                % (mw.MAPS[dst]["label"], mw.MAPS[dst].get("kind", "?").lower()))
         self.t = t = mw.terrain(dst)
         self.dst, self.mw = dst, mw
+        self.loose = []  # 30 Dec: start / respawn spots that had to be taken by a wall (nothing clear nearby)
         self.water_px = water_mask(dst, mw)
         try:  # rocky outcrops: the "highest ground" a tank picks there is often inside the rock (2026-11-11 Attica).
             # Rock is speckled on the map picture; grass, fields and forest are even: local brightness spread
@@ -1791,14 +1806,34 @@ class Layout:
                                "Pick a Ground map." % mw.MAPS[dst]["label"])
         # where tanks may go: the map's own tank battle areas (all modes together, plus 150 m), else the
         # detailed terrain; fights head for its middle
-        corners = [c for a in mw.AREAS.get(dst, []) if a.get("label") == "Tank battle area" and "box" in a for c in a["box"]]
+        areas_ = [a["box"] for a in mw.AREAS.get(dst, []) if a.get("label") == "Tank battle area" and "box" in a]
+        # 30 Dec: only battle areas that lie on the map's tank picture. Some of the game's area templates name
+        # another map's level, so our data gives a few maps areas that aren't theirs: Advance to the Rhine had
+        # Korea's and nothing else - its battles were set down 2 km west of the city, where we know no building
+        # (tanks started inside houses). None left = the tank picture itself is the battle area (it is in the game).
+        views = sorted(mw.MAPS[dst].get("views", []), key=lambda v_: v_["box"][2] - v_["box"][0])
+        pic, margin = (views[0]["box"] if views else None), 150
+
+        def on_picture(bx):
+            x0_, x1_, z0_, z1_ = min(c[0] for c in bx), max(c[0] for c in bx), min(c[1] for c in bx), max(c[1] for c in bx)
+            both = max(0.0, min(x1_, pic[2]) - max(x0_, pic[0])) * max(0.0, min(z1_, pic[3]) - max(z0_, pic[1]))
+            return both >= 0.9 * max(1.0, (x1_ - x0_) * (z1_ - z0_))
+        if pic and areas_:
+            areas_ = [bx for bx in areas_ if on_picture(bx)]
+            if not areas_:
+                areas_, margin = [[(pic[0], pic[1]), (pic[2], pic[3])]], 0
+        corners = [c for bx in areas_ for c in bx]
         b = t.fine.box
         if corners:
             xs, zs = [c[0] for c in corners], [c[1] for c in corners]
-            self.box = (max(min(xs) - 150, b[0] + 100), max(min(zs) - 150, b[1] + 100),
-                        min(max(xs) + 150, b[2] - 100), min(max(zs) + 150, b[3] - 100))
+            self.box = (max(min(xs) - margin, b[0] + 100), max(min(zs) - margin, b[1] + 100),
+                        min(max(xs) + margin, b[2] - 100), min(max(zs) + margin, b[3] - 100))
         else:
             self.box = (b[0] + 100, b[1] + 100, b[2] - 100, b[3] - 100)
+        if pic and corners:  # 30 Dec: never beyond the tank picture - past it we know no building, street or lake
+            cut = (max(self.box[0], pic[0]), max(self.box[1], pic[1]), min(self.box[2], pic[2]), min(self.box[3], pic[3]))
+            if cut[2] - cut[0] > 300 and cut[3] - cut[1] > 300:
+                self.box = cut
         cx, cz = (self.box[0] + self.box[2]) / 2, (self.box[1] + self.box[3]) / 2
         if bases:  # both bases dragged on the preview
             got = [self.near(x, z, 60) for x, z in bases]
@@ -1810,6 +1845,8 @@ class Layout:
             return
         if spot is None:  # no spot clicked: the two teams either side of the middle, along the area's long side
             wide = self.box[2] - self.box[0] >= self.box[3] - self.box[1]
+            # 30 Dec: on a small map (Advance to the Rhine: 1 km) both teams 150 m in from the edge, not on it
+            distance = min(distance, max(300, max(self.box[2] - self.box[0], self.box[3] - self.box[1]) - 300))
             spot = (cx - distance / 2, cz, 0.0) if wide else (cx, cz - distance / 2, math.pi / 2)
         x0, z0, ang = spot
         p = self.near(x0, z0, 1000)
@@ -1843,24 +1880,28 @@ class Layout:
             self._points = self.default_points(*self._want)
         return self._points
 
-    def spawn_spots(self, army, n, rnd):
+    def spawn_spots(self, army, n):
         """n respawn spots spread around a side's base (up to 350 m, never more than 30 m towards the enemy,
-        30 m apart), in random order - a beaten team no longer respawns into its own wrecks."""
+        30 m apart), in random order - a beaten team no longer respawns into its own wrecks. 30 Dec: the order
+        comes from the base's position, so the preview shows the spots the battle gets."""
         sx, sz, tx, tz = (self.x0, self.z0, self.ex, self.ez) if army == 1 else (self.ex, self.ez, self.x0, self.z0)
         d = max(1.0, math.hypot(tx - sx, tz - sz))
         ux, uz = (tx - sx) / d, (tz - sz) / d
         cands = [(sx + r * math.cos(a), sz + r * math.sin(a)) for r in range(40, 351, 25)
                  for a in [2 * math.pi * k / 24 for k in range(24)]]
         cands = [(x, z) for x, z in cands if (x - sx) * ux + (z - sz) * uz <= 30 and self.ok(x, z)]
-        rnd.shuffle(cands)
+        random.Random(int(sx) * 100003 + int(sz)).shuffle(cands)
         out = []
-        # clear of buildings first (26 Nov), then any good ground if short; 13 Dec: near the navmesh first
-        for need_clear, need_nav in ((True, True), (True, False), (False, False)):
+        # clear of buildings first (26 Nov); 13 Dec: near the navmesh first; 30 Dec: then on a street, and spots
+        # by a wall only to get to 10 (fewer spots than asked for is fine, they are reused)
+        for strict in (3, 2, 1, 0):  # see roomy()
             for x, z in cands:
-                if len(out) == n:
+                if len(out) >= (n if strict else min(n, 10)):
                     break
-                if (not need_clear or self.clear(x, z)) and (not need_nav or self.reachable(x, z)) and all(math.hypot(x - p[0], z - p[1]) >= 30 for p in out):
+                if self.roomy(x, z, strict) and all(math.hypot(x - p[0], z - p[1]) >= 30 for p in out):
                     out.append((x, z))
+                    if not strict:
+                        self.loose.append((x, z))
         return out
 
     def battle_spot(self, army, frac, across):
@@ -1941,7 +1982,7 @@ class Layout:
         """No building or water within r metres (the map picture's masks). 26 Nov: AI tanks sent to a spot right
         by a wall pushed into the building and got stuck inside it - shells and bombs couldn't reach them.
         13 Dec: built() / wet() know the navmesh (a street, a bridge is clear)."""
-        for d in (r / 2, r):
+        for d in (r / 4, r / 2, r):  # 30 Dec: r / 4 too - a thin wall right by the spot slipped between the rings
             for k in range(8):
                 a = math.pi * k / 4
                 if self.built(x + d * math.cos(a), z + d * math.sin(a)) or self.wet(x + d * math.cos(a), z + d * math.sin(a)):
@@ -2088,13 +2129,21 @@ class Layout:
         n = max(1, int(d / 15))
         return sum(self.wet(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n + 1)) >= 3
 
-    def near(self, x, z, r):
-        """The nearest good spot within r metres (rings of 10 m)."""
+    def roomy(self, x, z, strict):
+        """30 Dec, for start and respawn spots - strict 3: clear of walls and water (10 m) and reachable, 2: clear,
+        1: on a street (the navmesh) with 5 m clear - where the game itself starts tanks in a town, 0: anything."""
+        if strict >= 2:
+            return self.clear(x, z) and (strict < 3 or self.reachable(x, z))
+        return strict < 1 or (self.nav and self.on_nav(x, z) and self.clear(x, z, 5))
+
+    def near(self, x, z, r, strict=0):
+        """The nearest good spot within r metres (rings of 10 m); strict: see roomy()."""
         for d in range(0, int(r) + 1, 10):
             for k in range(max(1, d // 5)):
                 a = 2 * math.pi * k / max(1, d // 5)
-                if self.ok(x + d * math.cos(a), z + d * math.sin(a)):
-                    return x + d * math.cos(a), z + d * math.sin(a)
+                px, pz = x + d * math.cos(a), z + d * math.sin(a)
+                if self.ok(px, pz) and self.roomy(px, pz, strict):
+                    return px, pz
         return None
 
     def ground(self, x, z):
@@ -2184,19 +2233,58 @@ class Layout:
             k += 1
         return sorted(pts, key=lambda p: -self.along(*p)[1])
 
-    def slots(self, sx, sz, n, heading, first_taken):
-        """Rows of 8 across the heading, 20 m apart, rows 25 m back; each moved to good ground nearby."""
-        out, used = [], [(sx, sz)] if first_taken else []
-        i = 1 if first_taken else 0
-        while len(out) < n and i < n * 3 + 8:
-            row, col = divmod(i, 8)
-            off = (col + 1) // 2 * 20 * (1 if col % 2 else -1)
-            x = sx - math.cos(heading) * 25 * row - math.sin(heading) * off
-            z = sz - math.sin(heading) * 25 * row + math.cos(heading) * off
-            q = self.near(x, z, 50)
-            if q and all(math.hypot(q[0] - u[0], q[1] - u[1]) > 12 for u in used):
-                out.append(q); used.append(q)
-            i += 1
+    def start_spots(self, sx, sz, n, head, you):
+        """Start spots in 1-4 groups 130 m apart across the base line (yours in the middle group), like a real
+        match - one block of 19 left through one road in single file (17 Nov recordings). One block as before
+        if the ground there doesn't allow it."""
+        k = 1 if n <= 4 else 2 if n <= 8 else 3 if n <= 14 else 4
+        while k > 1:
+            offs = [130 * (j - (k - 1) / 2) for j in range(k)]
+            offs.sort(key=abs)  # the base spot first: you start there
+            per = [len(range(j, n, k)) for j in range(k)]
+            try:
+                spots = []
+                for j, off in enumerate(offs):
+                    c = self.near(sx - math.sin(head) * off, sz + math.cos(head) * off, 60)
+                    if not c:
+                        raise RuntimeError("no ground")
+                    spots.append(self.slots(c[0], c[1], per[j], head, you and j == 0, [q for s_ in spots for q in s_]))
+                return [spots[i % k][i // k] + (i % k,) for i in range(n)]  # slot i -> group i mod k
+            except RuntimeError:
+                k -= 1
+        return [p_ + (0,) for p_ in self.slots(sx, sz, n, head, you)]
+
+    def spawn_plan(self, n_blue, n_red):
+        """30 Dec: {army: (start spots [(x, z, group)], respawn spots [(x, z)])} for n AI tanks a side - one
+        place for the battle and the preview's dots. self.loose = the spots that had to be taken by a wall."""
+        key = (n_blue, n_red)
+        if getattr(self, "_plan_key", None) != key:
+            self.loose, plan = [], {}
+            for army, n, (sx, sz, head) in ((1, n_blue, (self.x0, self.z0, self.face)),
+                                            (2, n_red, (self.ex, self.ez, self.face + math.pi))):
+                plan[army] = (self.start_spots(sx, sz, n, head, army == 1), self.spawn_spots(army, max(10, 2 * n)))
+            self._plan, self._plan_key = plan, key
+        return self._plan
+
+    def slots(self, sx, sz, n, heading, first_taken, taken=None):
+        """Rows of 8 across the heading, 20 m apart, rows 25 m back; each moved to good ground nearby.
+        30 Dec: spots clear of walls and reachable first (further rows back before a spot by a wall), then on a
+        street, by a wall only if the team doesn't fit (noted in self.loose) - before, only the spot's centre was
+        checked and tanks started in walls. taken: the other start groups' spots (14 m from those too)."""
+        out, used = [], (taken if taken is not None else []) + ([(sx, sz)] if first_taken else [])
+        for strict in (3, 2, 1, 0):
+            for i in range(1 if first_taken else 0, n * 3 + 8):
+                if len(out) == n:
+                    break
+                row, col = divmod(i, 8)
+                off = (col + 1) // 2 * 20 * (1 if col % 2 else -1)
+                x = sx - math.cos(heading) * 25 * row - math.sin(heading) * off
+                z = sz - math.sin(heading) * 25 * row + math.cos(heading) * off
+                q = self.near(x, z, 50, strict)
+                if q and all(math.hypot(q[0] - u[0], q[1] - u[1]) >= 14 for u in used):
+                    out.append(q); used.append(q)
+                    if strict < 1:
+                        self.loose.append(q)
         if len(out) < n:
             raise RuntimeError("Not enough flat ground for %d tanks there - try another spot or smaller teams" % n)
         return out
@@ -2324,30 +2412,10 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
         lines[1].append(mirror if mirror and all(mirror) else lineup(f, n_line, rnd, hy))
     group_of = {}  # tank -> (army, its start group)
 
-    def split_start(sx, sz, n, head, you):
-        """Start spots in 1-4 groups 130 m apart across the base line (yours in the middle group), like a real
-        match - one block of 19 left through one road in single file (17 Nov recordings). One block as before
-        if the ground there doesn't allow it."""
-        k = 1 if n <= 4 else 2 if n <= 8 else 3 if n <= 14 else 4
-        while k > 1:
-            offs = [130 * (j - (k - 1) / 2) for j in range(k)]
-            offs.sort(key=abs)  # the base spot first: you start there
-            per = [len(range(j, n, k)) for j in range(k)]
-            try:
-                spots = []
-                for j, off in enumerate(offs):
-                    c = lay.near(sx - math.sin(head) * off, sz + math.cos(head) * off, 60)
-                    if not c:
-                        raise RuntimeError("no ground")
-                    spots.append(lay.slots(c[0], c[1], per[j], head, you and j == 0))
-                return [spots[i % k][i // k] + (i % k,) for i in range(n)]  # slot i -> group i mod k
-            except RuntimeError:
-                k -= 1
-        return [p_ + (0,) for p_ in lay.slots(sx, sz, n, head, you)]
-
+    plan = lay.spawn_plan(len(allies), len(enemies))  # 30 Dec: the same spots the preview shows
     for army, team_, (sx, sz, head) in ((1, allies, (x0, z0, face)), (2, enemies, (ex, ez, back))):
         side = "Blue" if army == 1 else "Red"
-        for i, ((x, z, grp), first) in enumerate(zip(split_start(sx, sz, len(team_), head, army == 1), team_)):
+        for i, ((x, z, grp), first) in enumerate(zip(plan[army][0], team_)):
             slot = "%s_%02d" % (side, i + 1)
             names = []
             for k, cls in enumerate(lines[army][i]):
@@ -2360,7 +2428,7 @@ def build_battle(wt, dst, spot, cfg, mw, points=None, bases=None):
             areas.append(area("MW_Spawn_" + slot, x, g(x, z), z, head))
             where["MW_Spawn_" + slot] = (x, z)
         # respawn spots: the k-th replacement of slot i uses spot (i + 7k) - spread out, different each time
-        spots = lay.spawn_spots(army, max(10, 2 * len(slots_[army])), rnd)
+        spots = plan[army][1]
         for j, (x, z) in enumerate(spots):
             areas.append(area("MW_Respawn_%s_%02d" % (side, j + 1), x, g(x, z), z, head))
             where["MW_Respawn_%s_%02d" % (side, j + 1)] = (x, z)
@@ -3778,6 +3846,7 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
     for lab, var in (("Mine", allies), ("Enemy", enemies)):
         ttk.Label(slot, text=lab, style=ui.on_card()).pack(side="left", padx=(8, 4))
         ttk.Spinbox(slot, from_=1, to=24, textvariable=var, width=5).pack(side="left")
+        var.trace_add("write", lambda *a: parent.after_idle(lambda: spawn_changed()))  # 30 Dec: the spawn dots follow
     ui.section(p, "Vehicles")
     chk(ui.row(p, "Tank destroyers", "About 20% of each team"), td).pack()
     chk(ui.row(p, "SPAA", "Sometimes, when the era has them"), spaa).pack()
@@ -3866,11 +3935,18 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
                                                                              show_nav=show_nav.get())),
                                      redraw_all(bg=True))).pack(side="left", padx=(8, 0))
     show_choke = tk.BooleanVar(value=v("show_choke", True))
-    ttk.Checkbutton(pv, text="Chokepoints", variable=show_choke,
+    pv_checks = ttk.Frame(pv); pv_checks.pack(anchor="w", pady=(2, 0))
+    ttk.Checkbutton(pv_checks, text="Chokepoints", variable=show_choke,
                     style=ui.on_card("check"),
                     command=lambda: (mw.save_app_settings(ground_battle=dict(mw.load_app_settings().get("ground_battle", {}),
                                                                              show_choke=show_choke.get())),
-                                     redraw_all(bg=False))).pack(anchor="w", pady=(2, 0))
+                                     redraw_all(bg=False))).pack(side="left")
+    show_spawn = tk.BooleanVar(value=v("show_spawn", True))  # 30 Dec (Dani: "see where the AI spawns")
+    ttk.Checkbutton(pv_checks, text="Spawn spots", variable=show_spawn,
+                    style=ui.on_card("check"),
+                    command=lambda: (mw.save_app_settings(ground_battle=dict(mw.load_app_settings().get("ground_battle", {}),
+                                                                             show_spawn=show_spawn.get())),
+                                     spawn_changed())).pack(side="left", padx=(8, 0))
     # bases / points moved here are kept per map (until Reset) and win over the Map Writer spot
     P = {"key": None, "lay": None, "pts": [], "bases": None, "pic": None, "drag": None, "pan": None, "routes": [],
          "box": None, "fitkey": None}
@@ -4026,6 +4102,48 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
             c_.create_oval(cx - 9, cy - 9, cx + 9, cy + 9, outline=col, width=2, tags="mark")
             c_.create_text(cx, cy, text=LETTERS[i], fill=col, font=("Segoe UI", 9, "bold"), tags="mark")
 
+    def spawn_plan():
+        """The layout's start and respawn spots for the team sizes set now (None while a size box is empty or
+        the teams don't fit), and how many of them are by a wall."""
+        try:
+            plan = P["lay"].spawn_plan(max(1, int(allies.get())) - 1, max(1, int(enemies.get())))
+        except (RuntimeError, ValueError, tk.TclError):
+            return None, 0
+        return plan, len(P["lay"].loose)
+
+    def loose_note():
+        n = spawn_plan()[1] if P["lay"] and show_spawn.get() else 0
+        return " %d spawn spot%s by a wall (yellow) - move that base if tanks get stuck." % (n, " is" if n == 1 else "s are") if n else ""
+
+    def spawn_changed():
+        """A team size changed: the dots and the 'by a wall' count follow."""
+        redraw_all(bg=False)
+        pv_txt.set(re.sub(r" \d+ spawn spots? (is|are) by a wall \(yellow\)[^.]*\.", "", pv_txt.get()) + loose_note())
+
+    def draw_spawns(V):
+        """30 Dec: where every AI tank starts (dot, with its slot number once zoomed in) and respawns (ring), in
+        its team's colour; yellow outline = by a wall (nothing clear was near)."""
+        c_ = V["cv"]
+        c_.delete("spawn")
+        plan = spawn_plan()[0] if show_spawn.get() else None
+        if not plan:
+            return
+        loose = set(P["lay"].loose)
+        zoomed = abs(w2c(V, 100, 0)[0] - w2c(V, 0, 0)[0]) >= 60  # 20 m between tanks = 12 px and more
+        for army, col in ((1, "#8ecbff"), (2, "#ff9a9a")):
+            starts, re_ = plan[army]
+            for x, z in re_:
+                cx, cy = w2c(V, x, z)
+                c_.create_oval(cx - 3, cy - 3, cx + 3, cy + 3, outline="#ffe14d" if (x, z) in loose else col,
+                               width=2 if (x, z) in loose else 1, tags="spawn")
+            for i, (x, z, grp_) in enumerate(starts):
+                cx, cy = w2c(V, x, z)
+                c_.create_oval(cx - 3, cy - 3, cx + 3, cy + 3, fill=col, outline="#ffe14d" if (x, z) in loose else "black",
+                               width=2 if (x, z) in loose else 1, tags="spawn")
+                if zoomed:
+                    c_.create_text(cx, cy - 9, text=str(i + 1), fill=col, font=("Segoe UI", 8, "bold"), tags="spawn")
+        c_.tag_raise("mark")
+
     def redraw(V, bg=True):
         if not P["lay"] or not P["box"]:
             return
@@ -4035,6 +4153,7 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
         for r_ in P["routes"]:
             draw_route(V, r_)
         draw_chokes(V)
+        draw_spawns(V)
         draw_marks(V)
 
     def draw_chokes(V):
@@ -4154,9 +4273,11 @@ def build_tab(parent, wt, get_map, get_sky, mw, select_map=None):
         gap = math.hypot(bases[1][0] - bases[0][0], bases[1][1] - bases[0][1])
         pv_txt.set("%.1f km apart. Drag the bases%s (crossed out or red = can't go there). White line = the edge of the "
                    "battle area. Wheel = zoom, drag the map = move it. "
-                   "Diamonds = chokepoints (a team's routes squeeze through), in its colour.%s%s%s" %
+                   "Diamonds = chokepoints (a team's routes squeeze through), in its colour. "
+                   "Dots = where the AI tanks start, rings = where they respawn.%s%s%s%s" %
                    (gap / 1000, " and points" if P["pts"] else "", " Moved bases win over the spot until Reset." if P["bases"] else "",
-                    " Orange = the route runs through water (AI tanks drive across it)." if wet else "", note))
+                    " Orange = the route runs through water (AI tanks drive across it)." if wet else "",
+                    loose_note(), note))
 
     def handles(V):  # what can be dragged: ("base", 0/1) and ("pt", i), with their canvas positions
         lay = P["lay"]

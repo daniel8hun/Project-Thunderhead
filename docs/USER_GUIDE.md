@@ -58,6 +58,8 @@ You and AI tanks against an AI tank team, 1 to 24 vehicles per side.
    5 to 15 seconds on most maps and up to two minutes on a few with a lot of water; a circle spins on the
    preview meanwhile. After a game update, create your battles again. The preview can be zoomed and popped out into
    its own window.
+   Dots on the preview are where the AI tanks start, rings are where they respawn. A yellow one is next to a
+   wall: move that base if tanks get stuck there.
 
 **Game modes**
 
